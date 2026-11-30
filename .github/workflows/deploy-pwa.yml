@@ -11,6 +11,11 @@
 #                           Crear token con permiso: Cloudflare Pages — Edit
 #   CLOUDFLARE_ACCOUNT_ID → Cloudflare Dashboard → lado derecho → Account ID
 #
+# Cadena de suministro (CI-1, §32): wrangler se instala desde tools/deploy/ con
+# package-lock.json y `npm ci --ignore-scripts` (versión exacta y todo el árbol
+# fijado), sin cloudflare/wrangler-action. La única action es actions/checkout,
+# fijada por SHA. El token solo existe como env del paso de deploy.
+#
 # El directorio desplegado es web/ — solo la carpeta de la PWA,
 # no la extensión Chrome ni ningún otro archivo del repositorio.
 
@@ -32,14 +37,18 @@ jobs:
     name: Deploy
     runs-on: ubuntu-latest
 
+    # Mínimo privilegio: solo lectura del repo. Sin wrangler-action ya no se registran
+    # despliegues en la UI de GitHub (antes: deployments: write).
     permissions:
-      contents: read      # Leer el código del repositorio
-      deployments: write  # Crear registros de despliegue en GitHub
+      contents: read
 
     steps:
       # ── Paso 1: Obtener el código fuente ──────────────────────────────
       - name: Checkout del repositorio
         uses: actions/checkout@v6
+        with:
+          # El token de GITHUB no queda en .git/config para los pasos siguientes
+          persist-credentials: false
 
       # ── Paso 1b: Verificar Workbox vendorizado (SW-1, §32) ────────────
       # El SW importa Workbox 7.0.0 desde web/libs/workbox-v7.0.0/.
@@ -69,28 +78,32 @@ jobs:
           sed -i "s/const SW_DEPLOY_ID = 'dev'/const SW_DEPLOY_ID = '${DEPLOY_ID}'/" web/service-worker.js
           echo "SW_DEPLOY_ID inyectado: ${DEPLOY_ID}"
 
-      # ── Paso 3: Desplegar web/ a Cloudflare Pages ─────────────────────
-      # cloudflare/wrangler-action@v4 (Node.js 24) reemplaza pages-action@v1
-      # (pages-action quedó abandonado en Node.js 16 sin actualización).
-      # El comando `pages deploy` es el equivalente directo de pages-action:
-      #   - Sube el contenido de web/ a Cloudflare Pages
-      #   - Registra el despliegue en GitHub (visible en Deployments)
-      #   - Publica preview URLs en PRs si el branch no es main
+      # ── Paso 3: Instalar wrangler fijado (CI-1) ───────────────────────
+      # Versión exacta y árbol completo desde tools/deploy/package-lock.json.
+      # --ignore-scripts: ningún paquete ejecuta código al instalarse (esbuild y
+      # workerd toman su binario del paquete opcional de la plataforma; pages
+      # deploy de archivos estáticos no los ejecuta). wrangler 4.168.0 exige
+      # Node >= 22.12: si el runner trae uno más viejo, falla aquí y no hay deploy.
+      - name: Instalar wrangler (versión fijada)
+        run: |
+          node -e "const [a,b]=process.versions.node.split('.').map(Number); if (a<22||(a===22&&b<12)) { console.error('Node '+process.versions.node+' < 22.12: wrangler 4.168.0 no corre'); process.exit(1) }"
+          node --version
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/deploy
+          tools/deploy/node_modules/.bin/wrangler --version
+
+      # ── Paso 4: Desplegar web/ a Cloudflare Pages ─────────────────────
+      # Despliega web/ al proyecto dacmos-pm-pwa con la rama que disparó el job.
+      # En main (push o dispatch) es el deploy de producción; un workflow_dispatch
+      # desde otra rama crea un preview en <rama-saneada>.dacmos-pm-pwa.pages.dev
+      # y nunca toca producción. Antes era --branch=main fijo: un dispatch desde
+      # cualquier rama publicaba en producción (gate SW-1, 2026-11-26).
+      # El origen del preview NO se registra en los OAuth de Google ni de
+      # Microsoft: el sync no funciona en previews, a propósito.
+      # La rama va por env y entre comillas: el nombre de rama no se interpola en el script.
       - name: Deploy a Cloudflare Pages
-        uses: cloudflare/wrangler-action@v4
-        with:
-          # Token de API de Cloudflare (con permiso Cloudflare Pages: Edit)
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          # ID de la cuenta de Cloudflare
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          # Comando wrangler: despliega web/ al proyecto dacmos-pm-pwa con la rama
-          # que disparó el job. En main (push o dispatch) es el deploy de producción;
-          # un workflow_dispatch desde otra rama crea un preview en
-          # <rama-saneada>.dacmos-pm-pwa.pages.dev y nunca toca producción.
-          # Antes era --branch=main fijo: un dispatch desde cualquier rama
-          # publicaba en producción (gate SW-1, 2026-11-26).
-          # El origen del preview NO se registra en los OAuth de Google ni de
-          # Microsoft: el sync no funciona en previews, a propósito.
-          command: pages deploy web --project-name=dacmos-pm-pwa --branch=${{ github.ref_name }}
-          # Token de GitHub para registrar el despliegue en la UI de GitHub
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RAMA: ${{ github.ref_name }}
+        run: |
+          tools/deploy/node_modules/.bin/wrangler pages deploy web --project-name=dacmos-pm-pwa --branch="$RAMA"

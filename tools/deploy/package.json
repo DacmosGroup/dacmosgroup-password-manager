@@ -1,0 +1,9 @@
+{
+  "name": "dpm-deploy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Herramienta de despliegue de la PWA a Cloudflare Pages (CI-1). wrangler en versión exacta y todo el árbol fijado por package-lock.json; deploy-pwa.yml la instala con npm ci --ignore-scripts.",
+  "dependencies": {
+    "wrangler": "4.168.0"
+  }
+}
