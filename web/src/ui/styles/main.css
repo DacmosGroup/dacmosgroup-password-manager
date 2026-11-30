@@ -915,6 +915,69 @@ textarea.input {
   margin-top: 0.5rem;
 }
 
+/* Modal de contraseña y de "Guardar backup" (settings.js). Antes se inyectaba como
+   <style> y la CSP (style-src 'self') lo bloqueaba: el modal quedaba como bloque
+   estático al final de la página, fuera de la pantalla (IOS-EXP-1, cierra UX-2 (2)). */
+.dpm-pass-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1rem;
+}
+.dpm-pass-modal {
+  background: var(--color-surface, #1a1a2e);
+  border: 1px solid var(--color-border, rgba(255, 255, 255, 0.12));
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+.dpm-pass-modal__titulo {
+  color: var(--color-text, #e0e0e0);
+  font-size: 0.875rem;
+  margin: 0;
+  line-height: 1.4;
+}
+.dpm-pass-modal__campo {
+  position: relative;
+}
+.dpm-pass-modal__input {
+  width: 100%;
+  padding: 10px 40px 10px 12px;
+  background: var(--color-input-bg, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--color-border, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+  color: var(--color-text, #e0e0e0);
+  font-size: 0.9rem;
+}
+.dpm-pass-modal__toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-secondary, #888);
+  font-size: 0.85rem;
+  padding: 4px;
+  line-height: 1;
+}
+.dpm-pass-modal__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
 /* ── 11. Vista: credential-form ───────────────────────────── */
 
 .credform__header {

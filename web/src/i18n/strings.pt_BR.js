@@ -241,6 +241,9 @@ export const strings = {
   'settings.backup.error.mismatch':     'A senha do backup não coincide com a senha atual do cofre.',
   'settings.backup.error.invalid':      'O arquivo selecionado não é um backup válido do Dacmos PM.',
   'settings.backup.error.import':       'Erro ao importar o backup.',
+  'settings.backup.ready':              'Seu backup criptografado está pronto. Salve-o fora deste dispositivo.',
+  'settings.backup.ready.btn':          'Salvar backup',
+  'settings.backup.error.share':        'Não foi possível compartilhar o arquivo. Tente novamente.',
 
   // ── Configurações — CSV ───────────────────────────────────────────────────
   'settings.csv.export.title':   'Exportar CSV',

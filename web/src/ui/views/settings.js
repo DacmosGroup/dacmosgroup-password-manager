@@ -43,22 +43,8 @@ import {
 } from '../../crypto/biometric-bridge.js'
 
 // ── Modal seguro de contraseña (reemplaza prompt() nativo) ──
-
-function _inyectarEstilosModal() {
-  if (document.getElementById('dpm-pass-modal-styles')) return
-  const style = document.createElement('style')
-  style.id = 'dpm-pass-modal-styles'
-  style.textContent = `
-    .dpm-pass-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:9999}
-    .dpm-pass-modal{background:var(--color-surface,#1a1a2e);border:1px solid var(--color-border,rgba(255,255,255,.12));border-radius:12px;padding:24px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 32px rgba(0,0,0,.5)}
-    .dpm-pass-modal__titulo{color:var(--color-text,#e0e0e0);font-size:.875rem;margin:0;line-height:1.4}
-    .dpm-pass-modal__campo{position:relative}
-    .dpm-pass-modal__input{width:100%;padding:10px 40px 10px 12px;box-sizing:border-box;background:var(--color-input-bg,rgba(255,255,255,.06));border:1px solid var(--color-border,rgba(255,255,255,.12));border-radius:8px;color:var(--color-text,#e0e0e0);font-size:.9rem}
-    .dpm-pass-modal__toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--color-text-secondary,#888);font-size:.85rem;padding:4px;line-height:1}
-    .dpm-pass-modal__acciones{display:flex;gap:8px;justify-content:flex-end}
-  `
-  document.head.appendChild(style)
-}
+// Los estilos viven en main.css (IOS-EXP-1): antes se inyectaba un <style> que la CSP
+// de la PWA (style-src 'self') bloqueaba, y el modal quedaba fuera de la pantalla.
 
 /**
  * Solicita la contraseña maestra mediante un modal seguro con type="password".
@@ -69,7 +55,6 @@ function _inyectarEstilosModal() {
  * @returns {Promise<string|null>}
  */
 function _pedirContrasena(titulo) {
-  _inyectarEstilosModal()
   return new Promise((resolve) => {
     const overlay = document.createElement('div')
     overlay.className = 'dpm-pass-overlay'
@@ -492,8 +477,17 @@ export async function montar(contenedor) {
       const backup   = await exportarVaultBackup(password)
       const json     = JSON.stringify(backup, null, 2)
       const nombre   = `dacmos-backup-${new Date().toISOString().slice(0,10)}.json`
-      const res      = await _descargarArchivo(json, 'application/json', nombre)
-      _mostrarResultadoExport(backupMsg, res)
+      if (esPlataformaNativa()) {
+        // Android: DpmExportPlugin (selector del sistema), sin cambios
+        const res = await _descargarArchivo(json, 'application/json', nombre)
+        _mostrarResultadoExport(backupMsg, res)
+        return
+      }
+      // Navegador (IOS-EXP-1): dos pasos. La derivación de la clave (PBKDF2) ya terminó;
+      // el archivo se entrega en el clic del botón "Guardar backup", con el gesto del
+      // usuario intacto (Safari bloquea descargas y share() sin activación reciente).
+      const archivo = new File([json], nombre, { type: 'application/json' })
+      _ofrecerGuardarBackup(archivo, backupMsg)
     } catch (err) {
       backupMsg.style.cssText = ''
       backupMsg.textContent = err?.code
@@ -801,14 +795,74 @@ async function _descargarArchivo(contenido, tipo, nombre) {
     const { guardado } = await plugin.guardarArchivo({ nombre, mimeType: tipo, contenido })
     return { nativo: true, guardado: guardado === true }
   }
-  const blob = new Blob([contenido], { type: tipo })
+  _descargarBlob(new Blob([contenido], { type: tipo }), nombre)
+  return { nativo: false, guardado: true }
+}
+
+/**
+ * Descarga con <a download> (IOS-EXP-1): el enlace se agrega al documento antes del
+ * click y la URL del blob se revoca a los 60 s, no en el mismo tick (en WebKit la
+ * descarga arranca de forma asíncrona y podía quedarse sin la URL).
+ */
+function _descargarBlob(blob, nombre) {
   const url  = URL.createObjectURL(blob)
   const a    = document.createElement('a')
   a.href     = url
   a.download = nombre
+  a.style.display = 'none'
+  document.body.appendChild(a)
   a.click()
-  URL.revokeObjectURL(url)
-  return { nativo: false, guardado: true }
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+/**
+ * iPhone / iPad. iPadOS se presenta como Mac de escritorio: se reconoce por "Macintosh"
+ * (o navigator.platform, obsoleto) con pantalla táctil; un Mac real tiene maxTouchPoints 0.
+ */
+function _esIOS() {
+  const ua = navigator.userAgent
+  return /iPad|iPhone|iPod/.test(ua) ||
+    ((/Macintosh/.test(ua) || navigator.platform === 'MacIntel') && navigator.maxTouchPoints > 1)
+}
+
+/**
+ * Paso 2 de exportar backup en el navegador (IOS-EXP-1). Muestra "Guardar backup";
+ * su handler entrega el archivo sin ningún await antes, para conservar el gesto.
+ * - iOS: hoja de Compartir (navigator.share con el archivo) → "Guardar en Archivos".
+ *   Solo para el backup **cifrado**; el CSV en claro nunca va por share (arquitecto).
+ * - Resto: <a download>. Se limita share a iOS para no cambiar la descarga en
+ *   escritorio y Android, donde ya funciona.
+ */
+function _ofrecerGuardarBackup(archivo, msgEl) {
+  const overlay = document.createElement('div')
+  overlay.className = 'dpm-pass-overlay'
+  overlay.innerHTML = `
+    <div class="dpm-pass-modal" role="dialog" aria-modal="true">
+      <p class="dpm-pass-modal__titulo">${t('settings.backup.ready')}</p>
+      <div class="dpm-pass-modal__acciones">
+        <button type="button" class="btn btn--pequeño btn--secundario" id="dpm-guardar-cancelar">${t('settings.modal.btn.cancel')}</button>
+        <button type="button" class="btn btn--pequeño btn--primario"   id="dpm-guardar-backup">${t('settings.backup.ready.btn')}</button>
+      </div>
+    </div>`
+  document.body.appendChild(overlay)
+  const btnGuardar = overlay.querySelector('#dpm-guardar-backup')
+  requestAnimationFrame(() => btnGuardar.focus())
+
+  overlay.querySelector('#dpm-guardar-cancelar').addEventListener('click', () => overlay.remove())
+  btnGuardar.addEventListener('click', () => {
+    overlay.remove()
+    if (_esIOS() && navigator.canShare?.({ files: [archivo] })) {
+      navigator.share({ files: [archivo] }).catch(err => {
+        if (err?.name === 'AbortError') return // el usuario cerró la hoja de Compartir
+        msgEl.style.cssText = ''
+        msgEl.textContent = t('settings.backup.error.share')
+        msgEl.classList.remove('oculto')
+      })
+      return
+    }
+    _descargarBlob(archivo, archivo.name)
+  })
 }
 
 /**
