@@ -1,47 +1,79 @@
-# Sin sprint activo — Planning del Sprint 4 pendiente
+# Sprint 4 — build pulido para los testers de PS-2 (vc 6 / 0.6.2)
 
-**Estado:** ENTRE SPRINTS
-**Último sprint:** Sprint 3, cerrado el 2026-11-26 (Review + Retro en `sprints/sprint-03.md`)
-
-> El PO elige el Sprint Goal y 2–4 items del `product-backlog.md` (README §Ceremonias).
-> Candidatos: **PS-2** (pruebas cerradas en Play con vc 4), **H-9** (logging de eventos sync), **DV-1**
-> (claves ajenas del registro de developer verification). Si un item toca criptografía, sync, permisos,
-> distribución o firma, pasa antes por el gate de arquitectura.
+**Estado:** EN CURSO
+**Inicio:** 2026-11-29
+**Tope blando:** ~2 semanas de trabajo efectivo
 
 ---
 
 ## Sprint Goal
 
-_(por definir en el Planning)_
+Los testers de las pruebas cerradas de Play (PS-2) reciben una app que se ve terminada: **vc 6 / 0.6.2** con íconos
+reales y Ajustes bien en Android, y la PWA abre sin conexión desde la primera visita y exporta el backup en iPhone.
 
 ---
 
 ## Items comprometidos
 
-| ID | Item | Talla | Estado |
-|---|---|---|---|
+Orden de trabajo decidido por el PO. CI-1 va primero porque el sprint vuelve a desplegar la PWA.
+
+| # | ID | Item | Talla | Gate | Estado |
+|---|---|---|---|---|---|
+| 1 | CI-1 | Fijar `wrangler` (primero) y las GitHub Actions por SHA en el deploy | S–M | ✅ cerrado: opción (b) | 🔄 en `main` (`4ef07a2`); falta el deploy de producción con el pipeline nuevo |
+| 2 | ICON-1 | Íconos reales desde `_BRAND`: adaptive icon de Android (`mipmap-*`) + PWA 192/512 | S | No (build) | 🔄 código hecho (`9755e37`), falta prueba en teléfono |
+| 3 | UX-AND-1 | Ajustes en Android: textos y controles dentro del ancho; margen bajo la barra de estado | S | No (CSS/UX) | 🔄 código hecho (`b778bb2`), falta prueba en teléfono |
+| 4 | PWA-OFF-1 | La PWA abre sin conexión desde la 1.ª visita | S | ✅ cerrado (ver abajo) | ⬜ TODO |
+| 5 | IOS-EXP-1 | "Exportar backup" funciona en Safari iOS | S | ✅ cerrado (ver abajo) | ⬜ TODO · síntoma confirmado: no aparece la ventana de contraseña |
+
+**Build del sprint (arquitecto, 29-nov):** el AAB sale **de un tag `v0.6.2` sobre `main`**, nunca de una rama sin
+mergear, y después de todos los items (el arreglo de IOS-EXP-1 cambia `web/`, que va dentro del APK). Orden de
+merge: CI-1 → PWA-OFF-1 + IOS-EXP-1 + ICON-1 + UX-AND-1 (cada uno con su preview) → tag `v0.6.2` → AAB. Un vc 5
+construido desde la rama se retiró de la revisión de Play antes de publicarse; Play no reutiliza un `versionCode`,
+así que el build del sprint es **vc 6 / 0.6.2**.
+
+**Decisiones del gate (29-nov):**
+- **CI-1 → (b):** `tools/deploy/` con `wrangler` exacto y `package-lock.json`, `npm ci --ignore-scripts`, sin
+  `wrangler-action`; token solo como `env` del paso de deploy; `contents: read`; `persist-credentials: false`;
+  actions por SHA en commits separados. Plan B si `--ignore-scripts` fallara: `npm ci` con scripts y lockfile.
+- **PWA-OFF-1:** precache de `web/src/**`, `/`, `index.html`, manifest, íconos y `web/libs/**` con una revisión por
+  deploy; lista explícita en el SW y verificada en el CI contra `find`; `src/` sale de `CacheFirst`; navegación
+  desde el precache (`createHandlerBoundToURL('/index.html')`) con denylist para redirects de MSAL y
+  `/.well-known/`; **sin** `clients.claim()` (no hay `import()` dinámico).
+- **IOS-EXP-1:** primero los estilos del modal de contraseña a `main.css` (cierra UX-2 (2)); después exportar en
+  dos pasos (derivar → botón "Guardar backup" sin `await` antes de la descarga); `navigator.share({files})` solo
+  para el backup cifrado, con `<a download>` de respaldo (en el DOM, revocado a los ~60 s); el CSV sin `share`.
+- **UX-AND-1:** suma el arreglo de `oculto`/`hidden` del mensaje de error del wizard CSV.
 
 ---
 
 ## Definition of Done del sprint
 
-DoD general del `README.md`, que desde la Retro del Sprint 3 incluye: verificar el APK que **entrega** cada
-canal y probar la PWA servida en un **preview por rama** antes del merge.
+DoD general del `README.md` (APK que entrega el canal; PWA probada en un preview por rama), y además:
+
+- **vc 6:** actualización vc 4 → vc 6 **desde Play** en un teléfono de la prueba cerrada, más instalación limpia;
+  bóveda intacta tras la actualización; ícono nuevo visible en el launcher y en Recientes.
+- **UX-AND-1:** capturas antes/después de Ajustes en al menos dos anchos de pantalla (A33 y S25).
+- **PWA-OFF-1:** en un perfil limpio (sin SW previo), 1.ª visita con red → modo avión → la app abre. También
+  actualización desde la versión en producción, en el preview.
+- **IOS-EXP-1:** probado en un iPhone real (Safari, PWA instalada); el archivo exportado se restaura.
 
 ---
 
 ## Standup log
 
 ```
-2026-11-26 — Sprint 3 cerrado. Siguiente: Planning del Sprint 4 (PO). Bloqueos: ninguno.
-2026-11-26 — Mantenimiento entre sprints (arquitecto): T-2 ampliado a `text=auto eol=lf` para `web/**` y `src/**` (`dfeb909`; renormalize sin cambios, binarios intactos, 0 archivos con CRLF). SC-1: datos del gate reunidos y enviados al arquitecto (reproducción, carga, opciones del paquete, advisories, inventario de terceros); sin reemplazo hasta cerrar el gate. Siguiente: Planning del Sprint 4 (PO; el arquitecto propone SC-1 primero). Bloqueos: gate de SC-1.
-2026-11-26 — SC-1 ✅ (gate cerrado: opción B). Receta fijada en `tools/vendor/msal/` (msal-browser 3.30.0, msal-common 14.16.1, esbuild 0.27.2: mismo archivo que 0.28.0 y fuera de GHSA-g7r4-m6w7-qqqr; `npm audit` 0); `verify-vendored.yml` + `sha256sum -c` de `web/libs/SHA256SUMS` en el deploy. Local OK; CI ubuntu-latest `success` (5/5); negativa sin `--minify`: "Recompilar y comparar" `failure`, rama borrada. Nuevos SC-2 y SC-3 propuestos. Siguiente: merge a main (deploy sin cambios de runtime; OK del PO) y Planning del Sprint 4. Bloqueos: ninguno.
-2026-11-26 — Arquitecto aprueba esbuild 0.27.2 y el merge. Merge `e92fae5`. Evidencia (runs en `main`): verify-vendored.yml https://github.com/DacmosGroup/dacmosgroup-password-manager/actions/runs/45872830634 `success`; deploy-pwa.yml https://github.com/DacmosGroup/dacmosgroup-password-manager/actions/runs/45872830570 `success` (pasos "Verificar hashes de Workbox" y "Verificar hash de MSAL" `success` antes del deploy). Producción: `msal-browser.esm.min.js` = `827dca96…` (`application/javascript`), SW `e92fae5` controlando, "MSAL v3 inicializado", sin errores de JS. Nuevos en el backlog: CI-1 (actions por SHA) y SC-4 (Workbox verificado desde npm). Siguiente: Planning del Sprint 4 (PO). Bloqueos: ninguno.
-2026-11-26 — CI-1 punto (1) adelantado por el PO: token del deploy de Cloudflare sustituido por uno de mínimo privilegio (Cloudflare Pages: Edit, cuenta propia, con caducidad), probado con un dispatch desde `feature/sc-1` antes de retirar el anterior: run https://github.com/DacmosGroup/dacmosgroup-password-manager/actions/runs/45875912318 `success` (preview `feature-sc-1` sirve `1c22ad7`; producción sin tocar). Tokens sobrantes retirados. Siguiente: Planning del Sprint 4. Bloqueos: ninguno.
+2026-11-29 — Planning del Sprint 4 (PO). Meta: vc 5 pulida para los testers de PS-2. Items: CI-1, ICON-1, UX-AND-1, PWA-OFF-1, IOS-EXP-1. PS-2: prueba cerrada Alpha enviada a revisión de Google (vc 4); 16 testers de Android esperando el enlace. Siguiente: llevar al arquitecto CI-1, PWA-OFF-1 e IOS-EXP-1; empezar ICON-1 y UX-AND-1 (sin gate). Bloqueos: aprobación de la Alpha por Google (externo, no bloquea el sprint).
+2026-11-29 — PS-2: Google aprobó la prueba cerrada "Closed testing - Alpha" (envío 1: 16:34, publicada 16:43; vc 4 / 0.6.1, rollout completo, listas de testers por correo, ficha es-419, App content y categoría Tools). Siguiente (PO): copiar el enlace de Alpha → Testers y enviarlo con la guía y el anexo; anotar la fecha en que hay 12 inscritos (arranque de los 14 días). Bloqueos: ninguno.
+2026-11-29 — Hecho: ICON-1 (`9755e37`, solo recursos: íconos de Android y PWA + splash) y UX-AND-1 (`b778bb2`, solo CSS; reproducido y verificado en Chromium a 360 px con fuente 100 % y 130 %); vc 5 / 0.6.2 (`6d41291`); 18 testers de Android con el enlace de Alpha. Brief del gate de CI-1, PWA-OFF-1 e IOS-EXP-1 para el arquitecto (fuera del repo). Siguiente: AAB vc 5 (PO, con la clave de subida) a la prueba cerrada; preview de la PWA antes del merge. Bloqueos: gate de CI-1, PWA-OFF-1 e IOS-EXP-1.
+2026-11-29 — Gate del arquitecto cerrado para CI-1, PWA-OFF-1 e IOS-EXP-1 (decisiones arriba). vc 5 desde la rama: no aprobado → retirado de la revisión de Play antes de publicarse (el build del sprint pasa a vc 6 / 0.6.2 desde el tag). PS-2: el enlace se envía con vc 4 (`6465106`), vc 6 llegará como actualización. IOS-EXP-1: el tester confirma que no aparece ninguna ventana (ni la de contraseña). Bloqueos: ninguno.
+2026-11-29 — CI-1: `e2c1ab7` (wrangler 4.168.0 con lockfile, `npm audit` 0) + `3385361` (checkout por SHA v6.1.0). Preview desde `feature/ci-1`: run #33 `success`, sirve `SW_DEPLOY_ID = '3385361'`; producción sin tocar (`e92fae5`). Negativa (rama desechable, integridad de wrangler alterada): run #34 → "Instalar wrangler" `failure`, deploy `skipped`, sin preview (404); rama borrada. Merge `4ef07a2`. Siguiente: push a `main` (deploy de producción con el pipeline nuevo, `web/` sin cambios) y PWA-OFF-1. Bloqueos: ninguno.
 ```
 
 ---
 
 ## Fuera de alcance (explícito)
 
-_(por definir en el Planning)_
+- `FLAG_SECURE` opcional en Android: pasa por el arquitecto; candidato para el Sprint 5.
+- IOS-0 (spike de iOS nativo), SC-2, SC-3, SC-4, H-9.
+- DV-1 y PS-2: dependen de terceros (soporte de Google, testers); se siguen en el standup, no son trabajo de dev.
+- Épica del plan de pago: solo el borrador para el arquitecto (pedido del PO), sin código.
