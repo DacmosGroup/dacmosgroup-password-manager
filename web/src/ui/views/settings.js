@@ -294,7 +294,7 @@ export async function montar(contenedor) {
                 <option value="generico">${t('settings.csv.format.generic')}</option>
               </select>
             </div>
-            <div id="errorImportarCSV" class="unlock__error oculto" role="alert"></div>
+            <div id="errorImportarCSV" class="unlock__error hidden" role="alert"></div>
             <div id="grupoAccionesCSV" style="display:none" class="settings__csv-wizard-acciones">
               <button class="btn btn--pequeño btn--primario"   id="btnPrevisualizarCSV"    type="button">${t('settings.csv.btn.preview')}</button>
               <button class="btn btn--pequeño btn--secundario" id="btnCancelarImportarCSV" type="button">${t('common.cancel')}</button>
@@ -317,7 +317,7 @@ export async function montar(contenedor) {
               </div>
               <button class="btn btn--pequeño btn--primario" id="btnConfirmarImportarCSV" type="button" disabled>${t('common.import.btn')}</button>
             </div>
-            <div id="successImportarCSV" class="unlock__error alerta--exito oculto" role="status"></div>
+            <div id="successImportarCSV" class="unlock__error alerta--exito hidden" role="status"></div>
           </div>
         </div>
         <div class="unlock__error oculto" id="csv-msg" role="alert"></div>

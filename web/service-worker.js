@@ -68,15 +68,11 @@ workbox.precaching.precacheAndRoute([
   { url: '/offline.html',                                    revision: SW_DEPLOY_ID },
   { url: '/manifest.json',                                   revision: SW_DEPLOY_ID },
   /* ── Íconos ── */
-  { url: '/assets/icons/favicon.svg',                        revision: SW_DEPLOY_ID },
+  { url: '/assets/icons/favicon-32.png',                   revision: SW_DEPLOY_ID },
   { url: '/assets/icons/icon-180.png',                       revision: SW_DEPLOY_ID },
-  { url: '/assets/icons/icon-180.svg',                       revision: SW_DEPLOY_ID },
   { url: '/assets/icons/icon-192.png',                       revision: SW_DEPLOY_ID },
-  { url: '/assets/icons/icon-192.svg',                       revision: SW_DEPLOY_ID },
   { url: '/assets/icons/icon-512.png',                       revision: SW_DEPLOY_ID },
-  { url: '/assets/icons/icon-512.svg',                       revision: SW_DEPLOY_ID },
   { url: '/assets/icons/icon-maskable.png',                  revision: SW_DEPLOY_ID },
-  { url: '/assets/icons/icon-maskable.svg',                  revision: SW_DEPLOY_ID },
   /* ── Código de la app (todo src/) ── */
   { url: '/src/app.js',                                      revision: SW_DEPLOY_ID },
   { url: '/src/auth/google-auth.js',                         revision: SW_DEPLOY_ID },
