@@ -816,10 +816,14 @@ function _descargarBlob(blob, nombre) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-/** iPhone / iPad (iPadOS se presenta como Mac con pantalla táctil). */
+/**
+ * iPhone / iPad. iPadOS se presenta como Mac de escritorio: se reconoce por "Macintosh"
+ * (o navigator.platform, obsoleto) con pantalla táctil; un Mac real tiene maxTouchPoints 0.
+ */
 function _esIOS() {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const ua = navigator.userAgent
+  return /iPad|iPhone|iPod/.test(ua) ||
+    ((/Macintosh/.test(ua) || navigator.platform === 'MacIntel') && navigator.maxTouchPoints > 1)
 }
 
 /**
