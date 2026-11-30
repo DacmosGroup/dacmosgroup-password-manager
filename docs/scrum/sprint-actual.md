@@ -19,7 +19,7 @@ Orden de trabajo decidido por el PO. CI-1 va primero porque el sprint vuelve a d
 
 | # | ID | Item | Talla | Gate | Estado |
 |---|---|---|---|---|---|
-| 1 | CI-1 | Fijar `wrangler` (primero) y las GitHub Actions por SHA en el deploy | S–M | ✅ cerrado: opción (b) | 🔄 en `main` (`4ef07a2`); falta el deploy de producción con el pipeline nuevo |
+| 1 | CI-1 | Fijar `wrangler` (primero) y las GitHub Actions por SHA en el deploy | S–M | ✅ cerrado: opción (b) | ✅ DONE 2026-11-29 (`4ef07a2`; producción con el pipeline nuevo en `728a7bf`) |
 | 2 | ICON-1 | Íconos reales desde `_BRAND`: adaptive icon de Android (`mipmap-*`) + PWA 192/512 | S | No (build) | 🔄 código hecho (`9755e37`), falta prueba en teléfono |
 | 3 | UX-AND-1 | Ajustes en Android: textos y controles dentro del ancho; margen bajo la barra de estado | S | No (CSS/UX) | 🔄 código hecho (`b778bb2`), falta prueba en teléfono |
 | 4 | PWA-OFF-1 | La PWA abre sin conexión desde la 1.ª visita | S | ✅ cerrado (ver abajo) | ⬜ TODO |
@@ -67,6 +67,7 @@ DoD general del `README.md` (APK que entrega el canal; PWA probada en un preview
 2026-11-29 — Hecho: ICON-1 (`9755e37`, solo recursos: íconos de Android y PWA + splash) y UX-AND-1 (`b778bb2`, solo CSS; reproducido y verificado en Chromium a 360 px con fuente 100 % y 130 %); vc 5 / 0.6.2 (`6d41291`); 18 testers de Android con el enlace de Alpha. Brief del gate de CI-1, PWA-OFF-1 e IOS-EXP-1 para el arquitecto (fuera del repo). Siguiente: AAB vc 5 (PO, con la clave de subida) a la prueba cerrada; preview de la PWA antes del merge. Bloqueos: gate de CI-1, PWA-OFF-1 e IOS-EXP-1.
 2026-11-29 — Gate del arquitecto cerrado para CI-1, PWA-OFF-1 e IOS-EXP-1 (decisiones arriba). vc 5 desde la rama: no aprobado → retirado de la revisión de Play antes de publicarse (el build del sprint pasa a vc 6 / 0.6.2 desde el tag). PS-2: el enlace se envía con vc 4 (`6465106`), vc 6 llegará como actualización. IOS-EXP-1: el tester confirma que no aparece ninguna ventana (ni la de contraseña). Bloqueos: ninguno.
 2026-11-29 — CI-1: `e2c1ab7` (wrangler 4.168.0 con lockfile, `npm audit` 0) + `3385361` (checkout por SHA v6.1.0). Preview desde `feature/ci-1`: run #33 `success`, sirve `SW_DEPLOY_ID = '3385361'`; producción sin tocar (`e92fae5`). Negativa (rama desechable, integridad de wrangler alterada): run #34 → "Instalar wrangler" `failure`, deploy `skipped`, sin preview (404); rama borrada. Merge `4ef07a2`. Siguiente: push a `main` (deploy de producción con el pipeline nuevo, `web/` sin cambios) y PWA-OFF-1. Bloqueos: ninguno.
+2026-11-29 — CI-1 ✅. Push de `main` (`728a7bf`): "Deploy PWA" `success` con wrangler 4.168.0 desde el lockfile; producción sirve `SW_DEPLOY_ID = '728a7bf'`; `/`, `app.js`, `engine.js`, MSAL (`827dca96…`, igual que en §32), Workbox y manifest en 200 con su content-type. "Verificar vendorizados" `success` con checkout por SHA. Siguiente: PWA-OFF-1. Bloqueos: ninguno.
 ```
 
 ---
