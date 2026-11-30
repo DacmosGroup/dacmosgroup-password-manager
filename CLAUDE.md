@@ -1,6 +1,6 @@
 # CLAUDE.md — Dacmos Password Manager
 # Ruta: C:\DacmosGroup\04_Dev\PasswordManager\dacmosgroup-password-manager\CLAUDE.md
-# Última actualización: 2026-11-19 (D-1 cerrado: APK 0.6.1 en GitHub Releases, PWA 0.6.1, §27/§28 renumeradas, §31) · antes 2026-06-13
+# Última actualización: 2026-11-29 (Sprint 4: PWA 0.6.2, AAB vc 6 / 0.6.2 en la Alpha de Play, tag v0.6.2) · antes 2026-11-19 (D-1 cerrado: APK 0.6.1 en GitHub Releases, PWA 0.6.1, §27/§28 renumeradas, §31) · antes 2026-06-13
 # PREREQUISITO: C:\Users\dacmo\.claude\CLAUDE.md (L0) + C:\DacmosGroup\CLAUDE.md (L1)
 # Este archivo asume que ya leíste ambos. No repite convenciones globales ni mandato de seguridad.
 
@@ -158,8 +158,8 @@ Per-platform independent versioning:
 | Platform | Manifest | Estado |
 |---|---|---|
 | Chrome Extension | `manifest.json` | **v0.5.1 PUBLICADA en CWS ✅ (2026-06-13)** |
-| PWA | `web/manifest.json` | **v0.6.1** LIVE en dpm.dacmosgroup.co ✅ (2026-11-18: exportar por canal nativo en Android y confirmación del CSV; no existe PWA 0.6.0) |
-| Android (Capacitor) | `android/` · `app-release.aab` / `app-release.apk` | **APK 0.6.1 (vc 2) — Release `v0.6.1` en GitHub (D-1 ✅, 2026-11-19)** · firmado con `dacmos-pm` · exportar backup/CSV con `DpmExportPlugin` (SAF) · `allowBackup=false` + `dataExtractionRules` · sync oculto en Android (SY-1) · el AAB v0.6.0 no arranca (splash): no subirlo · **AAB vc 4 / 0.6.1 en internal testing de Play (AAB-2, 2026-11-26; vc 3 reemplazado)**: Automatic protection de Play **apagada** (inyectaba `com.pairip`); tras cada subida, comparar el APK que entrega Play con el build propio (DoD): Play firma con `dacmos-pm` (PEPK), el AAB se sube firmado con `dacmos-upload` → `./gradlew bundleRelease -Pdpm.signing=upload` (el APK, `assembleRelease` sin la propiedad; §32) · **Antes de cada build:** `npx cap sync android` + hash de `engine.js` (§31 D1-14) · todo item de Android exige prueba en un teléfono real |
+| PWA | `web/manifest.json` | **v0.6.2** LIVE en dpm.dacmosgroup.co ✅ (2026-11-29, Sprint 4: precache completo y sin red desde la 1.ª visita, modal de contraseña visible y exportar en dos pasos, íconos reales, Ajustes con letra grande; deploy con `wrangler` fijado) · antes 0.6.1 (2026-11-18) |
+| Android (Capacitor) | `android/` · `app-release.aab` / `app-release.apk` | **APK 0.6.1 (vc 2) — Release `v0.6.1` en GitHub (D-1 ✅, 2026-11-19)** · firmado con `dacmos-pm` · exportar backup/CSV con `DpmExportPlugin` (SAF) · `allowBackup=false` + `dataExtractionRules` · sync oculto en Android (SY-1) · el AAB v0.6.0 no arranca (splash): no subirlo · **AAB vc 6 / 0.6.2 en internal testing y en la prueba cerrada "Alpha" de Play (Sprint 4, 2026-11-29; tag `v0.6.2`)** — vc 5 se retiró antes de publicarse (construido desde una rama: el AAB sale siempre de un tag sobre `main`); vc 6 se probó en la interna (A33 actualización, S25 instalación limpia) y se promovió la misma release a la Alpha · antes **AAB vc 4 / 0.6.1 en internal testing de Play (AAB-2, 2026-11-26; vc 3 reemplazado)**: Automatic protection de Play **apagada** (inyectaba `com.pairip`); tras cada subida, comparar el APK que entrega Play con el build propio (DoD): Play firma con `dacmos-pm` (PEPK), el AAB se sube firmado con `dacmos-upload` → `./gradlew bundleRelease -Pdpm.signing=upload` (el APK, `assembleRelease` sin la propiedad; §32) · **Antes de cada build:** `npx cap sync android` + hash de `engine.js` (§31 D1-14) · todo item de Android exige prueba en un teléfono real |
 
 **Estado auditoría:** Fases 1–4 completas (commit `4970463`, merge `01c8623`). Branch `fix/auditoria-remediaciones` cerrada.
 **Testing completado 2026-06-06:** Bloques 1–8 APROBADOS — sync round-trip Extension ↔ PWA en ambas direcciones.
