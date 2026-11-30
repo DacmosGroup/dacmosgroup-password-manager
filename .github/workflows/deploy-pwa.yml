@@ -67,6 +67,12 @@ jobs:
         working-directory: web/libs
         run: sha256sum -c --strict SHA256SUMS
 
+      # ── Paso 1d: Lista del precache completa (PWA-OFF-1) ──────────────
+      # La lista explícita de service-worker.js debe coincidir con los archivos
+      # de web/ que la PWA usa en ejecución: si falta o sobra uno, no hay deploy.
+      - name: Verificar la lista del precache
+        run: bash scripts/check-precache.sh
+
       # ── Paso 2: Inyectar SW_DEPLOY_ID con el commit SHA ──────────────
       # Reemplaza el valor 'dev' de SW_DEPLOY_ID en service-worker.js con
       # los primeros 7 caracteres del commit SHA actual. Esto garantiza que

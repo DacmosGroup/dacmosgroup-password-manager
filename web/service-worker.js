@@ -1,10 +1,11 @@
 /**
  * service-worker.js — Service Worker de la PWA Dacmos Password Manager
  *
- * Estrategia de caché:
- *  - Assets estáticos (JS, CSS, HTML, íconos): CacheFirst
- *  - Fallback offline: servir offline.html si la red falla y el
- *    recurso no está en caché
+ * Estrategia de caché (PWA-OFF-1):
+ *  - Precache: app shell, todo src/, íconos, manifest y libs/ (una revisión por deploy)
+ *  - Navegación: siempre el '/' precacheado (salvo blank.html y /.well-known/)
+ *  - CacheFirst solo para lo que no está en el precache (nunca src/)
+ *  - Fallback offline: offline.html si una navegación falla
  *
  * Workbox 7.0.0 se sirve desde el propio dominio (SW-1, §32).
  * importScripts() no admite Subresource Integrity (SRI), así que en vez
@@ -51,45 +52,78 @@ workbox.core.setCacheNameDetails({
    El listener 'activate' elimina los cachés del deploy anterior. */
 const CACHE_ASSETS = `dacmos-assets-${SW_DEPLOY_ID}`
 
-/* ── Precache de offline.html ──────────────────────────────────────────
-   Al instalar el SW, offline.html queda guardado en caché para poder
-   servirlo aunque no haya red. */
-/* ── Precache de assets estáticos (Condición 3: lista explícita) ──────
-   Se listan individualmente — sin globs — para control preciso de qué
-   se cachea y qué revisión fuerza la actualización del precache.
-   revision usa SW_DEPLOY_ID: Workbox detecta el cambio en cada deploy
-   y descarga versiones frescas de todos los archivos. */
+/* ── Precache completo (PWA-OFF-1, gate del arquitecto, Sprint 4) ─────
+   Todo lo que la PWA carga en ejecución entra al precache en la instalación del
+   SW, con una sola revisión por deploy (SW_DEPLOY_ID). Así:
+     - la app abre sin red desde la 1.ª instalación (antes solo se precacheaban
+       15 de los 38 archivos de src/: faltaban /, app.js, crypto/, i18n/…);
+     - todos los módulos son de la misma versión: no puede cargarse un app.js
+       nuevo con un engine.js viejo.
+   La lista es explícita (se puede auditar) y scripts/check-precache.sh, que
+   corre en deploy-pwa.yml antes del deploy, falla si falta o sobra un archivo.
+   '/' y no '/index.html': Cloudflare Pages responde 308 de /index.html a /. */
 workbox.precaching.precacheAndRoute([
-  { url: '/offline.html',                              revision: SW_DEPLOY_ID },
-
-  /* ── Estilos ── */
-  { url: '/src/ui/styles/main.css',                    revision: SW_DEPLOY_ID },
-
-  /* ── Router y layout ── */
-  { url: '/src/ui/router.js',                          revision: SW_DEPLOY_ID },
-  { url: '/src/ui/layout/nav-bottom.js',               revision: SW_DEPLOY_ID },
-
-  /* ── Componentes ── */
-  { url: '/src/ui/components/swipe-card.js',           revision: SW_DEPLOY_ID },
-
-  /* ── Vistas ── */
-  { url: '/src/ui/views/setup.js',                     revision: SW_DEPLOY_ID },
-  { url: '/src/ui/views/unlock.js',                    revision: SW_DEPLOY_ID },
-  { url: '/src/ui/views/vault.js',                     revision: SW_DEPLOY_ID },
-  { url: '/src/ui/views/credential-form.js',           revision: SW_DEPLOY_ID },
-  { url: '/src/ui/views/health.js',                    revision: SW_DEPLOY_ID },
-  { url: '/src/ui/views/generator.js',                 revision: SW_DEPLOY_ID },
-  { url: '/src/ui/views/settings.js',                  revision: SW_DEPLOY_ID },
-
-  /* ── Onboarding ── */
-  { url: '/src/ui/onboarding/pwa-install.js',          revision: SW_DEPLOY_ID },
-
-  /* ── Storage (F4.5) ── */
-  { url: '/src/storage/persistence-manager.js',        revision: SW_DEPLOY_ID },
-  { url: '/src/storage/session.js',                    revision: SW_DEPLOY_ID },
-
-  /* ── Health (fork) ── */
-  { url: '/src/health/password-health.js',             revision: SW_DEPLOY_ID },
+  /* ── App shell ── */
+  { url: '/',                                                revision: SW_DEPLOY_ID },
+  { url: '/offline.html',                                    revision: SW_DEPLOY_ID },
+  { url: '/manifest.json',                                   revision: SW_DEPLOY_ID },
+  /* ── Íconos ── */
+  { url: '/assets/icons/favicon.svg',                        revision: SW_DEPLOY_ID },
+  { url: '/assets/icons/icon-180.png',                       revision: SW_DEPLOY_ID },
+  { url: '/assets/icons/icon-180.svg',                       revision: SW_DEPLOY_ID },
+  { url: '/assets/icons/icon-192.png',                       revision: SW_DEPLOY_ID },
+  { url: '/assets/icons/icon-192.svg',                       revision: SW_DEPLOY_ID },
+  { url: '/assets/icons/icon-512.png',                       revision: SW_DEPLOY_ID },
+  { url: '/assets/icons/icon-512.svg',                       revision: SW_DEPLOY_ID },
+  { url: '/assets/icons/icon-maskable.png',                  revision: SW_DEPLOY_ID },
+  { url: '/assets/icons/icon-maskable.svg',                  revision: SW_DEPLOY_ID },
+  /* ── Código de la app (todo src/) ── */
+  { url: '/src/app.js',                                      revision: SW_DEPLOY_ID },
+  { url: '/src/auth/google-auth.js',                         revision: SW_DEPLOY_ID },
+  { url: '/src/auth/microsoft-auth.js',                      revision: SW_DEPLOY_ID },
+  { url: '/src/auto-lock/auto-lock-manager.js',              revision: SW_DEPLOY_ID },
+  { url: '/src/crypto/biometric-bridge.js',                  revision: SW_DEPLOY_ID },
+  { url: '/src/crypto/engine.js',                            revision: SW_DEPLOY_ID },
+  { url: '/src/crypto/totp.js',                              revision: SW_DEPLOY_ID },
+  { url: '/src/export/csv-exporter.js',                      revision: SW_DEPLOY_ID },
+  { url: '/src/health/password-health.js',                   revision: SW_DEPLOY_ID },
+  { url: '/src/i18n/i18n.js',                                revision: SW_DEPLOY_ID },
+  { url: '/src/i18n/strings.en.js',                          revision: SW_DEPLOY_ID },
+  { url: '/src/i18n/strings.es.js',                          revision: SW_DEPLOY_ID },
+  { url: '/src/i18n/strings.pt_BR.js',                       revision: SW_DEPLOY_ID },
+  { url: '/src/import/csv-importer.js',                      revision: SW_DEPLOY_ID },
+  { url: '/src/import/import-wizard.js',                     revision: SW_DEPLOY_ID },
+  { url: '/src/platform.js',                                 revision: SW_DEPLOY_ID },
+  { url: '/src/schema/credential-schema.js',                 revision: SW_DEPLOY_ID },
+  { url: '/src/storage/device-id.js',                        revision: SW_DEPLOY_ID },
+  { url: '/src/storage/indexeddb-adapter.js',                revision: SW_DEPLOY_ID },
+  { url: '/src/storage/persistence-manager.js',              revision: SW_DEPLOY_ID },
+  { url: '/src/storage/session.js',                          revision: SW_DEPLOY_ID },
+  { url: '/src/sync/google-drive-adapter.js',                revision: SW_DEPLOY_ID },
+  { url: '/src/sync/onedrive-adapter.js',                    revision: SW_DEPLOY_ID },
+  { url: '/src/sync/storage-adapter.js',                     revision: SW_DEPLOY_ID },
+  { url: '/src/sync/sync-manager.js',                        revision: SW_DEPLOY_ID },
+  { url: '/src/ui/components/swipe-card.js',                 revision: SW_DEPLOY_ID },
+  { url: '/src/ui/layout/nav-bottom.js',                     revision: SW_DEPLOY_ID },
+  { url: '/src/ui/onboarding/pwa-install.js',                revision: SW_DEPLOY_ID },
+  { url: '/src/ui/router.js',                                revision: SW_DEPLOY_ID },
+  { url: '/src/ui/styles/main.css',                          revision: SW_DEPLOY_ID },
+  { url: '/src/ui/views/credential-form.js',                 revision: SW_DEPLOY_ID },
+  { url: '/src/ui/views/generator.js',                       revision: SW_DEPLOY_ID },
+  { url: '/src/ui/views/health.js',                          revision: SW_DEPLOY_ID },
+  { url: '/src/ui/views/settings.js',                        revision: SW_DEPLOY_ID },
+  { url: '/src/ui/views/setup.js',                           revision: SW_DEPLOY_ID },
+  { url: '/src/ui/views/unlock.js',                          revision: SW_DEPLOY_ID },
+  { url: '/src/ui/views/vault.js',                           revision: SW_DEPLOY_ID },
+  { url: '/src/utils/escape.js',                             revision: SW_DEPLOY_ID },
+  /* ── Terceros vendorizados (solo .js; verificados por SHA256SUMS en el CI) ── */
+  { url: '/libs/msal-browser.esm.min.js',                    revision: SW_DEPLOY_ID },
+  { url: '/libs/workbox-v7.0.0/workbox-core.prod.js',        revision: SW_DEPLOY_ID },
+  { url: '/libs/workbox-v7.0.0/workbox-expiration.prod.js',  revision: SW_DEPLOY_ID },
+  { url: '/libs/workbox-v7.0.0/workbox-precaching.prod.js',  revision: SW_DEPLOY_ID },
+  { url: '/libs/workbox-v7.0.0/workbox-routing.prod.js',     revision: SW_DEPLOY_ID },
+  { url: '/libs/workbox-v7.0.0/workbox-strategies.prod.js',  revision: SW_DEPLOY_ID },
+  { url: '/libs/workbox-v7.0.0/workbox-sw.js',               revision: SW_DEPLOY_ID },
 ])
 
 /* ── Limpieza de cachés obsoletos en activación ────────────────────────
@@ -119,7 +153,10 @@ self.addEventListener('activate', (evento) => {
 workbox.routing.registerRoute(
   /* Captura todas las rutas del mismo origen que terminen en
      extensiones de assets estáticos */
-  ({ request }) => {
+  ({ request, url }) => {
+    /* src/ sale del CacheFirst (PWA-OFF-1): todo src/ está en el precache con la
+       revisión del deploy; nunca se mezcla con copias de otro deploy. */
+    if (url.origin === self.location.origin && url.pathname.startsWith('/src/')) return false
     const destino = request.destination
     return (
       destino === 'script'   ||
@@ -141,27 +178,22 @@ workbox.routing.registerRoute(
   })
 )
 
-/* ── Estrategia NetworkFirst para documentos HTML ─────────────────────
-   Los documentos HTML (navegación) se intentan primero desde la red
-   para recibir actualizaciones. Si la red falla, se sirve desde caché.
-   Si tampoco hay caché, se sirve el fallback offline. */
+/* ── Navegación desde el precache (PWA-OFF-1) ─────────────────────────
+   Toda navegación se sirve con el '/' precacheado: el app shell cambia completo
+   y solo cuando el usuario acepta "Actualizar ahora" (antes era NetworkFirst y
+   un index.html de la red podía convivir con módulos viejos del caché).
+   Denylist: blank.html (página de redirect de MSAL: siempre por red) y
+   /.well-known/ (assetlinks.json de Android). */
 workbox.routing.registerRoute(
-  ({ request }) => request.destination === 'document',
-  new workbox.strategies.NetworkFirst({
-    cacheName: `dacmos-pages-${SW_DEPLOY_ID}`,
-    networkTimeoutSeconds: 5,
-    plugins: [
-      new workbox.expiration.ExpirationPlugin({
-        maxEntries: 10,
-        maxAgeSeconds: 7 * 24 * 60 * 60,
-      }),
-    ],
-  })
+  new workbox.routing.NavigationRoute(
+    workbox.precaching.createHandlerBoundToURL('/'),
+    { denylist: [/^\/blank(\.html)?$/, /^\/\.well-known\//] }
+  )
 )
 
 /* ── Fallback offline para navegación ─────────────────────────────────
-   Si la estrategia NetworkFirst agota el tiempo o la red falla y no
-   hay entrada en caché, el SW responde con offline.html. */
+   Si una ruta registrada falla (por ejemplo, el precache aún no terminó y no
+   hay red), las navegaciones reciben offline.html. */
 workbox.routing.setCatchHandler(async ({ event }) => {
   /* Solo aplicar el fallback a peticiones de documentos (navegación) */
   if (event.request.destination === 'document') {
