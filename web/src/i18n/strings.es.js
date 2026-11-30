@@ -241,6 +241,9 @@ export const strings = {
   'settings.backup.error.mismatch':     'La contraseña del backup no coincide con la contraseña actual del vault.',
   'settings.backup.error.invalid':      'El archivo seleccionado no es un backup válido de Dacmos PM.',
   'settings.backup.error.import':       'Error al importar el backup.',
+  'settings.backup.ready':              'Tu backup cifrado está listo. Guárdalo fuera de este dispositivo.',
+  'settings.backup.ready.btn':          'Guardar backup',
+  'settings.backup.error.share':        'No se pudo compartir el archivo. Inténtalo de nuevo.',
 
   // ── Configuración — CSV ───────────────────────────────────────────────────
   'settings.csv.export.title':   'Exportar CSV',
