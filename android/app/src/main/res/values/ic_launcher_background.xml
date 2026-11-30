@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Fondo del splash del sistema en Android 12+ (ICON-1): el de la app -->
+    <color name="dpm_splash_background">#1A1A2E</color>
 </resources>
