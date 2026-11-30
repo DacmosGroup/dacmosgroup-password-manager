@@ -20,16 +20,21 @@ Orden de trabajo decidido por el PO. CI-1 va primero porque el sprint vuelve a d
 | # | ID | Item | Talla | Gate | Estado |
 |---|---|---|---|---|---|
 | 1 | CI-1 | Fijar `wrangler` (primero) y las GitHub Actions por SHA en el deploy | S–M | ✅ cerrado: opción (b) | ✅ DONE 2026-11-29 (`4ef07a2`; producción con el pipeline nuevo en `728a7bf`) |
-| 2 | ICON-1 | Íconos reales desde `_BRAND`: adaptive icon de Android (`mipmap-*`) + PWA 192/512 | S | No (build) | 🔄 en `feature/icon-ux` (`542b875`, rehecho sobre `main`); preview #40 OK; falta el teléfono (vc 6) |
-| 3 | UX-AND-1 | Ajustes en Android: textos y controles dentro del ancho; margen bajo la barra de estado | S | No (CSS/UX) | 🔄 en `feature/icon-ux` (`d0750f4` + `93fff79`); preview #40 OK; falta el teléfono (vc 6) |
+| 2 | ICON-1 | Íconos reales desde `_BRAND`: adaptive icon de Android (`mipmap-*`) + PWA 192/512 | S | No (build) | 🔄 en `main` (`10ccf07`); PWA en producción; falta el teléfono (vc 6) |
+| 3 | UX-AND-1 | Ajustes en Android: textos y controles dentro del ancho; margen bajo la barra de estado | S | No (CSS/UX) | 🔄 en `main` (`10ccf07`); PWA en producción; falta el teléfono (vc 6) |
 | 4 | PWA-OFF-1 | La PWA abre sin conexión desde la 1.ª visita | S | ✅ cerrado (ver abajo) | ✅ DONE 2026-11-29 (`e095924`; preview #37) |
-| 5 | IOS-EXP-1 | "Exportar backup" funciona en Safari iOS | S | ✅ cerrado (ver abajo) | 🔄 `feature/ios-exp-1` (`d641b15`); preview #39 OK con la CSP real; falta el iPhone real |
+| 5 | IOS-EXP-1 | "Exportar backup" funciona en Safari iOS | S | ✅ cerrado (ver abajo) | 🔄 en `main` (`de438b5`); preview #39 OK con la CSP real; falta el iPhone real (DoD) |
 
 **Build del sprint (arquitecto, 29-nov):** el AAB sale **de un tag `v0.6.2` sobre `main`**, nunca de una rama sin
 mergear, y después de todos los items (el arreglo de IOS-EXP-1 cambia `web/`, que va dentro del APK). Orden de
 merge: CI-1 → PWA-OFF-1 + IOS-EXP-1 + ICON-1 + UX-AND-1 (cada uno con su preview) → tag `v0.6.2` → AAB. Un vc 5
 construido desde la rama se retiró de la revisión de Play antes de publicarse; Play no reutiliza un `versionCode`,
 así que el build del sprint es **vc 6 / 0.6.2**.
+
+**Publicación de vc 6 (arquitecto, 29-nov):** vc 6 se sube primero a la pista **interna** (los teléfonos de prueba
+están ahí y una cuenta inscrita en la interna no es elegible para la cerrada), se prueba en A33 y S25 (instalación
+limpia, actualización desde vc 4, ícono nuevo, exportar y restaurar backup, modo avión) y después se **promueve la
+misma release** a la cerrada: los testers reciben exactamente el binario probado.
 
 **Decisiones del gate (29-nov):**
 - **CI-1 → (b):** `tools/deploy/` con `wrangler` exacto y `package-lock.json`, `npm ci --ignore-scripts`, sin
@@ -71,6 +76,7 @@ DoD general del `README.md` (APK que entrega el canal; PWA probada en un preview
 2026-11-29 — PWA-OFF-1 ✅ (`e095924` + `088503e` LF para `scripts/`). Local (Chromium, perfil limpio, servidor apagado tras la 1.ª visita): `main` 16 entradas → "Sin conexión"; rama 57 → abre y desbloquea. `check-precache.sh` falla sobre el SW anterior (39 faltantes) y pasa sobre el nuevo. Preview en el mismo alias: run #36 con el `web/` de producción (`506d464`) → perfil con vault de prueba; run #37 (`088503e`, paso "Verificar la lista del precache" `success`) → banner "Actualizar ahora", vault intacto y desbloqueado, queda un solo caché `dacmos-pm-precache-088503e` (57 entradas, 38 de `src/`) y se purgan los 3 del deploy anterior (que tenía 23 módulos de `src/` en el caché de ejecución); mismo perfil sin red (host sin resolver) → abre y desbloquea; perfil limpio → 1.ª visita con red, 2.ª sin red → abre y desbloquea. Desviación informada: se precachea `/` y no `/index.html` (Cloudflare responde 308 de `/index.html` a `/`). PS-2: 18 correos enviados; Play Console: 1 tester inscrito. Siguiente: merge a `main` (deploy de producción) e IOS-EXP-1. Bloqueos: ninguno.
 2026-11-29 — IOS-EXP-1 (`d641b15`): reproducido en producción con la CSP real: el modal existe pero queda `position: static` fuera de la pantalla porque la CSP bloquea el `<style>` inyectado (afectaba a todo navegador y también a "Importar backup"). Estilos a `main.css`; exportar en dos pasos en el navegador; `share` solo en iOS y solo para el backup cifrado (desviación informada: en escritorio Chrome también admite share de archivos y cambiaría la descarga por la hoja del sistema); `<a download>` en el DOM y revocación a los 60 s; Android sin cambios. Preview #39 (CSP real): modal fixed y visible → "Guardar backup" → descarga JSON cifrado sin texto en claro → importar el mismo archivo: "Backup importado". Falta: prueba en un iPhone real (pedida al tester de iOS). Hallazgo nuevo: 10 atributos `style="…"` en plantillas de `settings.js` y `setup.js` que la CSP también bloquea (propuesto CSP-STY-1).
 2026-11-29 — ICON-1 + UX-AND-1 rehechos sobre `main` en `feature/icon-ux`: ICON-1 en un solo commit (`542b875`: recursos + borrado de los 5 SVG + manifest + precache; `check-precache.sh` detectó el cambio de íconos y se ajustó a 53 entradas); UX-AND-1 (`d0750f4`) + mensajes de error y éxito del wizard CSV de `oculto` a `hidden` (`93fff79`; `.hidden` solo la usa el wizard: 2 elementos en el marcado, 17 usos en `import-wizard.js`). Sin conflictos con `feature/ios-exp-1` (`git merge-tree`). Preview #40 (CSP real): manifest solo con PNG, favicon PNG 200; Ajustes a 360 px con fuente 100 % y 130 % (por CDP) sin desbordes; wizard CSV oculto al entrar, visible con "Importar", error visible con un CSV de una línea. Siguiente: merge de `feature/icon-ux` a `main`; IOS-EXP-1 tras el iPhone; tag `v0.6.2` y AAB vc 6. Bloqueos: prueba en iPhone (tester).
+2026-11-29 — Revisión del arquitecto: CI-1, PWA-OFF-1, ICON-1 y UX-AND-1 aceptados; IOS-EXP-1 se mergea antes del tag. Verificado en el código: `createHandlerBoundToURL('/')`; revisado de dónde sale la CSP en cada superficie → CSP-APK-1 al backlog (detalle con el arquitecto, fuera del repo); iPadOS ya se detectaba por `navigator.platform` + táctil, y se suma `Macintosh` en el user agent (`18ddaa3`). Merge `de438b5`; en local sobre el merge: exportar en dos pasos + restaurar OK, wizard CSV OK, `check-precache.sh` 53 entradas. Nuevos en el backlog: CSP-STY-1, CSP-APK-1, DEP-1. Siguiente: vc 6 / 0.6.2, tag `v0.6.2`, AAB a la interna. Bloqueos: ninguno.
 ```
 
 ---
