@@ -89,7 +89,7 @@ DoD general del `README.md` (APK que entrega el canal; PWA probada en un preview
 ## Fuera de alcance (explícito)
 
 - `FLAG_SECURE` opcional en Android: pasa por el arquitecto; candidato para el Sprint 5.
-- **UX-DEL-1** y **UX-EXP-1** (2026-12-01, PO): asignados al Sprint 5, sin gate. **IMP-1**: al arquitecto antes de Planning.
+- **UX-DEL-1** y **UX-EXP-1** (2026-12-01, PO): asignados al Sprint 5, sin gate. **IMP-1**: gate cerrado el 2026-12-01, candidato al Sprint 5.
 - IOS-0 (spike de iOS nativo), SC-2, SC-3, SC-4, H-9.
 - DV-1 y PS-2: dependen de terceros (soporte de Google, testers); se siguen en el standup, no son trabajo de dev.
 - Épica del plan de pago: solo el borrador para el arquitecto (pedido del PO), sin código.
