@@ -37,17 +37,35 @@ git rev-parse --verify --quiet refs/heads/main >/dev/null || error "no existe la
 git merge-base --is-ancestor "$commit" refs/heads/main \
   || error "el commit de '$tag' (${commit:0:7}) no es alcanzable desde main; no se arma nada"
 
+# 2. Versión que va a leer CWS: la de manifest.json en el tag. Convención de tags (arquitecto,
+#    2026-12-02): `ext-vX.Y.Z` = Extension, `v*` = Android y PWA; `v0.5.1` es un tag heredado de la
+#    Extension. Un tag `ext-v*` tiene que decir exactamente la versión del manifest de su commit, y el
+#    nombre del ZIP sale de esa versión: así un tag puesto sobre el commit equivocado no arma un ZIP
+#    con otra versión de la que se cree subir.
+version="$(git show "refs/tags/$tag:manifest.json" \
+  | sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
+[ -n "$version" ] || error "no se pudo leer \"version\" de manifest.json en '$tag'"
+case "$tag" in
+  ext-v*)
+    [[ "$tag" =~ ^ext-v([0-9]+\.[0-9]+\.[0-9]+)$ ]] || error "'$tag' no tiene la forma ext-vX.Y.Z"
+    [ "${BASH_REMATCH[1]}" = "$version" ] \
+      || error "'$tag' dice ${BASH_REMATCH[1]}, pero manifest.json en ese tag dice $version; no se arma nada"
+    zip_nombre="dacmos-pm-ext-v$version-cws.zip" ;;
+  *)
+    zip_nombre="dacmos-pm-$tag-cws.zip" ;;
+esac
+
 mkdir -p "$salida_dir"
-zip_final="$salida_dir/dacmos-pm-$tag-cws.zip"
+zip_final="$salida_dir/$zip_nombre"
 [ ! -e "$zip_final" ] || error "ya existe $zip_final; no se sobrescribe"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-# 2. Armar el ZIP desde el tag, sin conversión de fin de línea de la máquina.
+# 3. Armar el ZIP desde el tag, sin conversión de fin de línea de la máquina.
 git -c core.autocrlf=false archive --format=zip -o "$tmp/cws.zip" "refs/tags/$tag" -- "${RUTAS[@]}"
 
-# 3. Verificar: mismos archivos que el tag en esas rutas y mismos bytes que cada blob.
+# 4. Verificar: mismos archivos que el tag en esas rutas y mismos bytes que cada blob.
 mkdir "$tmp/x"
 unzip -q "$tmp/cws.zip" -d "$tmp/x"
 git ls-tree -r --name-only "refs/tags/$tag" -- "${RUTAS[@]}" | sort > "$tmp/esperado.txt"
@@ -66,7 +84,7 @@ done < "$tmp/esperado.txt"
 total="$(wc -l < "$tmp/esperado.txt" | tr -d ' ')"
 mv "$tmp/cws.zip" "$zip_final"
 
-echo "OK: $total archivos, byte a byte iguales a $tag (${commit:0:7})"
+echo "OK: $total archivos, byte a byte iguales a $tag (${commit:0:7}); manifest.json: $version"
 echo "ZIP: $zip_final"
 echo "SHA-256: $(sha256sum "$zip_final" | cut -d' ' -f1)"
 echo "Git: $(git --version)"
