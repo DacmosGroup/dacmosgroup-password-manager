@@ -236,7 +236,7 @@ export const strings = {
   'settings.backup.pass.import.prompt': 'Enter the master password for the backup:',
   'settings.backup.error.export':       'Error exporting. Verify your password.',
   'settings.backup.progress':           'Importing... ({current}/{total})',
-  'settings.backup.success':            'Backup imported: {count} credentials.',
+  'settings.backup.success':            'Backup imported. Added: {agregadas} · Updated: {actualizadas} · Kept (your version was the same or newer): {conservadas}',
   'settings.backup.error.pass':         'Incorrect password for this backup.',
   'settings.backup.error.mismatch':     "Backup password doesn't match the current vault password.",
   'settings.backup.error.invalid':      'The selected file is not a valid Dacmos PM backup.',

@@ -298,7 +298,7 @@
   "settings_backup_import_pass_label":  { "message": "Backup master password" },
   "settings_backup_btn_import":         { "message": "Import credentials" },
   "settings_backup_btn_import_loading": { "message": "Importing..." },
-  "settings_backup_success_imported":   { "message": "✅ {count} credentials imported successfully" },
+  "settings_backup_success_imported":   { "message": "✅ Backup imported. Added: {agregadas} · Updated: {actualizadas} · Kept (your version was the same or newer): {conservadas}" },
   "settings_backup_error_no_file":      { "message": "Select a backup file" },
   "settings_backup_error_no_import_pass":{ "message": "Enter the master password" },
   "settings_backup_error_wrong_import": { "message": "Incorrect password or backup from another vault" },

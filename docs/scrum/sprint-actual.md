@@ -21,9 +21,10 @@ después los dos de UX.
 
 | # | ID | Item | Talla | Gate | Estado |
 |---|---|---|---|---|---|
-| 1 | IMP-1 | La importación de un backup no pisa ediciones posteriores sin aviso | S–M | ✅ cerrado 2026-12-01 (opción (a) por `modificado`, T1–T8) | ⬜ TODO |
+| 1 | IMP-1 | La importación de un backup no pisa ediciones posteriores sin aviso | S–M | ✅ cerrado 2026-12-01 (opción (a) por `modificado`, T1–T8) | 🔄 en `feature/imp-1` (`5919992`); falta preview, teléfono y Extension |
 | 2 | IMP-2 | Mensajes de error de importación con causa visible | S | No (UX en el handler; decisión del arquitecto 2026-12-01) | ⬜ TODO |
 | 3 | UX-DEL-1 | Botón Eliminar en la pantalla de edición de la credencial | S | No (UX; OK del PO) | ⬜ TODO |
+| 2b | IMP-3 | La sesión se refresca tras importar un backup (parte del DoD de IMP-1) | S | No (UI y estado de sesión; arquitecto 2026-12-01) | 🔄 en `feature/imp-1` (`6b35da1`); falta la prueba manual (PWA escritorio y móvil, Extension con la pestaña del vault abierta) |
 | 4 | UX-EXP-1 | Explicar por qué se pide la contraseña maestra al exportar el backup | S | No (texto; OK del PO) | ⬜ TODO |
 
 **En el build del sprint, sin contar como item:** **BRAND-1** ("Dacmos PM" bajo el ícono en Android: `app_name`,
@@ -69,6 +70,9 @@ DoD general del `README.md` (verificar el APK que entrega el canal; probar la PW
 
 ```
 2026-12-01 — Planning del Sprint 5 (PO). Meta: la restauración del backup es confiable y clara. Items: IMP-1, IMP-2, UX-DEL-1, UX-EXP-1; BRAND-1 en el build vc 7 / 0.6.3; IOS-EXP-1 se sigue en el standup sin bloquear el cierre. PS-2: día 2 de 14; 17 de 23 testers identificados. Siguiente: IMP-1 (fusion.js + test permanente) en una rama. Bloqueos: ninguno.
+2026-12-01 — IMP-1 en `feature/imp-1`: `fusion.js` puro e idéntico en los dos forks (`5919992`), Caso 2 con `resolverFusion`, retorno `{ total, agregadas, actualizadas, conservadas }` y mensaje con los tres conteos en ES/EN/PT-BR (formato "etiqueta: número", sin problemas de plural); `fusion.js` en el precache (54 entradas OK). `npm test` 14/14 (T1–T6 + orden, los dos forks; con la regla alterada en un fork fallan 2). `tests/imp1-verify.mjs` (temporal, `fc6efc4`): 13/13 por fork (Casos 1, 2 y 3, T1–T4 de punta a punta, contraseña incorrecta y credencial inválida sin escritura). `verify-crypto-sync.sh` exit 0 con la sección 6 (con un import agregado a `fusion.js` falla). `deploy-pwa.yml` en `ubuntu-24.04` (`c3b1fc0`). Siguiente: preview de la rama y pruebas manuales (PWA escritorio y móvil, Extension con perfil de prueba); después IMP-2 sobre la misma rama. Bloqueos: ninguno.
+2026-12-01 — Revisión del arquitecto de IMP-1: push y preview aprobados; IMP-2 va en `feature/imp-2` creada desde `feature/imp-1` (el APK del teléfono sale de ahí). Hecho: caso de fecha futura del backup (> ahora + 24 h) en `tests/imp1-verify.mjs`, 16/16 por fork (en el test permanente ya estaba como T6); fixtures de `tests/` verificados sintéticos; regla de fusión, tope a fechas futuras y limitación de borrados documentados (`documento-tecnico.md` §6 "Backup cifrado" y §33); TOMB-1 al backlog. El campo es `modificado` (no `updatedAt`). Siguiente: push de `feature/imp-1`, preview, PR aparte de `verify-vendored.yml` a `ubuntu-24.04`. Bloqueos: ninguno.
+2026-12-01 — Preview de IMP-1 en escritorio (PO): mensaje correcto ("Added: 1 · Updated: 0 · Kept: 1"), pero la lista del vault no mostraba la credencial restaurada hasta bloquear y desbloquear → **IMP-3** (la sesión no se refrescaba tras importar; el siguiente guardado habría pisado lo importado; ya pasaba antes de IMP-1). Arreglo en `feature/imp-1` (`6b35da1`): PWA recarga la sesión desde IDB (si falla, bloquea); Extension avisa con `VAULT_IMPORTADO` y las pestañas del vault se bloquean. En la Extension se confirmó por código (la pestaña del vault guarda su lista completa); la prueba manual lo confirma. Función de recarga verificada con el motor real; no hay test del handler (sin DOM en `node:test`). Otros caminos que escriben fuera de la sesión: el asistente CSV de la PWA y dos pestañas de la PWA → REV-1. Siguiente: merge de `imp-1` en `imp-2` y RC nuevo. Bloqueos: ninguno.
 ```
 
 ---

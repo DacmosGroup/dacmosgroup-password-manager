@@ -625,12 +625,22 @@ async function confirmarImportar() {
     const texto  = await archivo.text()
     const backup = JSON.parse(texto)
 
-    const totalCredenciales = await importarVaultBackup(backup, password)
+    const resultado = await importarVaultBackup(backup, password)
+
+    // IMP-3: las pestañas del vault abiertas tienen su propia lista en memoria y
+    // guardan la lista completa al editar. Se les pide que se bloqueen (recargan y
+    // vuelven a leer del storage al desbloquear). Sin pestañas abiertas no hay
+    // receptor: se ignora el error.
+    chrome.runtime.sendMessage({ tipo: 'VAULT_IMPORTADO' }).catch(() => {})
 
     document.getElementById('inputArchivoBackup').value = ''
     document.getElementById('inputImportarPass').value  = ''
 
-    mostrarExito(successEl, t('settings.backup_success_imported', { count: totalCredenciales }))
+    mostrarExito(successEl, t('settings.backup_success_imported', {
+      agregadas:    resultado.agregadas,
+      actualizadas: resultado.actualizadas,
+      conservadas:  resultado.conservadas,
+    }))
 
     setTimeout(() => {
       document.getElementById('formImportar').classList.add('hidden')

@@ -4,6 +4,9 @@
 // Motor: Web Crypto API nativa — sin librerías de terceros
 // ============================================================
 
+// Regla de fusión al importar un backup (IMP-1): módulo puro, sin imports.
+import { resolverFusion } from './fusion.js'
+
 // ── Constantes de seguridad ──
 // DECISIÓN DE SEGURIDAD: 600,000 iteraciones PBKDF2 según OWASP 2024.
 // Cada iteración adicional aumenta el costo de un ataque de fuerza bruta.
@@ -458,6 +461,9 @@ async function exportarVaultBackup(passwordMaestra) {
 // el backup ANTES de importar. Propaga VAULT_VERSION_INCOMPATIBLE sin
 // convertirla a PASSWORD_INCORRECTA — son errores semánticamente distintos.
 //
+// Retorna { total, agregadas, actualizadas, conservadas } (IMP-1). En el Caso 1
+// todas las credenciales cuentan como agregadas.
+//
 // opcionesImport.onProgreso(pasoActual, totalPasos): callback opcional invocado
 // antes de cada derivación PBKDF2. Permite a la UI mostrar progreso durante
 // las ~1-3 segundos de freeze por derivación. totalPasos = 3 siempre.
@@ -465,8 +471,9 @@ async function exportarVaultBackup(passwordMaestra) {
 // Tres casos explícitos — sin éxito falso ni descarte silencioso:
 // · Caso 1 — Sin vault local: instala la estructura del backup (sal, sal2,
 //   tokenVerificacion) en storage y cifra con claveNew.
-// · Caso 2 — Vault local + misma password: fusiona credenciales y guarda
-//   con la clave derivada del vault local (claveParaGuardar).
+// · Caso 2 — Vault local + misma password: fusiona credenciales con
+//   resolverFusion (fusion.js, IMP-1) y guarda con la clave derivada del
+//   vault local (claveParaGuardar).
 // · Caso 3 — Vault local + password distinta: lanza IMPORT_PASSWORD_MISMATCH.
 //   Sin escritura parcial — las credenciales nunca se descartan en silencio.
 async function importarVaultBackup(backup, passwordMaestra, opcionesImport = {}) {
@@ -511,7 +518,8 @@ async function importarVaultBackup(backup, passwordMaestra, opcionesImport = {})
   const vaultBackup = await descifrarConVersion(backup.vaultCifrado, claveNew);
 
   // Validar que el vault descifrado contiene un array de credenciales bien formadas.
-  // Filtrar silenciosamente entradas malformadas — evita corrupción del vault local.
+  // Si alguna credencial no cumple el schema, se rechaza el backup entero (sin
+  // escribir nada) — evita importar datos corruptos al vault local.
   const camposRequeridos = ['id', 'sitio', 'usuario', 'password']
   const credsRaw = Array.isArray(vaultBackup.credenciales) ? vaultBackup.credenciales : []
   const credsFiltradas = credsRaw.filter(c =>
@@ -529,6 +537,8 @@ async function importarVaultBackup(backup, passwordMaestra, opcionesImport = {})
   });
 
   let credencialesFinales = credsFiltradas;
+  // Conteos para el mensaje de éxito (IMP-1). En el Caso 1 todo es "agregada".
+  let conteos = { agregadas: credsFiltradas.length, actualizadas: 0, conservadas: 0 };
   // claveParaGuardar: se asigna solo si vault local existe Y la password coincide.
   // Permanece null si no hay vault local o si la password no coincide (Casos 1 y 3).
   let claveParaGuardar = null;
@@ -542,10 +552,15 @@ async function importarVaultBackup(backup, passwordMaestra, opcionesImport = {})
       const vaultActual     = await descifrarConVersion(datosActuales.vaultCifrado, claveParaGuardar);
       const credActuales    = vaultActual.credenciales || [];
 
-      // Fusionar — evitar duplicados por ID
-      const idsBackup       = new Set(credencialesFinales.map(c => c.id));
-      const nuevas          = credActuales.filter(c => !idsBackup.has(c.id));
-      credencialesFinales   = [...credencialesFinales, ...nuevas];
+      // Fusionar por credencial (IMP-1): en conflicto de `id` gana el `modificado`
+      // válido más reciente; si empatan o alguna fecha no es válida, gana la local.
+      const fusion          = resolverFusion(credencialesFinales, credActuales, Date.now());
+      credencialesFinales   = fusion.credenciales;
+      conteos = {
+        agregadas:    fusion.agregadas,
+        actualizadas: fusion.actualizadas,
+        conservadas:  fusion.conservadas,
+      };
     } catch (error) {
       // VAULT_VERSION_INCOMPATIBLE en el vault local es error irrecuperable — propagar.
       if (error.message?.startsWith('VAULT_VERSION_INCOMPATIBLE')) throw error;
@@ -581,7 +596,7 @@ async function importarVaultBackup(backup, passwordMaestra, opcionesImport = {})
     throw new Error('IMPORT_PASSWORD_MISMATCH');
   }
 
-  return credencialesFinales.length;
+  return { total: credencialesFinales.length, ...conteos };
 }
 
 // ── EXPORTAR CLAVE RAW PARA BIOMETRÍA ──

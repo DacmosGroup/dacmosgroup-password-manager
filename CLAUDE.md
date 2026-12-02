@@ -27,7 +27,7 @@ After editing any JS/HTML/CSS file, go to `chrome://extensions/` and click the r
 
 ## Testing the Extension
 
-There is no test suite. Testing is manual:
+Automated tests (since IMP-1, Sprint 5): `npm test` runs `node --test` over `tests/**/*.test.mjs` with the ESM format hook in `tests/hooks/esm-format.mjs` (Node >= 22.15.0, see `engines`). Today it covers the backup merge rule (`resolverFusion`) in both forks. No workflow runs it yet (TEST-CI-1). Everything else is tested manually:
 
 - **Popup**: Click the extension icon in Chrome toolbar
 - **Vault**: Opens as a full tab (`src/ui/vault/vault.html`)
@@ -218,6 +218,7 @@ Estos archivos son forks manuales de sus contrapartes en la extensión (verifica
 | `src/schema/credential-schema.js` | `web/src/schema/credential-schema.js` | API surface (v0.5.1) |
 | `src/sync/google-drive-adapter.js` | `web/src/sync/google-drive-adapter.js` | contrato StorageAdapter + fix 404 (v0.5.1) |
 | `src/sync/onedrive-adapter.js` | `web/src/sync/onedrive-adapter.js` | contrato StorageAdapter (v0.5.1) |
+| `src/crypto/fusion.js` | `web/src/crypto/fusion.js` | idéntico byte a byte + sin imports + API surface (IMP-1, Sprint 5) |
 
 Al modificar cualquier archivo fuente:
 
