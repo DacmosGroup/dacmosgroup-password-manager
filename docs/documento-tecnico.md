@@ -3363,15 +3363,33 @@ archivo o en un error que la pantalla no traducía.
   firma de Android no se hace en el CI: la clave de la app no se puede reemplazar y no se copia a ningún servicio.
 - **El release oficial lleva el número siguiente** (aquí vc 8 / `0.6.3`), sale de un tag sobre `main` y llega por
   Play: primero la pista interna y después la misma release a la Alpha.
-- **Cada publicación en CWS sale de un tag anotado sobre `main`**, y el SHA-256 del ZIP se anota en el standup. El ZIP
-  se arma desde el tag (sin `tests/`, `scripts/`, `.git` ni archivos locales). Si se arma con `git archive` en vez de
-  desde la copia de trabajo, los archivos quedan byte a byte iguales a los del tag. Con `core.autocrlf` en Windows,
-  una copia de trabajo tiene CRLF y el hash de cada archivo ya no coincide con el del repo, aunque el contenido sea el
-  mismo (pasó con el ZIP de 0.5.1, ver abajo).
-- **0.5.1 no tenía tag.** El ZIP publicado (`releases\dacmos-pm-v0.5.1-cws.zip`, SHA-256 `1b6d4a69…168c62`) se comparó
-  archivo por archivo con `e030171` (el bump a 0.5.1, 2026-06-11): 39 de 39 archivos con el mismo contenido, 16
-  idénticos byte a byte y 23 iguales salvo el fin de línea (CRLF en el ZIP); ninguno falta ni sobra. El commit anterior
-  difiere en `manifest.json` y el siguiente en `src/crypto/engine.js`, así que `e030171` es el único que coincide.
+- **Procedimiento de CWS (arquitecto, 2026-12-02).** El ZIP se arma con `scripts/build-cws-zip.sh <tag>` sobre un
+  tag anotado alcanzable desde `main`. La verificación de contenido es la comparación archivo por archivo contra el tag
+  que hace el script. El SHA-256 y la versión de Git se anotan en el standup como huella del artefacto subido. No se
+  arma ningún ZIP desde la copia de trabajo.
+  - El script usa `git -c core.autocrlf=false archive` con una lista explícita de rutas (`manifest.json`, `_locales`,
+    `src`, `assets/icons`): un archivo nuevo fuera de esas rutas no entra en CWS por accidente. No se usa
+    `export-ignore`, porque GitHub lo aplicaría también a los "Source code" de las Releases y a "Download ZIP", y el
+    repo público dejaría de traer `tests/`, `docs/`, `web/` y `android/`.
+  - **El SHA-256 no prueba que el build sea reproducible.** El formato ZIP de `git archive` (metadatos, orden,
+    compresión) puede cambiar entre versiones de Git: el mismo tag podría dar otro hash en otra máquina o en el futuro
+    sin que cambie un byte del contenido. Lo que siempre se puede verificar es el contenido contra el tag.
+  - El bump de `manifest.json` se hace en `main` antes del tag. En el próximo release (0.5.2), los cambios esperados
+    en el ZIP respecto de 0.5.1 son `src/crypto/fusion.js` (nuevo) y 6 modificados (los 3 `_locales/*/messages.json`,
+    `src/crypto/engine.js`, `src/ui/settings/settings.js`, `src/ui/vault/vault.js`), además de `manifest.json`. Si
+    aparece cualquier otro archivo, se para y se reporta.
+- **Antecedente: 0.5.1 no tenía tag.** El ZIP publicado (SHA-256 `1b6d4a69…168c62`) se comparó archivo por archivo
+  con `e030171` (el bump a 0.5.1, 2026-06-11): 39 de 39 archivos con el mismo contenido, 16 idénticos byte a byte y 23
+  iguales salvo el fin de línea (17 `.js` y 5 `.css` de `src/` y `manifest.json`, con CRLF en el ZIP porque se armó
+  desde una copia de trabajo de Windows con `core.autocrlf=true`); ninguno falta ni sobra. El commit anterior difiere
+  en `manifest.json` y el siguiente en `src/crypto/engine.js`, así que `e030171` es el único que coincide. Se le puso
+  el tag anotado retroactivo `v0.5.1`. Con `build-cws-zip.sh v0.5.1` salen los mismos 39 archivos, byte a byte iguales
+  al tag.
+- **`.gitattributes` (2026-12-02, `8664801`):** regla general `* text=auto eol=lf` (`android/` incluido), `*.png` y
+  `*.jar` binarios, `*.bat`/`*.cmd`/`*.ps1` con CRLF en la copia de trabajo y `web/libs/** -text` al final (bytes fijos
+  de SW-1/SC-1). `git add --renormalize .` no cambió ningún archivo: los blobs ya eran LF. Se descartó
+  `android/** -text`: con `-text` Git no normaliza al hacer `add`, y la copia de trabajo de Windows (CRLF) habría
+  entrado al repo tal cual (28 archivos, `android/gradlew` incluido).
 ### IMP-3 — la sesión se refresca tras importar un backup
 
 **Origen:** prueba manual del preview de IMP-1 (2026-12-01). El mensaje de la importación era correcto y el IDB tenía
