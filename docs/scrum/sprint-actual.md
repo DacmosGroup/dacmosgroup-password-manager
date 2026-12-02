@@ -10,7 +10,8 @@
 
 Restaurar un backup nunca pierde en silencio lo que el usuario editó después; si algo falla, el mensaje dice por qué y qué
 hacer. Los testers de PS-2 encuentran cómo eliminar una credencial y entienden por qué se pide la contraseña maestra al
-exportar. Todo llega en un build de Android, **vc 7 / 0.6.3**, con "Dacmos PM" bajo el ícono.
+exportar. Todo llega en dos builds de Android: **vc 8 / 0.6.3** (importación) y **vc 10 / 0.6.4** (UX, con "Dacmos PM"
+bajo el ícono). Ver "Releases del sprint".
 
 ---
 
@@ -21,11 +22,11 @@ después los dos de UX.
 
 | # | ID | Item | Talla | Gate | Estado |
 |---|---|---|---|---|---|
-| 1 | IMP-1 | La importación de un backup no pisa ediciones posteriores sin aviso | S–M | ✅ cerrado 2026-12-01 (opción (a) por `modificado`, T1–T8) | 🔄 en `feature/imp-1` (`5919992`); falta preview, teléfono y Extension |
-| 2 | IMP-2 | Mensajes de error de importación con causa visible | S | No (UX en el handler; decisión del arquitecto 2026-12-01) | 🔄 en `feature/imp-2` (`6a69e15`); falta T2 con logcat y las pruebas manuales |
-| 3 | UX-DEL-1 | Botón Eliminar en la pantalla de edición de la credencial | S | No (UX; OK del PO) | ⬜ TODO |
-| 2b | IMP-3 | La sesión se refresca tras importar un backup (parte del DoD de IMP-1) | S | No (UI y estado de sesión; arquitecto 2026-12-01) | 🔄 en `feature/imp-1` (`6b35da1`); falta la prueba manual (PWA escritorio y móvil, Extension con la pestaña del vault abierta) |
-| 4 | UX-EXP-1 | Explicar por qué se pide la contraseña maestra al exportar el backup | S | No (texto; OK del PO) | ⬜ TODO |
+| 1 | IMP-1 | La importación de un backup no pisa ediciones posteriores sin aviso | S–M | ✅ cerrado 2026-12-01 (opción (a) por `modificado`, T1–T8) | 🔄 en `main` (`da5da21`) → **0.6.3**; probado en preview, Extension y RC (A33 + S25); falta el smoke de vc 8 por Play |
+| 2 | IMP-2 | Mensajes de error de importación con causa visible | S | No (UX en el handler; decisión del arquitecto 2026-12-01) | 🔄 en `main` (`da5da21`) → **0.6.3**; RC y T2 ✅ (A33 + S25); falta T1–T6 en la Extension y el smoke de vc 8 |
+| 3 | UX-DEL-1 | Botón Eliminar en la pantalla de edición de la credencial | S | No (UX; OK del PO) | 🔄 en `feature/ux-del-1` → **0.6.4**; falta preview y teléfono |
+| 2b | IMP-3 | La sesión se refresca tras importar un backup (parte del DoD de IMP-1) | S | No (UI y estado de sesión; arquitecto 2026-12-01) | 🔄 en `main` → **0.6.3**; probado en preview (escritorio y móvil), Extension y RC; falta el smoke de vc 8 |
+| 4 | UX-EXP-1 | Explicar por qué se pide la contraseña maestra al exportar el backup | S | No (texto; OK del PO) | ⬜ TODO → **0.6.4** |
 
 **En el build del sprint, sin contar como item:** **BRAND-1** ("Dacmos PM" bajo el ícono en Android: `app_name`,
 `title_activity_main` y `appName` en `capacitor.config.ts`; la ficha de Play conserva el nombre completo).
@@ -34,11 +35,22 @@ después los dos de UX.
 la prueba de exportar y restaurar en un iPhone real. El código está en producción desde 0.6.2. Si la prueba falla, se
 abre un bug.
 
-**Build del sprint** (las mismas reglas que en el Sprint 4):
-- El AAB **vc 7 / 0.6.3** sale de un tag `v0.6.3` sobre `main`, después de mergear todos los items y BRAND-1.
-- Primero se publica en la pista **interna** y se prueba en A33 (actualización desde vc 6) y S25 (instalación limpia).
+**Releases del sprint** (decisión del arquitecto, 2026-12-02): el sprint se parte en dos releases, porque **el arreglo
+de integridad de datos no espera a la UX**. 0.6.3 lleva exactamente lo que se probó en el RC1.
+
+| Release | Alcance | Android | Extension |
+|---|---|---|---|
+| **0.6.3** | IMP-1, IMP-2, IMP-3 | RC vc 7 / `0.6.3-rc1` (`016596d`, probado en A33 y S25) → oficial **vc 8 / `0.6.3`** | **0.5.2** a CWS (IMP-1, IMP-2, IMP-3) |
+| **0.6.4** | UX-DEL-1, UX-EXP-1, BRAND-1 | RC **vc 9 / `0.6.4-rc1`** → oficial **vc 10 / `0.6.4`** | — |
+
+Reglas de cada build (las del Sprint 4):
+- El AAB oficial sale de un tag anotado sobre `main` (`v0.6.3`, después `v0.6.4`), firmado por el PO en local con la clave de subida.
+- Primero se publica en la pista **interna** y se hace un smoke en A33 y S25: Play ofrece la versión nueva encima del RC
+  instalado por adb, actualiza sin desinstalar y la bóveda queda intacta.
 - Después se promueve **la misma release** a la Alpha.
-- La Extension recibe IMP-1 e IMP-2 en el código dentro de este sprint, pero sale a CWS con su próximo release, no como hotfix.
+- Extension 0.5.2: el ZIP sale de `scripts/build-cws-zip.sh` desde un tag anotado sobre `main`. Se manda a revisión con
+  publicación manual y se publica cuando vc 8 llega a la Alpha.
+- Para 0.6.4, `feature/ux-del-1` se rebasa sobre `main` después del merge de 0.6.3.
 
 **Decisiones de referencia** (fuera del repo, en `_KNOWLEDGE/DPM/`):
 - IMP-1: `decision-arquitecto-IMP-1-2026-12-01.md`. Incluye `resolverFusion` puro en `src/crypto/fusion.js` y `web/src/crypto/fusion.js`, el test permanente con `node:test`, `engines` ≥ 22.15.0, `deploy-pwa.yml` en `ubuntu-24.04`, y la corrección del comentario "Filtrar silenciosamente" en los dos `engine.js`.
@@ -90,6 +102,7 @@ DoD general del `README.md` (verificar el APK que entrega el canal; probar la PW
 2026-12-02 — **RC vc 7 / 0.6.3-rc1 en S25, instalación limpia ✅** (el mismo APK, `cdcf5d7c…`). Desinstalada la vc 6 de Play (vault de prueba, con OK del PO) → `adb install` → vault nuevo con 4 credenciales, pie "v0.6.3-rc1", UI en inglés. **IMP-1:** exportar → editar la nota de una credencial → borrar otra → importar = "Added: 1 · Updated: 0 · Kept: 3", y la nota editada después del backup se conserva. **IMP-3:** la credencial borrada vuelve a la lista sin bloquear y desbloquear (confirmado por el PO). **IMP-2:** JSON truncado y CSV renombrado a `.json` → "The selected file is not a valid Dacmos PM backup.", sin fragmentos del archivo. **T2:** logcat de toda la prueba (~135 000 líneas) sin la marca ni líneas de consola del WebView (igual que en A33). **T6:** EN. **Con A33 + S25, el RC cumple la parte de teléfono de la DoD de IMP-1, IMP-2 e IMP-3.** Siguiente: UX-DEL-1 y UX-EXP-1; el build oficial (vc 8 / 0.6.3, por Play) sale del tag `v0.6.3` en `main` cuando estén todos los items y BRAND-1. Bloqueos: ninguno.
 2026-12-02 — Fuera de los items del sprint, con decisión del arquitecto: `chore/gitattributes-cws` mergeada en `main` (`8664801`): `.gitattributes` con regla general LF (`android/` incluido; se descartó `android/** -text` porque metía 28 archivos con CRLF), `.bat`/`.cmd`/`.ps1` con CRLF y `web/libs/** -text` al final; `renormalize` sin cambios; `verify-crypto-sync.sh` 0, `check-precache.sh` 0, `SHA256SUMS` OK. `scripts/build-cws-zip.sh` (`5d85c01`, `af20376`): ZIP de CWS desde un tag anotado en `main`, verificado archivo por archivo contra el tag; imprime SHA-256 y versión de Git. Procedimiento en `documento-tecnico.md`. Hallazgo: `android/gradlew` (y `gradlew` de la raíz) están en `100644` desde `7cd3070` (Windows no guarda el bit de ejecución) → reportado al arquitecto, sin tocar. Bloqueos: ninguno.
 2026-12-02 — Decisiones del arquitecto aplicadas en `main`: **`8664801`** (`.gitattributes`); **`46dec4c`** (merge `850cccb`): `chmod +x` en `android/gradlew` y `gradlew` → `100755`, y editar uno desde Windows y hacer stage conserva el `100755` (`core.fileMode=false`; verificado y descartado); **`41c8149`**: procedimiento de CWS en `main` como subsección propia al final del §33 ("Publicación en Chrome Web Store y fin de línea"). El cherry-pick literal de `2cece4b` no aplicaba: edita la sección "Reglas de versión de los RC", que `main` todavía no tiene (la agregó `3d23b66` en esta rama). En `feature/imp-2` se sacó la copia del procedimiento y queda una referencia, para que el merge no lo duplique. Bloqueos: ninguno.
+2026-12-02 — **Release partido en dos** (arquitecto): 0.6.3 sale ya con IMP-1, IMP-2 e IMP-3 (lo probado en el RC1); UX-DEL-1, UX-EXP-1 y BRAND-1 pasan a 0.6.4 (RC vc 9 / `0.6.4-rc1`, oficial vc 10), porque el arreglo de integridad de datos no espera a la UX. **`feature/imp-2` mergeada en `main`** (`da5da21`; el conflicto del standup se resolvió conservando las entradas de las dos ramas) y **bump** (`c942d41`): Android vc 8 / `0.6.3`, PWA `0.6.3`, Extension 0.5.2. 🔍 Diff contra `016596d` (RC1) en rutas de app: solo `versionCode`/`versionName`, las dos `version` de los manifests y el modo `100755` de los dos `gradlew`; el resto es docs, `scripts/build-cws-zip.sh`, `verify-vendored.yml` (`ubuntu-24.04`) y `.gitattributes`. `npm test` 14/14, `verify-crypto-sync.sh` 0, precache 54 OK, `SHA256SUMS` OK. Siguiente: T1–T6 de IMP-2 en la Extension (PO), push de `main` (deploy de la PWA 0.6.3), tag `v0.6.3`, AAB vc 8 a la interna y smoke en A33 y S25. Bloqueos: ninguno.
 ```
 
 ---
