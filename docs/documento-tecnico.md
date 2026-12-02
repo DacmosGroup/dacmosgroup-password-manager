@@ -1,6 +1,6 @@
 # 🔐 Documento Técnico — Dacmos Password Manager
 
-**Baseline 0.6.x · Última actualización 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)**
+**Baseline 0.6.x · Última actualización 2026-12-01 (§6 backup cifrado y §33 — IMP-1, fusión por credencial al importar)** · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
 **DacmosGroup.co — Datos · Nube · Movilidad · Seguridad**
 
 > Este documento describe las decisiones de arquitectura, estándares de seguridad
@@ -542,6 +542,46 @@ persiste el campo canónico y descarta el legacy. No requiere bump de
 criptográfico. Ver §27.
 
 ---
+
+### Backup cifrado: exportar e importar (regla de fusión desde IMP-1)
+
+El backup es un JSON con el vault **ya cifrado** (`vaultCifrado`), las dos sales y el token de verificación
+(`exportarVaultBackup`). Sin la contraseña maestra no se puede abrir. En Android, donde no hay sync, importar un
+backup es además la forma de llevar el vault de la Extension o la PWA al teléfono.
+
+`importarVaultBackup(backup, password)` verifica la contraseña contra el token del backup antes de tocar nada, valida
+que cada credencial tenga `id`, `sitio`, `usuario` y `password` (si alguna no cumple, rechaza el backup entero sin
+escribir) y sigue uno de tres casos:
+
+| Caso | Situación | Resultado |
+|---|---|---|
+| 1 | Sin vault local | Instala el backup tal cual (sus sales y su token). Todas las credenciales cuentan como agregadas |
+| 2 | Vault local con la misma contraseña | Fusiona por credencial con `resolverFusion` (abajo) y guarda con la clave del vault local |
+| 3 | Vault local con otra contraseña | `IMPORT_PASSWORD_MISMATCH`, sin escritura parcial |
+
+**Regla de fusión del Caso 2** (`src/crypto/fusion.js` y `web/src/crypto/fusion.js`, idénticos, sin imports):
+
+- Un `id` que solo está en el backup se **agrega**. Uno que solo está en el dispositivo se deja como está y no cuenta.
+- Un `id` en los dos lados se resuelve con `modificado` (ISO 8601, forma en "Credential Data Shape" del `CLAUDE.md`
+  del repo):
+  - las dos fechas son válidas y la del backup es más reciente → gana el backup (**actualizada**);
+  - en cualquier otro caso → gana la del dispositivo (**conservada**): la local es más reciente, las fechas son
+    iguales, o alguna falta, está mal formada o pasa de **ahora + 24 h**.
+- La versión ganadora conserva su `modificado` original.
+- Fecha válida: un string no vacío que `Date.parse` entiende y que no pasa de ahora + 24 h. El tope evita que un
+  backup con la fecha adelantada (un reloj mal configurado o un archivo alterado) gane en todas las importaciones
+  siguientes. Dentro de las 24 h, una fecha adelantada todavía puede ganar: es el margen aceptado para relojes
+  desfasados.
+- La importación devuelve `{ total, agregadas, actualizadas, conservadas }` y la pantalla muestra los tres conteos.
+
+**Limitación conocida: una credencial borrada vuelve si se importa un backup anterior al borrado.** No hay registro
+de borrados (tombstones): el backup no puede saber que una credencial se eliminó después de exportarlo. Es
+comportamiento por diseño en esta versión, fijado por el test T4. Consecuencia práctica: si alguien borró una
+credencial porque ya no debía usarse, al importar un backup viejo tiene que volver a borrarla. El registro de
+borrados está en el backlog.
+
+**Relojes:** la regla confía en el reloj de cada dispositivo. Si se edita la misma credencial en dos equipos con
+minutos de diferencia y un reloj desfasado, puede ganar la edición equivocada. Riesgo aceptado en el gate de IMP-1.
 
 ## 7. Autocompletado
 
@@ -3230,6 +3270,50 @@ La configuración de CI se versiona con el código. Probar un commit viejo ejecu
 rama `preview-sw1` planteada sobre el `main` anterior habría desplegado a producción con `--branch=main`, y su
 paso de hashes habría fallado por no existir aún la carpeta vendorizada. Regla: **un cambio de workflow va
 en un commit aparte y antes de lo que depende de él** (aquí `b064a6a`, con SW-1 rebaseado encima).
+
+## 33. Decisiones de Implementación — Sprint 5
+
+### IMP-1 — fusión por credencial al importar un backup
+
+**Problema (integridad de datos):** en el Caso 2 de `importarVaultBackup`, para un mismo `id` ganaba siempre la
+versión del backup: una edición hecha después de exportarlo se perdía sin aviso al importar. Visto al revisar el
+código por el feedback de un tester de PS-2 (2026-12-01).
+
+**Decisiones del gate (arquitecto, 2026-12-01):**
+
+- **Regla (a), por credencial, con `modificado`**, descrita en §6 ("Backup cifrado"). Se descartó "gana siempre la
+  local" porque en Android la importación hace de sync manual: quien edita en la Extension y lleva el backup a un
+  teléfono con una copia vieja perdería las ediciones nuevas (T2).
+- **Módulo puro `fusion.js` por fork, sin imports** (mínimo privilegio): no puede leer el storage ni la clave de
+  sesión, y eso lo garantiza la estructura, no la disciplina. Fila nueva en la tabla de forks y sección 6 de
+  `verify-crypto-sync.sh` (idéntico byte a byte, sin imports, API surface, `engine.js` lo usa).
+- **Mensaje de éxito con tres conteos** (agregadas / actualizadas / conservadas), sin diálogo previo, en formato
+  "Etiqueta: número" (evita problemas de plural en los tres idiomas). "Conservadas" cuenta solo los conflictos que
+  ganó el dispositivo.
+- **Casos 1 y 3 sin cambios.** El comentario de la validación de schema decía "filtrar silenciosamente" y el código
+  rechaza el backup entero: se corrigió el comentario en los dos forks.
+- **Release de la Extension con el próximo de CWS**, no como hotfix.
+
+**Tests:**
+
+- Permanente: `tests/resolver-fusion.test.mjs` (`node:test` + `node:assert`, sin dependencias), T1–T6 y el orden
+  del resultado contra **los dos forks**. `npm test` = `node --import ./tests/hooks/esm-format.mjs --test
+  "tests/**/*.test.mjs"`: el glob separa los tests permanentes de los scripts temporales.
+- Hook `tests/hooks/esm-format.mjs`: el `package.json` raíz declara `"type": "commonjs"` y ni `src/` ni `web/`
+  tienen uno propio, así que hace falta forzar el formato ESM. Usa `module.registerHooks` (desde Node v22.15.0;
+  `module.register` está deprecado desde v24.15.0) → `"engines": { "node": ">=22.15.0" }`.
+- Temporal: `tests/imp1-verify.mjs` (patrón de H-5), los Casos 1–3 de punta a punta con el motor real y el storage
+  simulado, incluida una fecha del backup > ahora + 24 h. Se elimina al cerrar IMP-1.
+- Comprobado que los tests detectan errores: con la regla alterada en un fork fallan 2 tests; con un import en
+  `fusion.js`, `verify-crypto-sync.sh` falla.
+
+**CI:** `deploy-pwa.yml` pasa de `ubuntu-latest` a `ubuntu-24.04`, sin `setup-node` (fija el Node de la imagen sin
+sumar una acción de terceros); el chequeo de versión del deploy sigue en 22.12, que es lo que necesita wrangler.
+`fusion.js` entra en el precache del service worker; `scripts/check-precache.sh`, que corre en el deploy, falla si
+falta.
+
+**Riesgos aceptados:** relojes desfasados entre dispositivos (margen de 24 h, suposición del arquitecto) y la
+limitación de los borrados (§6).
 
 ---
 
