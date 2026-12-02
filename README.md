@@ -174,7 +174,7 @@ git clone https://github.com/DacmosGroup/dacmosgroup-password-manager.git
 
 **`https://dpm.dacmosgroup.co`** — disponible en iOS, Android y Desktop directamente desde el navegador, sin instalación.
 
-**Android:** APK **0.6.1** en [GitHub Releases](https://github.com/DacmosGroup/dacmosgroup-password-manager/releases/tag/v0.6.1). Cada Release publica el SHA-256 del archivo y la huella del certificado de firma para que puedas verificarlo (ver `docs/guia-usuario.md`). Para recibir actualizaciones automáticas puedes usar [Obtainium](https://github.com/ImranR98/Obtainium), una herramienta de terceros que sigue las Releases de este repo. Play Store: internal track habilitado, sin build subido todavía.
+**Android:** APK **0.6.1** en [GitHub Releases](https://github.com/DacmosGroup/dacmosgroup-password-manager/releases/tag/v0.6.1). Cada Release publica el SHA-256 del archivo y la huella del certificado de firma para que puedas verificarlo (ver `docs/guia-usuario.md`). Para recibir actualizaciones automáticas puedes usar [Obtainium](https://github.com/ImranR98/Obtainium), una herramienta de terceros que sigue las Releases de este repo. Disponible en Google Play en prueba cerrada (Alpha).
 
 > En Android, tus datos viven solo en el teléfono: no se copian con las copias automáticas de Android y la sincronización llega en una versión futura. Exporta un backup cifrado con regularidad (Ajustes → Exportar backup); al cambiar de teléfono, impórtalo en el nuevo.
 
