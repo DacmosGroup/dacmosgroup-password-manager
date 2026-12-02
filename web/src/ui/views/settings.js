@@ -25,6 +25,7 @@ import { verificarPersistencia } from '../../storage/persistence-manager.js'
 import {
   sesionActiva, obtenerClave,
   establecerClave, limpiarSesion,
+  establecerCredenciales,
 } from '../../storage/session.js'
 import { conectar as conectarGoogle, desconectar as desconectarGoogle } from '../../auth/google-auth.js'
 import { conectar as conectarMicrosoft, desconectar as desconectarMicrosoft, estaConectado as estaConectadoMicrosoft } from '../../auth/microsoft-auth.js'
@@ -525,6 +526,16 @@ export async function montar(contenedor) {
         },
       })
 
+      // IMP-3: la sesión se refresca tras importar. La fusión ya está en IDB; si la
+      // sesión siguiera con la lista anterior, el próximo guardado del vault la
+      // escribiría encima de lo importado. Si no se puede refrescar, se bloquea:
+      // desbloquear vuelve a leer del IDB. La sesión nunca queda con la lista vieja.
+      if (!(await _refrescarSesionDesdeIdb())) {
+        limpiarSesion()
+        await navegar('#/unlock')
+        return
+      }
+
       backupMsg.style.cssText = 'background:rgba(46,204,113,0.1);border-color:rgba(46,204,113,0.3);color:var(--color-success);'
       backupMsg.textContent   = t('settings.backup.success', {
         agregadas:    resultado.agregadas,
@@ -856,6 +867,21 @@ function _claveErrorImport(err) {
   if (codigo === 'BACKUP_CREDENCIALES_INVALIDAS') return 'settings.backup.error.credentials'
   if (codigo.startsWith('VAULT_VERSION_INCOMPATIBLE')) return 'settings.backup.error.version'
   return 'settings.backup.error.import'
+}
+
+/**
+ * IMP-3: recarga las credenciales de la sesión desde IDB con la clave activa.
+ * Retorna false si no hay clave o si la recarga falla (el caller bloquea).
+ */
+async function _refrescarSesionDesdeIdb() {
+  const clave = obtenerClave()
+  if (!clave) return false
+  try {
+    establecerCredenciales(await cargarVaultDescifrado(clave))
+    return true
+  } catch {
+    return false
+  }
 }
 
 /**
