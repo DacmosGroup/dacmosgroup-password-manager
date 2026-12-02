@@ -580,6 +580,18 @@ comportamiento por diseño en esta versión, fijado por el test T4. Consecuencia
 credencial porque ya no debía usarse, al importar un backup viejo tiene que volver a borrarla. El registro de
 borrados está en el backlog.
 
+**La sesión se refresca tras importar (IMP-3).** La sesión en memoria y el storage son dos copias del vault, y cada
+guardado escribe la lista completa que tiene la memoria. Por eso, después de importar:
+- en la PWA, la sesión se recarga desde IDB antes de mostrar el resultado; si no hay clave o la recarga falla, la
+  sesión se limpia y la app vuelve a la pantalla de desbloqueo;
+- en la Extension, Ajustes envía `VAULT_IMPORTADO` y las pestañas del vault abiertas se bloquean (recargan y vuelven
+  a leer al desbloquear).
+
+Queda un riesgo de diseño: con dos copias, cualquier escritura que no pase por la sesión puede quedar pisada por el
+siguiente guardado. Hoy el asistente de importación CSV de la PWA guarda en IDB sin actualizar la sesión, y dos
+pestañas de la PWA abiertas a la vez no se enteran de lo que guarda la otra. El control de concurrencia con un
+contador de revisión está en el backlog (REV-1).
+
 **Relojes:** la regla confía en el reloj de cada dispositivo. Si se edita la misma credencial en dos equipos con
 minutos de diferencia y un reloj desfasado, puede ganar la edición equivocada. Riesgo aceptado en el gate de IMP-1.
 
@@ -3314,6 +3326,23 @@ falta.
 
 **Riesgos aceptados:** relojes desfasados entre dispositivos (margen de 24 h, suposición del arquitecto) y la
 limitación de los borrados (§6).
+
+### IMP-3 — la sesión se refresca tras importar un backup
+
+**Origen:** prueba manual del preview de IMP-1 (2026-12-01). El mensaje de la importación era correcto y el IDB tenía
+la fusión, pero la lista del vault seguía mostrando la anterior hasta bloquear y desbloquear. La primera edición,
+creación o borrado después de importar guardaba esa lista vieja encima de lo importado. Ya pasaba antes de IMP-1.
+
+**Decisión (arquitecto, 2026-12-01; UI y estado de sesión, fuera del gate):**
+- Item propio para trazabilidad, implementado en `feature/imp-1` como parte del DoD de IMP-1 (sin el arreglo, la
+  fusión correcta se pierde en la siguiente edición), y después mergeado en `feature/imp-2`.
+- PWA, en este orden: guardar la fusión en IDB → `establecerCredenciales(await cargarVaultDescifrado(obtenerClave()))`
+  → mostrar el mensaje. Si falta la clave o la recarga falla, se limpia la sesión y `navegar('#/unlock')`.
+- Extension: aviso por `chrome.runtime` (`VAULT_IMPORTADO`) y las pestañas del vault se bloquean. No se recarga en
+  caliente: no se pasa la clave entre contextos.
+- Causa de fondo (dos copias del vault) → **REV-1**, con gate.
+- Test: el handler no se puede importar en `node:test` sin un DOM (`settings.js` carga el router y los módulos de
+  autenticación), así que el criterio se prueba a mano; la función de recarga se verificó aparte con el motor real.
 
 ---
 
