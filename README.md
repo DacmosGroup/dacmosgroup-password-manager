@@ -180,6 +180,20 @@ git clone https://github.com/DacmosGroup/dacmosgroup-password-manager.git
 
 ---
 
+## 🔏 Verificar la firma (Android)
+
+**Firma oficial de Dacmos Password Manager (Android)**
+
+SHA-256: `B9:3E:FD:CB:9F:C0:3D:59:1A:84:50:D2:65:03:7C:1F:78:23:6A:BB:5C:84:BE:67:58:F0:50:CE:F0:1C:E3:FC`
+
+Las instalaciones desde Google Play se verifican solas. Si instalas el APK desde GitHub, puedes comprobarlo con `apksigner verify --print-certs dpm.apk`: la línea "SHA-256 digest" tiene que coincidir exactamente. `apksigner` la muestra en minúsculas y sin los dos puntos:
+
+`b93efdcb9fc03d591a8450d265037c1f78236abb5c84be6758f050cef01ce3fc`
+
+Si no coincide, no lo instales y avísanos a info@dacmosgroup.co.
+
+---
+
 ## 📦 Chrome Web Store
 
 **v0.5.1 PUBLICADA** ✅ (aprobada 2026-06-13). Instalación via enlace directo:
