@@ -55,6 +55,17 @@ let tipoActivo         = TIPO_LOGIN  // Tipo seleccionado en el modal
 let intervalCountdown = null
 let periodoUltimo     = -1
 
+// ── IMP-3: bloquear la pestaña si se importó un backup desde Ajustes ──
+// La lista en memoria quedó vieja: no se recarga en caliente (no se pasa la clave
+// entre contextos). Se descarta la sesión de esta pestaña y se recarga la página,
+// que vuelve a pedir la contraseña y lee del storage al desbloquear.
+chrome.runtime.onMessage.addListener((mensaje) => {
+  if (mensaje?.tipo !== 'VAULT_IMPORTADO') return
+  claveSesion  = null
+  credenciales = []
+  window.location.reload()
+})
+
 // ── Inicialización ──
 async function inicializar() {
   await new Promise(resolve => chrome.storage.local.get(['sesionActiva'], resolve))
