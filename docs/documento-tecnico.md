@@ -3351,3 +3351,38 @@ creación o borrado después de importar guardaba esa lista vieja encima de lo i
 > *Datos · Nube · Movilidad · Seguridad*
 >
 > Repositorio: [github.com/DacmosGroup/dacmosgroup-password-manager](https://github.com/DacmosGroup/dacmosgroup-password-manager)
+
+### Publicación en Chrome Web Store y fin de línea (2026-12-02)
+
+Regla de todos los releases de la Extension (está en `main` aunque los items del Sprint 5 no se hayan mergeado).
+
+- **Procedimiento de CWS (arquitecto, 2026-12-02).** El ZIP se arma con `scripts/build-cws-zip.sh <tag>` sobre un
+  tag anotado alcanzable desde `main`. La verificación de contenido es la comparación archivo por archivo contra el tag
+  que hace el script. El SHA-256 y la versión de Git se anotan en el standup como huella del artefacto subido. No se
+  arma ningún ZIP desde la copia de trabajo.
+  - El script usa `git -c core.autocrlf=false archive` con una lista explícita de rutas (`manifest.json`, `_locales`,
+    `src`, `assets/icons`): un archivo nuevo fuera de esas rutas no entra en CWS por accidente. No se usa
+    `export-ignore`, porque GitHub lo aplicaría también a los "Source code" de las Releases y a "Download ZIP", y el
+    repo público dejaría de traer `tests/`, `docs/`, `web/` y `android/`.
+  - **El SHA-256 no prueba que el build sea reproducible.** El formato ZIP de `git archive` (metadatos, orden,
+    compresión) puede cambiar entre versiones de Git: el mismo tag podría dar otro hash en otra máquina o en el futuro
+    sin que cambie un byte del contenido. Lo que siempre se puede verificar es el contenido contra el tag.
+  - El bump de `manifest.json` se hace en `main` antes del tag. En el próximo release (0.5.2), los cambios esperados
+    en el ZIP respecto de 0.5.1 son `src/crypto/fusion.js` (nuevo) y 6 modificados (los 3 `_locales/*/messages.json`,
+    `src/crypto/engine.js`, `src/ui/settings/settings.js`, `src/ui/vault/vault.js`), además de `manifest.json`. Si
+    aparece cualquier otro archivo, se para y se reporta.
+- **Antecedente: 0.5.1 no tenía tag.** El ZIP publicado (SHA-256 `1b6d4a69…168c62`) se comparó archivo por archivo
+  con `e030171` (el bump a 0.5.1, 2026-06-11): 39 de 39 archivos con el mismo contenido, 16 idénticos byte a byte y 23
+  iguales salvo el fin de línea (17 `.js` y 5 `.css` de `src/` y `manifest.json`, con CRLF en el ZIP porque se armó
+  desde una copia de trabajo de Windows con `core.autocrlf=true`); ninguno falta ni sobra. El commit anterior difiere
+  en `manifest.json` y el siguiente en `src/crypto/engine.js`, así que `e030171` es el único que coincide. Se le puso
+  el tag anotado retroactivo `v0.5.1`. Con `build-cws-zip.sh v0.5.1` salen los mismos 39 archivos, byte a byte iguales
+  al tag.
+- **`.gitattributes` (2026-12-02, `8664801`):** regla general `* text=auto eol=lf` (`android/` incluido), `*.png` y
+  `*.jar` binarios, `*.bat`/`*.cmd`/`*.ps1` con CRLF en la copia de trabajo y `web/libs/** -text` al final (bytes fijos
+  de SW-1/SC-1). `git add --renormalize .` no cambió ningún archivo: los blobs ya eran LF. Se descartó
+  `android/** -text`: con `-text` Git no normaliza al hacer `add`, y la copia de trabajo de Windows (CRLF) habría
+  entrado al repo tal cual (28 archivos, `android/gradlew` incluido).
+- **Bit de ejecución de los `gradlew` (2026-12-02, `46dec4c`):** `android/gradlew` y `gradlew` estaban en `100644`
+  desde `7cd3070` (Windows no guarda el bit) y pasaron a `100755`. Con `core.fileMode=false` (lo normal en Windows),
+  editarlos desde Windows y hacer stage conserva el `100755`: verificado.
