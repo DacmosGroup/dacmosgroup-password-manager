@@ -304,6 +304,10 @@
   "settings_backup_error_wrong_import": { "message": "Contraseña incorrecta o backup de otro vault" },
   "settings_backup_error_invalid":      { "message": "Archivo no válido — no es un backup de DacmosGroup" },
   "settings_backup_error_import":       { "message": "Error al importar — verifica el archivo" },
+  "settings_backup_error_mismatch":     { "message": "La contraseña del backup no coincide con la contraseña actual del vault." },
+  "settings_backup_error_read":         { "message": "No se pudo leer el archivo. Si está en Drive u otra nube, descárgalo primero a este dispositivo e inténtalo de nuevo." },
+  "settings_backup_error_credentials":  { "message": "El backup contiene credenciales dañadas; no se importó nada." },
+  "settings_backup_error_version":      { "message": "Esta versión de la app no puede abrir estos datos porque usan un formato más nuevo. Actualiza la app e inténtalo de nuevo." },
   "settings_backup_progress":           { "message": "Importando... ({current}/{total})" },
 
   "settings_import_section_title":  { "message": "📥 Importar desde gestor externo" },

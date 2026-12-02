@@ -509,8 +509,11 @@ export async function montar(contenedor) {
     e.target.disabled = true
 
     try {
-      const texto  = await archivo.text()
-      const backup = JSON.parse(texto)
+      // IMP-2: leer y parsear por separado para que el mensaje diga la causa.
+      // Los errores de lectura y de parseo se reemplazan por códigos propios:
+      // el SyntaxError de JSON.parse trae un fragmento del archivo (con el CSV,
+      // contraseñas en claro), así que nunca se muestra ni se registra.
+      const backup = _parsearBackup(await _leerArchivo(archivo))
 
       backupMsg.style.cssText = ''
       backupMsg.textContent   = t('settings.backup.progress', { current: 1, total: 3 })
@@ -529,16 +532,9 @@ export async function montar(contenedor) {
         conservadas:  resultado.conservadas,
       })
     } catch (err) {
-      console.error('[IMPORT]', err)
+      // Sin console.* ni err.message en la UI (IMP-2): solo se compara el código.
       backupMsg.style.cssText = ''
-      backupMsg.textContent   =
-        err.message === 'PASSWORD_INCORRECTA'
-          ? t('settings.backup.error.pass')
-          : err.message === 'IMPORT_PASSWORD_MISMATCH'
-            ? t('settings.backup.error.mismatch')
-            : err.message === 'BACKUP_INVALIDO'
-              ? t('settings.backup.error.invalid')
-              : t('settings.backup.error.import')
+      backupMsg.textContent   = t(_claveErrorImport(err))
       backupMsg.classList.remove('oculto')
     } finally {
       e.target.value    = ''
@@ -818,6 +814,48 @@ function _descargarBlob(blob, nombre) {
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+/**
+ * Importar backup (IMP-2). Lee el archivo; si falla, lanza un código propio
+ * sin el error original.
+ */
+async function _leerArchivo(archivo) {
+  try {
+    return await archivo.text()
+  } catch {
+    throw new Error('IMPORT_ARCHIVO_ILEGIBLE')
+  }
+}
+
+/**
+ * Importar backup (IMP-2). Parsea el JSON; si no es JSON o no es un objeto,
+ * lanza BACKUP_INVALIDO sin el SyntaxError (que trae un fragmento del archivo).
+ */
+function _parsearBackup(texto) {
+  let backup
+  try {
+    backup = JSON.parse(texto)
+  } catch {
+    throw new Error('BACKUP_INVALIDO')
+  }
+  if (backup === null || typeof backup !== 'object') throw new Error('BACKUP_INVALIDO')
+  return backup
+}
+
+/**
+ * Importar backup (IMP-2). Clave i18n según el código del error. Solo compara
+ * códigos propios; el texto del error nunca llega a la UI.
+ */
+function _claveErrorImport(err) {
+  const codigo = typeof err?.message === 'string' ? err.message : ''
+  if (codigo === 'PASSWORD_INCORRECTA')           return 'settings.backup.error.pass'
+  if (codigo === 'IMPORT_PASSWORD_MISMATCH')      return 'settings.backup.error.mismatch'
+  if (codigo === 'BACKUP_INVALIDO')               return 'settings.backup.error.invalid'
+  if (codigo === 'IMPORT_ARCHIVO_ILEGIBLE')       return 'settings.backup.error.read'
+  if (codigo === 'BACKUP_CREDENCIALES_INVALIDAS') return 'settings.backup.error.credentials'
+  if (codigo.startsWith('VAULT_VERSION_INCOMPATIBLE')) return 'settings.backup.error.version'
+  return 'settings.backup.error.import'
 }
 
 /**

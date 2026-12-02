@@ -622,8 +622,11 @@ async function confirmarImportar() {
   btn.disabled    = true
 
   try {
-    const texto  = await archivo.text()
-    const backup = JSON.parse(texto)
+    // IMP-2: leer y parsear por separado para que el mensaje diga la causa.
+    // Los errores de lectura y de parseo se reemplazan por códigos propios:
+    // el SyntaxError de JSON.parse trae un fragmento del archivo (con el CSV,
+    // contraseñas en claro), así que nunca se muestra ni se registra.
+    const backup = parsearBackup(await leerArchivoBackup(archivo))
 
     const resultado = await importarVaultBackup(backup, password)
 
@@ -640,17 +643,48 @@ async function confirmarImportar() {
       document.getElementById('formImportar').classList.add('hidden')
     }, 3000)
   } catch (error) {
-    if (error.message === 'PASSWORD_INCORRECTA') {
-      mostrarError(errorEl, t('settings.backup_error_wrong_import'))
-    } else if (error.message === 'BACKUP_INVALIDO') {
-      mostrarError(errorEl, t('settings.backup_error_invalid'))
-    } else {
-      mostrarError(errorEl, t('settings.backup_error_import'))
-    }
+    // Sin console.* ni error.message en la UI (IMP-2): solo se compara el código.
+    mostrarError(errorEl, t(claveErrorImport(error)))
   } finally {
     btn.textContent = t('settings.backup_btn_import')
     btn.disabled    = false
   }
+}
+
+// Importar backup (IMP-2). Lee el archivo; si falla, lanza un código propio
+// sin el error original.
+async function leerArchivoBackup(archivo) {
+  try {
+    return await archivo.text()
+  } catch {
+    throw new Error('IMPORT_ARCHIVO_ILEGIBLE')
+  }
+}
+
+// Importar backup (IMP-2). Parsea el JSON; si no es JSON o no es un objeto,
+// lanza BACKUP_INVALIDO sin el SyntaxError (que trae un fragmento del archivo).
+function parsearBackup(texto) {
+  let backup
+  try {
+    backup = JSON.parse(texto)
+  } catch {
+    throw new Error('BACKUP_INVALIDO')
+  }
+  if (backup === null || typeof backup !== 'object') throw new Error('BACKUP_INVALIDO')
+  return backup
+}
+
+// Importar backup (IMP-2). Clave i18n según el código del error. Solo compara
+// códigos propios; el texto del error nunca llega a la UI.
+function claveErrorImport(error) {
+  const codigo = typeof error?.message === 'string' ? error.message : ''
+  if (codigo === 'PASSWORD_INCORRECTA')           return 'settings.backup_error_wrong_import'
+  if (codigo === 'IMPORT_PASSWORD_MISMATCH')      return 'settings.backup_error_mismatch'
+  if (codigo === 'BACKUP_INVALIDO')               return 'settings.backup_error_invalid'
+  if (codigo === 'IMPORT_ARCHIVO_ILEGIBLE')       return 'settings.backup_error_read'
+  if (codigo === 'BACKUP_CREDENCIALES_INVALIDAS') return 'settings.backup_error_credentials'
+  if (codigo.startsWith('VAULT_VERSION_INCOMPATIBLE')) return 'settings.backup_error_version'
+  return 'settings.backup_error_import'
 }
 
 // ── Borrar todo ──
