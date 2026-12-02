@@ -1,14 +1,20 @@
-# PWA y Extension: archivos de texto siempre con LF, también en un checkout de Windows con core.autocrlf=true.
-# text=auto deja los binarios (PNG, ICO) sin tocar. Así el repo, la PWA desplegada (CI en Linux) y el APK
-# (se compila en Windows y empaqueta la copia de trabajo) tienen los mismos bytes (T-2, documento-tecnico §32).
-# android/ queda fuera a propósito.
-web/** text=auto eol=lf
-src/** text=auto eol=lf
-# Receta de los vendorizados (SC-1): verify.sh lo ejecuta bash, también en el CI.
-tools/** text=auto eol=lf
-# Scripts de verificación (check-precache.sh corre en el CI; verify-crypto-sync.sh en local): bash no admite CRLF.
-scripts/** text=auto eol=lf
+# En .gitattributes gana la última regla que coincide: el orden de este archivo importa.
+
+# Regla general: todo archivo de texto con LF, también en un checkout de Windows con core.autocrlf=true
+# (android/ incluido: android/gradlew con CRLF rompe el build en Linux). text=auto deja los binarios sin tocar.
+# Así el repo, la PWA desplegada (CI en Linux), el ZIP de CWS armado desde un tag y el APK (se compila en
+# Windows y empaqueta la copia de trabajo) tienen los mismos bytes (T-2; verificación del ZIP de 0.5.1).
+* text=auto eol=lf
+
+# Binarios explícitos (text=auto ya los detecta; esto no depende de la heurística). Hoy son los únicos del repo.
+*.png binary
+*.jar binary
+
+# Scripts de Windows: CRLF en la copia de trabajo (cmd.exe no lee bien un .bat con LF); en el repo, LF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
 
 # Archivos vendorizados: bytes fijos (sin conversión) para que SHA256SUMS verifique igual en el CI y en un
-# checkout local de Windows (SW-1). Va al final: en .gitattributes gana la última regla que coincide.
+# checkout local de Windows (SW-1/SC-1). Va al final.
 web/libs/** -text
