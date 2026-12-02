@@ -121,6 +121,25 @@ async function suite(nombre, eng, reset, dump) {
     assert.equal((await eng.cargarVaultDescifrado(claveDesbloqueo)).length, 1)
   })
 
+  // ── Caso 2 · T6: backup con `modificado` adelantado (> ahora + 24 h) → no válido, gana el dispositivo ──
+  reset()
+  clave = await eng.configurarVault(PASS)
+  await eng.guardarVaultCifrado([cred('a', iso(AHORA + 48 * HORA), { password: 'a-futura' })], clave)
+  const backupFuturo = comoArchivo(await eng.exportarVaultBackup(PASS))
+  reset()
+  const claveF = await eng.configurarVault(PASS)
+  await eng.guardarVaultCifrado([cred('a', iso(AHORA - 10 * HORA), { password: 'a-dispositivo' })], claveF)
+  const rF = await eng.importarVaultBackup(backupFuturo, PASS)
+  const finalF = porId(await eng.cargarVaultDescifrado(claveF))
+  await check('Caso 2 · T6: fecha del backup > ahora + 24 h → gana el dispositivo', () =>
+    assert.equal(finalF.a.password, 'a-dispositivo'))
+  await check('Caso 2 · T6: conteos { total 1, agregadas 0, actualizadas 0, conservadas 1 }', () =>
+    assert.deepEqual(rF, { total: 1, agregadas: 0, actualizadas: 0, conservadas: 1 }))
+  await check('Caso 2 · T6: una segunda importación del mismo backup tampoco gana', async () => {
+    await eng.importarVaultBackup(backupFuturo, PASS)
+    assert.equal(porId(await eng.cargarVaultDescifrado(claveF)).a.password, 'a-dispositivo')
+  })
+
   // ── T8 · Caso 1: sin vault local → instala el backup ──
   reset()
   const r1 = await eng.importarVaultBackup(backupViejo, PASS)
