@@ -428,9 +428,7 @@ export async function montar(contenedor) {
         </div>
       </div>
 
-      <p class="settings__version-pie">
-        ${t('settings.version', { version: versionApp })}
-      </p>
+      <p class="settings__version-pie" id="settings-version-pie"></p>
     </div>`
 
   // ── Cambiar contraseña maestra ──
@@ -472,6 +470,11 @@ export async function montar(contenedor) {
       btn.disabled = false; btn.textContent = t('settings.master.btn.change')
     }
   })
+
+  // VER-ID: la versión y el ID del deploy van con textContent, nunca por el
+  // template HTML (la validación de _leerDeployId queda como segunda capa).
+  const pieVersion = contenedor.querySelector('#settings-version-pie')
+  if (pieVersion) pieVersion.textContent = t('settings.version', { version: versionApp })
 
   // ── Exportar backup ──
   contenedor.querySelector('#btn-exportar')?.addEventListener('click', async () => {
@@ -838,7 +841,7 @@ function _descargarBlob(blob, nombre) {
 /**
  * VER-ID: pregunta al service worker que controla la página su SW_DEPLOY_ID.
  * Sin SW (Android, primera visita) o sin respuesta en 1 s devuelve ''. Solo
- * acepta un commit corto en hex o 'dev': el valor va a un template HTML.
+ * acepta un commit corto en hex o 'dev' (segunda capa: el pie usa textContent).
  */
 function _leerDeployId() {
   const sw = navigator.serviceWorker?.controller
