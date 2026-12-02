@@ -3409,6 +3409,15 @@ Regla de todos los releases de la Extension (está en `main` aunque los items de
     en el ZIP respecto de 0.5.1 son `src/crypto/fusion.js` (nuevo) y 6 modificados (los 3 `_locales/*/messages.json`,
     `src/crypto/engine.js`, `src/ui/settings/settings.js`, `src/ui/vault/vault.js`), además de `manifest.json`. Si
     aparece cualquier otro archivo, se para y se reporta.
+- **Convención de tags (arquitecto, 2026-12-02).** `v*` = Android y PWA; `ext-v*` = Extension. `v0.5.1` es un tag
+  heredado de la Extension (retroactivo, verificado contra el ZIP publicado) y se mantiene: es un tag público y moverlo
+  rompería las referencias que ya existan. Las dos superficies pueden salir del mismo commit con tags distintos (0.5.2
+  y 0.6.3: `ext-v0.5.2` y `v0.6.3` sobre `399ed60`).
+  - `build-cws-zip.sh` (`9cda71f`): con un tag `ext-v*` exige la forma `ext-vX.Y.Z` y que `X.Y.Z` sea la `version`
+    de `manifest.json` en ese tag; si no, no arma nada. El nombre del ZIP sale de esa versión
+    (`dacmos-pm-ext-vX.Y.Z-cws.zip`). Un tag puesto sobre el commit equivocado ya no da un ZIP "válido" con otra versión.
+  - Publicación: el ZIP se envía a CWS con publicación manual y se publica cuando el build de Android del mismo release
+    llega a la Alpha de Play. Ninguna de las dos superficies sale antes que la otra.
 - **Antecedente: 0.5.1 no tenía tag.** El ZIP publicado (SHA-256 `1b6d4a69…168c62`) se comparó archivo por archivo
   con `e030171` (el bump a 0.5.1, 2026-06-11): 39 de 39 archivos con el mismo contenido, 16 idénticos byte a byte y 23
   iguales salvo el fin de línea (17 `.js` y 5 `.css` de `src/` y `manifest.json`, con CRLF en el ZIP porque se armó
