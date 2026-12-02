@@ -1,5 +1,5 @@
 # CWS Listing — English
-# Actualizado: 2026-06-10 · para release v0.5.0
+# Actualizado: 2026-12-02 · para release v0.5.2 (antes 2026-06-10, v0.5.0; la ficha de 0.5.1 se editó solo en el dashboard: en ES cambió solo el número de versión)
 
 ## Summary (máx. 132 chars)
 
@@ -19,11 +19,10 @@ Your master password never leaves your device. Neither DacmosGroup nor anyone el
 - PBKDF2-SHA256 with 600,000 iterations (OWASP 2024)
 - Native Web Crypto API — no third-party libraries
 
-🌎 NEW IN v0.5.0 — YOUR LANGUAGE
-Interface available in English, Español and Português (BR).
-It automatically matches your Chrome language — zero setup.
+🔄 NEW IN v0.5.2 — RESTORE WITHOUT OVERWRITING YOUR CHANGES
+Restoring a backup now merges credential by credential: anything you edited after the backup is kept. When it finishes you see how many were added, updated and kept, and if something fails the message tells you why.
 
-⚡ KEY FEATURES v0.5.0
+⚡ KEY FEATURES
 
 Encrypted vault: Logins, Credit cards and Identities
 Import from Google Password Manager, Bitwarden, LastPass, 1Password
@@ -36,6 +35,7 @@ Robust URL matching: subdomains, wildcards and base domain
 ☁️ Zero-Knowledge in transit: your cloud provider never sees your data
 📱 Multi-device: restore your vault on any new device
 🔑 Forgot your password? Create a fresh vault right from the lock screen
+🌎 Interface in English, Español and Português (BR): it follows your Chrome language automatically
 
 🌐 BUILT IN LATIN AMERICA
 The first Zero-Knowledge password manager built from and for LATAM.

@@ -1,5 +1,5 @@
 # CWS Listing — Português (Brasil)
-# Actualizado: 2026-06-10 · para release v0.5.0
+# Actualizado: 2026-12-02 · para release v0.5.2 (antes 2026-06-10, v0.5.0; la ficha de 0.5.1 se editó solo en el dashboard: en ES cambió solo el número de versión)
 
 ## Summary (máx. 132 chars)
 
@@ -19,11 +19,10 @@ Sua senha mestra nunca sai do seu dispositivo. Nem a DacmosGroup nem ninguém ma
 - PBKDF2-SHA256 com 600.000 iterações (OWASP 2024)
 - Web Crypto API nativa — sem bibliotecas de terceiros
 
-🌎 NOVO NA v0.5.0 — SEU IDIOMA
-Interface disponível em Português (BR), Español e English.
-Adapta-se automaticamente ao idioma do seu Chrome — sem configurar nada.
+🔄 NOVO NA v0.5.2 — RESTAURAR SEM SOBRESCREVER SUAS ALTERAÇÕES
+Ao restaurar um backup, as credenciais são combinadas uma a uma: o que você editou depois do backup é mantido. No final você vê quantas foram adicionadas, atualizadas e mantidas, e se algo falhar a mensagem explica o motivo.
 
-⚡ FUNÇÕES PRINCIPAIS v0.5.0
+⚡ FUNÇÕES PRINCIPAIS
 
 Cofre criptografado: Login, Cartão de crédito e Identidade
 Importação do Google Password Manager, Bitwarden, LastPass, 1Password
@@ -36,6 +35,7 @@ Correspondência de URL robusta: subdomínios, wildcards e domínio base
 ☁️ Zero-Knowledge em trânsito: o provedor de nuvem nunca vê seus dados
 📱 Multi-dispositivo: restaure seu cofre em qualquer dispositivo novo
 🔑 Esqueceu sua senha? Crie um cofre novo direto da tela de bloqueio
+🌎 Interface em Português (BR), Español e English: segue o idioma do seu Chrome automaticamente
 
 🌐 FEITO NA AMÉRICA LATINA
 O primeiro gerenciador de senhas Zero-Knowledge construído da e para a América Latina.
