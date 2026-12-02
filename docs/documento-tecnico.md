@@ -1,6 +1,6 @@
 # 🔐 Documento Técnico — Dacmos Password Manager
 
-**Baseline 0.6.x · Última actualización 2026-12-01 (§6 backup cifrado y §33 — IMP-1, IMP-2 y reglas de versión de los RC)** · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
+**Baseline 0.6.x · Última actualización 2026-12-02 (§31 corrección de la nota AAB-1b y §33 — historia de firmas por release)** · antes 2026-12-01 (§6 backup cifrado y §33 — IMP-1, IMP-2 y reglas de versión de los RC) · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
 **DacmosGroup.co — Datos · Nube · Movilidad · Seguridad**
 
 > Este documento describe las decisiones de arquitectura, estándares de seguridad
@@ -2782,10 +2782,15 @@ nota de auditoría.
 > de Play **es** `dacmos-pm`, basta un único fingerprint (`B9:3E:FD:CB…`).
 >
 > **Nota de auditoría 2026-11-25 (AAB-1b, `1e594c6`):** se retira `B0:A1:FC:98…DE:0D` (keystore viejo
-> `dacmos-dpm`, que nunca firmó nada distribuido). Queda solo `B9:3E:FD:CB…E3:FC` (`dacmos-pm`). **No** se
+> `dacmos-dpm`). Queda solo `B9:3E:FD:CB…E3:FC` (`dacmos-pm`). **No** se
 > listan la clave de subida (`7C:1C…`), que nunca firma lo que se instala y listarla ampliaría quién puede
 > asociarse al dominio, ni la clave que Google generó al crear la app (`A4:1F…`), que nunca firmó nada.
 > La relación (`common.handle_all_urls`) no cambia; `common.get_login_creds` se decide en el gate de F7-A.
+>
+> **Corrección 2026-12-02 (DV-1):** esta nota decía que `dacmos-dpm` "nunca firmó nada distribuido", y no era
+> cierto. `dacmos-dpm` firmó el APK publicado de v0.4.0 (vc 1). Ese APK se retiró de GitHub Releases el 2-dic-2026.
+> Desde v0.6.0 (Capacitor), todo lo distribuido se firma con `dacmos-pm` (B9:3E). Ver "Historia de firmas por
+> release" en §33.
 
 ### D1-3 / D1-6 — Encaje de documentación y commits
 
@@ -3433,3 +3438,21 @@ Regla de todos los releases de la Extension (está en `main` aunque los items de
 - **Bit de ejecución de los `gradlew` (2026-12-02, `46dec4c`):** `android/gradlew` y `gradlew` estaban en `100644`
   desde `7cd3070` (Windows no guarda el bit) y pasaron a `100755`. Con `core.fileMode=false` (lo normal en Windows),
   editarlos desde Windows y hacer stage conserva el `100755`: verificado.
+
+### Historia de firmas por release (DV-1, 2026-12-02)
+
+**Regla:** toda afirmación sobre qué clave firmó un artefacto se verifica con `apksigner` contra el artefacto
+publicado antes de documentarla. (Origen: la nota AAB-1b de §31 decía que `dacmos-dpm` nunca había firmado nada
+distribuido, y había firmado el APK de v0.4.0.)
+
+Cada fila sale de `apksigner verify --print-certs` sobre el artefacto que recibe el usuario: el APK de la Release, o el
+APK que entrega Play. Las huellas son públicas: cualquiera las saca del APK.
+
+| Release | vc | Huella SHA-256 (prefijo) | Estado |
+|---|---|---|---|
+| v0.4.0 | 1 | `B0:A1…DE:0D` (`dacmos-dpm`) | APK retirado de GitHub Releases (2-dic-2026) |
+| v0.6.1 | 2 | `B9:3E…E3:FC` (`dacmos-pm`) | publicado en GitHub Releases |
+| v0.6.3 (Play) | 8 | `B9:3E…E3:FC` (`dacmos-pm`) | Alpha de Play (APK entregado por Play) |
+
+La huella oficial completa está en el README ("Verificar la firma (Android)") y en
+`docs/plantilla-notas-release-android.md`.
