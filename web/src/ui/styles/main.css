@@ -1048,6 +1048,13 @@ textarea.input {
   margin-top: 1.5rem;
 }
 
+/* UX-DEL-1: Eliminar en su propia fila, separado de Guardar/Cancelar */
+.credform__eliminar {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
 /* ── 12. Overlay "Agregar al Home Screen" (iOS) ───────────── */
 
 .overlay-install {

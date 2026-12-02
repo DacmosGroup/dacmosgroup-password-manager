@@ -180,6 +180,7 @@ export const strings = {
   'credform.placeholder.identity':   'Tipo "Identidad" disponible en versión futura.',
   'credform.error.no.site':          'El nombre del sitio es obligatorio.',
   'credform.error.save':             'Error al guardar. Intenta de nuevo.',
+  'credform.error.delete':           'Error al eliminar. Intenta de nuevo.',
 
   // ── Configuración — Idioma ────────────────────────────────────────────────
   'settings.section.language':  'IDIOMA',

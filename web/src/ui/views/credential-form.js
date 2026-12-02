@@ -209,6 +209,13 @@ export async function montar(contenedor) {
             ${t('credform.btn.cancel')}
           </button>
         </div>
+        ${esEdicion ? `
+        <!-- UX-DEL-1: eliminar desde la edición, separado de Guardar/Cancelar para evitar toques por error -->
+        <div class="credform__eliminar">
+          <button type="button" class="btn btn--peligro btn--completo" id="btn-eliminar">
+            ${t('common.delete.title')}
+          </button>
+        </div>` : ''}
       </form>
     </div>`
 
@@ -253,6 +260,40 @@ export async function montar(contenedor) {
   const cancelar = () => atras()
   contenedor.querySelector('#btn-cancelar').addEventListener('click', cancelar)
   contenedor.querySelector('#btn-cancelar2').addEventListener('click', cancelar)
+
+  // ── Eliminar (solo en edición, UX-DEL-1) ──
+  // Mismo flujo que _eliminarCredencial en vault.js (swipe): confirm → filtrar → guardarVaultCifrado →
+  // establecerCredenciales. Al terminar vuelve a #/vault con atras() (Condición 2).
+  contenedor.querySelector('#btn-eliminar')?.addEventListener('click', async () => {
+    errorEl.classList.add('oculto')
+
+    // El nombre de la confirmación es el guardado, no lo que se esté editando en el formulario
+    const nombre = credencial.sitio || t('vault.card.fallback')
+    if (!confirm(t('vault.delete.confirm', { name: nombre }))) return
+
+    const clave = obtenerClave()
+    if (!clave) {
+      await navegar('#/unlock')
+      return
+    }
+
+    const btnEliminar = contenedor.querySelector('#btn-eliminar')
+    btnEliminar.disabled = true
+    btnGuardar.disabled  = true
+
+    try {
+      const nuevas = obtenerCredenciales().filter(c => c.id !== credencial.id)
+      await guardarVaultCifrado(nuevas, clave)
+      establecerCredenciales(nuevas)
+      await atras()
+    } catch (_) {
+      // Sin detalles del error en consola (criterio de IMP-2 / LOG-1)
+      errorEl.textContent = t('credform.error.delete')
+      errorEl.classList.remove('oculto')
+      btnEliminar.disabled = false
+      btnGuardar.disabled  = false
+    }
+  })
 
   // ── Guardar ──
   form.addEventListener('submit', async (e) => {
