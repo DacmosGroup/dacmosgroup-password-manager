@@ -3036,6 +3036,8 @@ incompatible con un producto cuyo argumento central es la confianza.
   pruebas humanas en dispositivo, Web Crypto nativa, código abierto, auditoría externa
   prevista para v1.0). Corregido el 2026-11-19: la primera versión decía "arquitectura
   humana", inexacto, porque la arquitectura la propone una IA y la aprueba una persona.
+- **Desde `v0.6.3` (2026-12-02)**, el APK de la Release es el universal que genera Play Console del mismo AAB, no un
+  build local: ver "Canal GitHub Releases: el APK sale del AAB de Play" en §33.
 - **DIST-1** (spike, prioridad baja, después de SW-1): evaluar otros canales (F-Droid
   principal, ligado a T-2 porque compila desde el código; Accrescent y otros) revisando
   la política de IA de cada uno.
@@ -3456,3 +3458,20 @@ APK que entrega Play. Las huellas son públicas: cualquiera las saca del APK.
 
 La huella oficial completa está en el README ("Verificar la firma (Android)") y en
 `docs/plantilla-notas-release-android.md`.
+
+### Canal GitHub Releases: el APK sale del AAB de Play (arquitecto, 2026-12-02)
+
+**Regla:** cada release de Android publica en GitHub el APK universal que genera Play Console a partir del mismo AAB
+de Play. No se compila un APK aparte. Antes de publicarlo se verifica con `apksigner` (huella B9:3E, `versionCode`) y
+el SHA-256 va en las notas.
+
+- Origen: `v0.6.3` es la primera Release con esta regla. El APK se descargó de Play Console → App bundle explorer →
+  vc 8 → Downloads → *Signed, universal APK*. Así se cumple "un `versionCode` por binario" (ver "Reglas de versión y
+  de los RC de Android"): el APK de GitHub y el que entrega Play salen del mismo AAB.
+- Antes de subirlo, Code verifica: firma B9:3E y un solo firmante (además del *source stamp* que agrega Play),
+  `versionCode`/`versionName`, ausencia de `com.pairip` y `classes.dex` y `assets/` iguales a los del APK que Play
+  entrega a un teléfono. Después de publicar, se descarga el asset de la Release y se compara su SHA-256 con el de
+  las notas.
+- Las notas siguen `docs/plantilla-notas-release-android.md`.
+- Reemplaza, para el APK, lo que decía D1-17 (§31): ahí el APK de `v0.6.1` se compiló en local con `dacmos-pm`. La
+  DoD del canal no cambia: APK firmado, SHA-256 del archivo y huella del certificado publicados en las notas.

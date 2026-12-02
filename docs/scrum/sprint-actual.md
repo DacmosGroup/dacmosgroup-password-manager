@@ -86,6 +86,16 @@ DoD general del `README.md` (verificar el APK que entrega el canal; probar la PW
 
 ---
 
+## Pendientes de DV-1 (seguimiento, no bloquean el Sprint Goal)
+
+| # | Pendiente | Responsable |
+|---|---|---|
+| a | Formato de las huellas del registro de verificación de desarrolladores | PO |
+| b | Ubicación del keystore heredado | PO |
+| c | Huella de firma en la página de descargas de dacmosgroup.co | PO / proyecto Website |
+
+---
+
 ## Standup log
 
 ```
