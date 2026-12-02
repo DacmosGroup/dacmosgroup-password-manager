@@ -1,49 +1,82 @@
-# Sin sprint activo — Planning del Sprint 5 pendiente
+# Sprint 5 — la restauración del backup es confiable y clara
 
-**Estado:** ENTRE SPRINTS
-**Último sprint:** Sprint 4, cerrado el 2026-12-01 como ⚠️ parcial (Review + Retro en `sprints/sprint-04.md`)
-
-> El PO elige el Sprint Goal y 2–4 items del `product-backlog.md` (README §Ceremonias).
-> Candidatos:
-> - **IOS-EXP-1**: solo la prueba en un iPhone real; el código está en producción desde 0.6.2.
-> - **IMP-1** (gate cerrado) + **IMP-2** (sin gate): se entregan y se prueban juntos.
-> - **UX-DEL-1** y **UX-EXP-1**: asignados al Sprint 5 por el PO, sin gate.
-> - **BRAND-1**: con el próximo build de Android.
->
-> Son más de 4: el PO decide cuáles entran. Si un item toca criptografía, sync, permisos, distribución o firma,
-> pasa antes por el gate de arquitectura.
-> Retro del Sprint 4: un item cuya DoD depende del dispositivo de otra persona entra solo con el tester confirmado.
+**Estado:** EN CURSO
+**Inicio:** 2026-12-01
+**Tope blando:** ~2 semanas de trabajo efectivo
 
 ---
 
 ## Sprint Goal
 
-_(por definir en el Planning)_
+Restaurar un backup nunca pierde en silencio lo que el usuario editó después; si algo falla, el mensaje dice por qué y qué
+hacer. Los testers de PS-2 encuentran cómo eliminar una credencial y entienden por qué se pide la contraseña maestra al
+exportar. Todo llega en un build de Android, **vc 7 / 0.6.3**, con "Dacmos PM" bajo el ícono.
 
 ---
 
 ## Items comprometidos
 
-| ID | Item | Talla | Estado |
-|---|---|---|---|
+Orden de trabajo decidido por el PO: primero el bloque de importación (IMP-1 + IMP-2 se entregan y se prueban juntos),
+después los dos de UX.
+
+| # | ID | Item | Talla | Gate | Estado |
+|---|---|---|---|---|---|
+| 1 | IMP-1 | La importación de un backup no pisa ediciones posteriores sin aviso | S–M | ✅ cerrado 2026-12-01 (opción (a) por `modificado`, T1–T8) | ⬜ TODO |
+| 2 | IMP-2 | Mensajes de error de importación con causa visible | S | No (UX en el handler; decisión del arquitecto 2026-12-01) | ⬜ TODO |
+| 3 | UX-DEL-1 | Botón Eliminar en la pantalla de edición de la credencial | S | No (UX; OK del PO) | ⬜ TODO |
+| 4 | UX-EXP-1 | Explicar por qué se pide la contraseña maestra al exportar el backup | S | No (texto; OK del PO) | ⬜ TODO |
+
+**En el build del sprint, sin contar como item:** **BRAND-1** ("Dacmos PM" bajo el ícono en Android: `app_name`,
+`title_activity_main` y `appName` en `capacitor.config.ts`; la ficha de Play conserva el nombre completo).
+
+**Validación en el dispositivo que se sigue en el standup, sin bloquear el cierre (Retro del Sprint 4):** **IOS-EXP-1**,
+la prueba de exportar y restaurar en un iPhone real. El código está en producción desde 0.6.2. Si la prueba falla, se
+abre un bug.
+
+**Build del sprint** (las mismas reglas que en el Sprint 4):
+- El AAB **vc 7 / 0.6.3** sale de un tag `v0.6.3` sobre `main`, después de mergear todos los items y BRAND-1.
+- Primero se publica en la pista **interna** y se prueba en A33 (actualización desde vc 6) y S25 (instalación limpia).
+- Después se promueve **la misma release** a la Alpha.
+- La Extension recibe IMP-1 e IMP-2 en el código dentro de este sprint, pero sale a CWS con su próximo release, no como hotfix.
+
+**Decisiones de referencia** (fuera del repo, en `_KNOWLEDGE/DPM/`):
+- IMP-1: `decision-arquitecto-IMP-1-2026-12-01.md`. Incluye `resolverFusion` puro en `src/crypto/fusion.js` y `web/src/crypto/fusion.js`, el test permanente con `node:test`, `engines` ≥ 22.15.0, `deploy-pwa.yml` en `ubuntu-24.04`, y la corrección del comentario "Filtrar silenciosamente" en los dos `engine.js`.
+- IMP-2: `decision-arquitecto-IMP-2-2026-12-01.md`. Incluye los textos (a), (c) y (d), no tocar `engine.js` y quitar `console.error('[IMPORT]', err)`.
 
 ---
 
 ## Definition of Done del sprint
 
-DoD general del `README.md`: verificar el APK que **entrega** cada canal y probar la PWA servida en un
-**preview por rama** antes del merge.
+DoD general del `README.md` (verificar el APK que entrega el canal; probar la PWA en un preview por rama), y además:
+
+- **IMP-1:**
+  - T1–T8 del gate.
+  - `node --test tests/` en verde.
+  - `verify-crypto-sync.sh` exit 0, con la fila nueva de `fusion.js`.
+  - Prueba en la PWA (escritorio y móvil), en Android en teléfono (instalación limpia y actualización) y en la Extension con el perfil de prueba.
+- **IMP-2:**
+  - T1–T6.
+  - **T2 con un build de release** y logcat capturando mientras se importa el CSV por error: ningún fragmento del archivo en la UI ni en logcat.
+  - El resultado de T2 se anota en LOG-1.
+- **UX-DEL-1:** eliminar desde la pantalla de edición con confirmación, en Android (teléfono) y en la PWA (escritorio con mouse y móvil); el gesto de deslizar sigue funcionando.
+- **UX-EXP-1:** el texto nuevo en ES/EN/PT-BR, visible en el modal de exportar en Android y en la PWA.
+- **BRAND-1:** "Dacmos PM" bajo el ícono en el launcher y en Recientes, en A33 y S25.
+- **vc 7:** actualización vc 6 → vc 7 desde Play con la bóveda intacta, más una instalación limpia.
 
 ---
 
 ## Standup log
 
 ```
-2026-12-01 — Sprint 4 cerrado como ⚠️ parcial (PO): CI-1, PWA-OFF-1, ICON-1 y UX-AND-1 aceptados; IOS-EXP-1 pasa al Sprint 5 solo para la prueba en un iPhone real (ninguno de los tres testers de iPhone la ha corrido todavía). Siguiente: Planning del Sprint 5 (PO). Bloqueos: ninguno de dev.
+2026-12-01 — Planning del Sprint 5 (PO). Meta: la restauración del backup es confiable y clara. Items: IMP-1, IMP-2, UX-DEL-1, UX-EXP-1; BRAND-1 en el build vc 7 / 0.6.3; IOS-EXP-1 se sigue en el standup sin bloquear el cierre. PS-2: día 2 de 14; 17 de 23 testers identificados. Siguiente: IMP-1 (fusion.js + test permanente) en una rama. Bloqueos: ninguno.
 ```
 
 ---
 
 ## Fuera de alcance (explícito)
 
+- **LOG-1:** sin prioridad hasta el resultado de T2 de IMP-2 (lo decide el PO).
+- **TEST-CI-1:** sin prioridad (lo decide el PO), aunque IMP-1 deja el primer test permanente.
+- Biometría para exportar el backup: no entra en UX-EXP-1 (iría por gate).
+- `FLAG_SECURE` opcional en Android, CSP-STY-1, CSP-APK-1, DEP-1, SC-2, SC-3, SC-4, H-9, IOS-0.
 - DV-1 y PS-2: dependen de terceros (soporte de Google, testers); se siguen en el standup, no son trabajo de dev.
