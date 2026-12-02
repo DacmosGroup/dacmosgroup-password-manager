@@ -625,12 +625,16 @@ async function confirmarImportar() {
     const texto  = await archivo.text()
     const backup = JSON.parse(texto)
 
-    const totalCredenciales = await importarVaultBackup(backup, password)
+    const resultado = await importarVaultBackup(backup, password)
 
     document.getElementById('inputArchivoBackup').value = ''
     document.getElementById('inputImportarPass').value  = ''
 
-    mostrarExito(successEl, t('settings.backup_success_imported', { count: totalCredenciales }))
+    mostrarExito(successEl, t('settings.backup_success_imported', {
+      agregadas:    resultado.agregadas,
+      actualizadas: resultado.actualizadas,
+      conservadas:  resultado.conservadas,
+    }))
 
     setTimeout(() => {
       document.getElementById('formImportar').classList.add('hidden')

@@ -11,6 +11,7 @@
 #   src/schema/credential-schema.js ↔  web/src/schema/credential-schema.js (v0.5.1)
 #   src/sync/google-drive-adapter.js ↔ web/src/sync/google-drive-adapter.js (contrato, v0.5.1)
 #   src/sync/onedrive-adapter.js    ↔  web/src/sync/onedrive-adapter.js    (contrato, v0.5.1)
+#   src/crypto/fusion.js            ↔  web/src/crypto/fusion.js            (idéntico + sin imports, IMP-1)
 #
 # Diferencias LEGÍTIMAS que el script ignora:
 #   engine.js:
@@ -48,6 +49,8 @@ EXT_GDRIVE="$REPO_ROOT/src/sync/google-drive-adapter.js"
 PWA_GDRIVE="$REPO_ROOT/web/src/sync/google-drive-adapter.js"
 EXT_ONEDRIVE="$REPO_ROOT/src/sync/onedrive-adapter.js"
 PWA_ONEDRIVE="$REPO_ROOT/web/src/sync/onedrive-adapter.js"
+EXT_FUSION="$REPO_ROOT/src/crypto/fusion.js"
+PWA_FUSION="$REPO_ROOT/web/src/crypto/fusion.js"
 
 ERRORES=0
 
@@ -137,7 +140,7 @@ check_exports() {
 # ═══════════════════════════════════════════════
 # 1. Verificar crypto engine
 # ═══════════════════════════════════════════════
-echo "[1/5] Crypto engine — constantes de seguridad y API surface"
+echo "[1/6] Crypto engine — constantes de seguridad y API surface"
 echo ""
 echo "  Constantes críticas:"
 
@@ -167,7 +170,7 @@ check_exports "$EXT_ENGINE" "$PWA_ENGINE"
 # 2. Verificar password-health
 # ═══════════════════════════════════════════════
 echo ""
-echo "[2/5] Password-health — constantes y API surface"
+echo "[2/6] Password-health — constantes y API surface"
 echo ""
 echo "  Constantes críticas:"
 
@@ -182,7 +185,7 @@ check_exports "$EXT_HEALTH" "$PWA_HEALTH"
 # 3. Verificar motor TOTP (fork desde v0.5.1)
 # ═══════════════════════════════════════════════
 echo ""
-echo "[3/5] Motor TOTP — constantes y API surface"
+echo "[3/6] Motor TOTP — constantes y API surface"
 echo ""
 echo "  Constantes críticas:"
 
@@ -197,7 +200,7 @@ check_exports "$EXT_TOTP" "$PWA_TOTP"
 # 4. Verificar schema de credencial (fork desde v0.5.1)
 # ═══════════════════════════════════════════════
 echo ""
-echo "[4/5] Credential-schema — API surface"
+echo "[4/6] Credential-schema — API surface"
 echo ""
 echo "  API surface (funciones exportadas):"
 check_exports "$EXT_SCHEMA" "$PWA_SCHEMA"
@@ -206,7 +209,7 @@ check_exports "$EXT_SCHEMA" "$PWA_SCHEMA"
 # 5. Verificar adapters de sync (contrato + fix 404, desde v0.5.1)
 # ═══════════════════════════════════════════════
 echo ""
-echo "[5/5] Sync adapters — contrato StorageAdapter e invalidación 404"
+echo "[5/6] Sync adapters — contrato StorageAdapter e invalidación 404"
 echo ""
 echo "  Contrato público (guardar/cargar/ultimaModificacion/...):"
 check_contrato "Google Drive — contrato" "$EXT_GDRIVE" "$PWA_GDRIVE"
@@ -216,6 +219,34 @@ echo ""
 echo "  Anclas de fix cross-superficie:"
 check_presencia "Google Drive — invalidación fileId 404 (BUG-SYNC-404)" \
   "_invalidarFileId" "$EXT_GDRIVE" "$PWA_GDRIVE"
+
+# ═══════════════════════════════════════════════
+# 6. Verificar la regla de fusión del import (IMP-1)
+# ═══════════════════════════════════════════════
+# fusion.js es lógica pura: debe ser idéntico byte a byte en los dos
+# forks y no importar nada (mínimo privilegio: sin acceso a storage ni
+# a la clave de sesión).
+echo ""
+echo "[6/6] Fusión del import (fusion.js) — idéntico y sin imports"
+echo ""
+if cmp -s "$EXT_FUSION" "$PWA_FUSION"; then
+  echo "    ✅ Idéntico byte a byte"
+else
+  echo "    ❌ fusion.js — DRIFT: los dos forks difieren"
+  diff "$EXT_FUSION" "$PWA_FUSION" || true
+  ERRORES=$((ERRORES + 1))
+fi
+if grep -qE "^[[:space:]]*import[[:space:](]|require\(" "$EXT_FUSION" "$PWA_FUSION"; then
+  echo "    ❌ fusion.js — tiene imports (debe ser un módulo sin dependencias)"
+  ERRORES=$((ERRORES + 1))
+else
+  echo "    ✅ Sin imports"
+fi
+echo ""
+echo "  API surface (funciones exportadas):"
+check_exports "$EXT_FUSION" "$PWA_FUSION"
+check_presencia "engine.js usa resolverFusion" \
+  "import \{ resolverFusion \} from '\./fusion\.js'" "$EXT_ENGINE" "$PWA_ENGINE"
 
 # ═══════════════════════════════════════════════
 # Resultado final

@@ -298,7 +298,7 @@
   "settings_backup_import_pass_label":  { "message": "Contraseña maestra del backup" },
   "settings_backup_btn_import":         { "message": "Importar credenciales" },
   "settings_backup_btn_import_loading": { "message": "Importando..." },
-  "settings_backup_success_imported":   { "message": "✅ {count} credenciales importadas correctamente" },
+  "settings_backup_success_imported":   { "message": "✅ Backup importado. Agregadas: {agregadas} · Actualizadas: {actualizadas} · Conservadas (tu versión era igual o más reciente): {conservadas}" },
   "settings_backup_error_no_file":      { "message": "Selecciona un archivo de backup" },
   "settings_backup_error_no_import_pass":{ "message": "Ingresa la contraseña maestra" },
   "settings_backup_error_wrong_import": { "message": "Contraseña incorrecta o backup de otro vault" },

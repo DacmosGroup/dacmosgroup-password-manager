@@ -236,7 +236,7 @@ export const strings = {
   'settings.backup.pass.import.prompt': 'Digite a senha mestra do backup:',
   'settings.backup.error.export':       'Erro ao exportar. Verifique sua senha.',
   'settings.backup.progress':           'Importando... ({current}/{total})',
-  'settings.backup.success':            'Backup importado: {count} credenciais.',
+  'settings.backup.success':            'Backup importado. Adicionadas: {agregadas} · Atualizadas: {actualizadas} · Mantidas (sua versão era igual ou mais recente): {conservadas}',
   'settings.backup.error.pass':         'Senha incorreta para este backup.',
   'settings.backup.error.mismatch':     'A senha do backup não coincide com a senha atual do cofre.',
   'settings.backup.error.invalid':      'O arquivo selecionado não é um backup válido do Dacmos PM.',

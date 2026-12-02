@@ -236,7 +236,7 @@ export const strings = {
   'settings.backup.pass.import.prompt': 'Ingresa la contraseña maestra del backup:',
   'settings.backup.error.export':       'Error al exportar. Verifica tu contraseña.',
   'settings.backup.progress':           'Importando... ({current}/{total})',
-  'settings.backup.success':            'Backup importado: {count} credenciales.',
+  'settings.backup.success':            'Backup importado. Agregadas: {agregadas} · Actualizadas: {actualizadas} · Conservadas (tu versión era igual o más reciente): {conservadas}',
   'settings.backup.error.pass':         'Contraseña incorrecta para este backup.',
   'settings.backup.error.mismatch':     'La contraseña del backup no coincide con la contraseña actual del vault.',
   'settings.backup.error.invalid':      'El archivo seleccionado no es un backup válido de Dacmos PM.',

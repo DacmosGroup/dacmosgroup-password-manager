@@ -298,7 +298,7 @@
   "settings_backup_import_pass_label":  { "message": "Senha mestra do backup" },
   "settings_backup_btn_import":         { "message": "Importar credenciais" },
   "settings_backup_btn_import_loading": { "message": "Importando..." },
-  "settings_backup_success_imported":   { "message": "✅ {count} credenciais importadas com sucesso" },
+  "settings_backup_success_imported":   { "message": "✅ Backup importado. Adicionadas: {agregadas} · Atualizadas: {actualizadas} · Mantidas (sua versão era igual ou mais recente): {conservadas}" },
   "settings_backup_error_no_file":      { "message": "Selecione um arquivo de backup" },
   "settings_backup_error_no_import_pass":{ "message": "Digite a senha mestra" },
   "settings_backup_error_wrong_import": { "message": "Senha incorreta ou backup de outro cofre" },

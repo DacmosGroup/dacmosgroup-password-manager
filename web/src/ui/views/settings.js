@@ -516,14 +516,18 @@ export async function montar(contenedor) {
       backupMsg.textContent   = t('settings.backup.progress', { current: 1, total: 3 })
       backupMsg.classList.remove('oculto')
 
-      const total = await importarVaultBackup(backup, password, {
+      const resultado = await importarVaultBackup(backup, password, {
         onProgreso: (paso, totalPasos) => {
           backupMsg.textContent = t('settings.backup.progress', { current: paso, total: totalPasos })
         },
       })
 
       backupMsg.style.cssText = 'background:rgba(46,204,113,0.1);border-color:rgba(46,204,113,0.3);color:var(--color-success);'
-      backupMsg.textContent   = t('settings.backup.success', { count: total })
+      backupMsg.textContent   = t('settings.backup.success', {
+        agregadas:    resultado.agregadas,
+        actualizadas: resultado.actualizadas,
+        conservadas:  resultado.conservadas,
+      })
     } catch (err) {
       console.error('[IMPORT]', err)
       backupMsg.style.cssText = ''

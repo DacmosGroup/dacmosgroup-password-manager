@@ -80,6 +80,7 @@ workbox.precaching.precacheAndRoute([
   { url: '/src/auto-lock/auto-lock-manager.js',              revision: SW_DEPLOY_ID },
   { url: '/src/crypto/biometric-bridge.js',                  revision: SW_DEPLOY_ID },
   { url: '/src/crypto/engine.js',                            revision: SW_DEPLOY_ID },
+  { url: '/src/crypto/fusion.js',                            revision: SW_DEPLOY_ID },
   { url: '/src/crypto/totp.js',                              revision: SW_DEPLOY_ID },
   { url: '/src/export/csv-exporter.js',                      revision: SW_DEPLOY_ID },
   { url: '/src/health/password-health.js',                   revision: SW_DEPLOY_ID },
