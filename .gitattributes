@@ -8,6 +8,13 @@ src/** text=auto eol=lf
 tools/** text=auto eol=lf
 # Scripts de verificación (check-precache.sh corre en el CI; verify-crypto-sync.sh en local): bash no admite CRLF.
 scripts/** text=auto eol=lf
+# Raíz de la Extension (lo que va en el ZIP de CWS junto a src/): LF también en un checkout de Windows, para que el
+# ZIP armado desde un tag sea byte a byte igual al repo (verificación del ZIP de 0.5.1, documento-tecnico §33).
+manifest.json text eol=lf
+_locales/** text=auto eol=lf
+# Binarios explícitos (text=auto ya los detecta; esto no depende de la heurística).
+*.png binary
+*.jar binary
 
 # Archivos vendorizados: bytes fijos (sin conversión) para que SHA256SUMS verifique igual en el CI y en un
 # checkout local de Windows (SW-1). Va al final: en .gitattributes gana la última regla que coincide.
