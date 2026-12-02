@@ -82,6 +82,7 @@ DoD general del `README.md` (APK que entrega el canal; PWA probada en un preview
 2026-11-29 — **vc 6 / 0.6.2 en la Alpha**: la release 6 de la interna (la misma probada en A33 y S25) promovida a "Closed testing - Alpha"; envío 3 (21:19) **Published**; el envío 2 (vc 5 desde la rama) quedó Canceled. Los testers inscritos la reciben como actualización. Meta del sprint cumplida salvo la prueba de IOS-EXP-1 en un iPhone real. PS-2: Play Console muestra 1 tester inscrito; un tester reporta "No se encontró el elemento" en Play Store (causa más probable: otra cuenta de Google en el teléfono; instrucciones enviadas). Siguiente: prueba de IOS-EXP-1 en iPhone → Review + Retro del Sprint 4. Bloqueos: tester de iOS.
 2026-11-30 — PS-2: **12 testers inscritos** en la Alpha (Dashboard de Play: "Have at least 12 testers opted-in" cumplido). Arrancan los 14 días (día 1 = 30-nov); la solicitud de producción se puede pedir desde ≈ 14-dic, cuando Play marque el tercer paso. Siguiente (PO): vigilar que el contador no baje de 12 y llevar el registro de feedback para la solicitud. Bloqueos: ninguno de dev.
 2026-12-01 — PS-2: 15 de 23 testers verificados usando la app (dato del PO); primer feedback de Android (no se encuentra cómo eliminar: solo con deslizar la tarjeta). Refinamiento: IMP-1 (gate), UX-DEL-1 y UX-EXP-1 (Sprint 5, sin gate) al backlog. Siguiente: IMP-1 al arquitecto; IOS-EXP-1 sigue esperando el iPhone. Bloqueos: ninguno nuevo.
+2026-12-01 — PS-2: 17 de 23 testers identificados (PO). Un tester de Android recibió "Error al importar el backup." (genérico) al restaurar; reproducción con el `engine.js` real: el motor restaura bien, la causa está en el archivo o en un error sin texto propio. **IMP-2** nuevo (arquitecto, sin gate, Sprint 5, junto con IMP-1). Búsqueda de `console.*` en los handlers de import/export y CSV (los dos forks): solo `web/src/ui/views/settings.js` `console.error("[IMPORT]", err)`, que se elimina en IMP-2; otros `console.*` fuera de ese alcance quedan listados para el arquitecto. Siguiente: respuesta del tester (dónde estaba el archivo, si vio "Paso 1 de 3") → reportar la causa real aquí. Bloqueos: ninguno de dev.
 ```
 
 ---
@@ -89,7 +90,7 @@ DoD general del `README.md` (APK que entrega el canal; PWA probada en un preview
 ## Fuera de alcance (explícito)
 
 - `FLAG_SECURE` opcional en Android: pasa por el arquitecto; candidato para el Sprint 5.
-- **UX-DEL-1** y **UX-EXP-1** (2026-12-01, PO): asignados al Sprint 5, sin gate. **IMP-1**: gate cerrado el 2026-12-01, candidato al Sprint 5.
+- **UX-DEL-1** y **UX-EXP-1** (2026-12-01, PO): asignados al Sprint 5, sin gate. **IMP-1**: gate cerrado el 2026-12-01, candidato al Sprint 5. **IMP-2** (2026-12-01, arquitecto): Sprint 5, sin gate, junto con IMP-1.
 - IOS-0 (spike de iOS nativo), SC-2, SC-3, SC-4, H-9.
 - DV-1 y PS-2: dependen de terceros (soporte de Google, testers); se siguen en el standup, no son trabajo de dev.
 - Épica del plan de pago: solo el borrador para el arquitecto (pedido del PO), sin código.
