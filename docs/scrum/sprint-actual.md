@@ -21,7 +21,7 @@ después los dos de UX.
 
 | # | ID | Item | Talla | Gate | Estado |
 |---|---|---|---|---|---|
-| 1 | IMP-1 | La importación de un backup no pisa ediciones posteriores sin aviso | S–M | ✅ cerrado 2026-12-01 (opción (a) por `modificado`, T1–T8) | ⬜ TODO |
+| 1 | IMP-1 | La importación de un backup no pisa ediciones posteriores sin aviso | S–M | ✅ cerrado 2026-12-01 (opción (a) por `modificado`, T1–T8) | 🔄 en `feature/imp-1` (`5919992`); falta preview, teléfono y Extension |
 | 2 | IMP-2 | Mensajes de error de importación con causa visible | S | No (UX en el handler; decisión del arquitecto 2026-12-01) | ⬜ TODO |
 | 3 | UX-DEL-1 | Botón Eliminar en la pantalla de edición de la credencial | S | No (UX; OK del PO) | ⬜ TODO |
 | 4 | UX-EXP-1 | Explicar por qué se pide la contraseña maestra al exportar el backup | S | No (texto; OK del PO) | ⬜ TODO |
@@ -69,6 +69,7 @@ DoD general del `README.md` (verificar el APK que entrega el canal; probar la PW
 
 ```
 2026-12-01 — Planning del Sprint 5 (PO). Meta: la restauración del backup es confiable y clara. Items: IMP-1, IMP-2, UX-DEL-1, UX-EXP-1; BRAND-1 en el build vc 7 / 0.6.3; IOS-EXP-1 se sigue en el standup sin bloquear el cierre. PS-2: día 2 de 14; 17 de 23 testers identificados. Siguiente: IMP-1 (fusion.js + test permanente) en una rama. Bloqueos: ninguno.
+2026-12-01 — IMP-1 en `feature/imp-1`: `fusion.js` puro e idéntico en los dos forks (`5919992`), Caso 2 con `resolverFusion`, retorno `{ total, agregadas, actualizadas, conservadas }` y mensaje con los tres conteos en ES/EN/PT-BR (formato "etiqueta: número", sin problemas de plural); `fusion.js` en el precache (54 entradas OK). `npm test` 14/14 (T1–T6 + orden, los dos forks; con la regla alterada en un fork fallan 2). `tests/imp1-verify.mjs` (temporal, `fc6efc4`): 13/13 por fork (Casos 1, 2 y 3, T1–T4 de punta a punta, contraseña incorrecta y credencial inválida sin escritura). `verify-crypto-sync.sh` exit 0 con la sección 6 (con un import agregado a `fusion.js` falla). `deploy-pwa.yml` en `ubuntu-24.04` (`c3b1fc0`). Siguiente: preview de la rama y pruebas manuales (PWA escritorio y móvil, Extension con perfil de prueba); después IMP-2 sobre la misma rama. Bloqueos: ninguno.
 ```
 
 ---
