@@ -7,8 +7,10 @@
 # desde main, con `git archive` y core.autocrlf=false, así no depende de la copia de trabajo ni de la
 # configuración de la máquina. El contenido es una lista explícita de rutas (no export-ignore: GitHub lo
 # aplicaría también a los "Source code" de las Releases y a "Download ZIP" del repo público). Después de
-# armarlo, el ZIP se extrae y se compara byte a byte con los blobs del tag. Al final imprime el SHA-256,
-# que se anota en el standup.
+# armarlo, el ZIP se extrae y se compara byte a byte con los blobs del tag: esa es la verificación del
+# contenido. Al final imprime el SHA-256 y la versión de Git, que se anotan en el standup como huella del
+# artefacto subido. El SHA-256 no prueba que el build sea reproducible: el formato ZIP de `git archive`
+# puede cambiar entre versiones de Git sin que cambie un byte del contenido.
 set -euo pipefail
 
 # Rutas que van al ZIP: las de los 39 archivos del ZIP publicado de 0.5.1. Un archivo nuevo fuera de
@@ -67,3 +69,4 @@ mv "$tmp/cws.zip" "$zip_final"
 echo "OK: $total archivos, byte a byte iguales a $tag (${commit:0:7})"
 echo "ZIP: $zip_final"
 echo "SHA-256: $(sha256sum "$zip_final" | cut -d' ' -f1)"
+echo "Git: $(git --version)"
