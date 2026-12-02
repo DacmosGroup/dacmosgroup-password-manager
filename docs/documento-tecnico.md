@@ -1,6 +1,6 @@
 # 🔐 Documento Técnico — Dacmos Password Manager
 
-**Baseline 0.6.x · Última actualización 2026-12-01 (§6 backup cifrado y §33 — IMP-1, fusión por credencial al importar)** · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
+**Baseline 0.6.x · Última actualización 2026-12-01 (§6 backup cifrado y §33 — IMP-1, IMP-2 y reglas de versión de los RC)** · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
 **DacmosGroup.co — Datos · Nube · Movilidad · Seguridad**
 
 > Este documento describe las decisiones de arquitectura, estándares de seguridad
@@ -3327,6 +3327,44 @@ falta.
 **Riesgos aceptados:** relojes desfasados entre dispositivos (margen de 24 h, suposición del arquitecto) y la
 limitación de los borrados (§6).
 
+### IMP-2 — mensajes de error de importación con causa visible
+
+**Origen:** un tester de PS-2 (Android, vc 6) recibió el mensaje genérico "Error al importar el backup." al
+restaurar. Con un backup normal el motor no falla (se reprodujo con el `engine.js` real); la causa estaba en el
+archivo o en un error que la pantalla no traducía.
+
+**Decisión (arquitecto, 2026-12-01; UX en el handler, fuera del gate):**
+
+| Causa | Código | Texto (ES) |
+|---|---|---|
+| No se puede leer el archivo | `IMPORT_ARCHIVO_ILEGIBLE` (propio de la UI) | "No se pudo leer el archivo. Si está en Drive u otra nube, descárgalo primero a este dispositivo e inténtalo de nuevo." |
+| No es JSON, o no es un objeto | `BACKUP_INVALIDO` | texto existente de backup no válido |
+| Alguna credencial no cumple el schema | `BACKUP_CREDENCIALES_INVALIDAS` | "El backup contiene credenciales dañadas; no se importó nada." |
+| Formato más nuevo (backup o vault local) | `VAULT_VERSION_INCOMPATIBLE:*` | "Esta versión de la app no puede abrir estos datos porque usan un formato más nuevo. Actualiza la app e inténtalo de nuevo." |
+
+- El texto (d) dice qué hacer y no de dónde viene el error: el motor usa el mismo código para el backup y para el
+  vault local, y en los dos casos la acción es la misma.
+- **No registrar objetos de error en handlers de import/export.** En V8, el `SyntaxError` de `JSON.parse` incluye un
+  fragmento del texto; si alguien elige el CSV exportado (en claro), traería contraseñas. Por eso la lectura y el
+  parseo se envuelven y se reemplazan por un código propio, la UI solo compara códigos y nunca muestra el texto del
+  error, y se quitó el `console.error` del handler de la PWA. La higiene del resto de los logs de la UI es LOG-1.
+- Mismo mapeo en la PWA y en la Extension; la Extension suma el texto de contraseña distinta, que no tenía.
+  `engine.js` no cambia.
+- Criterios T1–T6; T2 se prueba con un **build de release** y logcat capturando (en debug, Capacitor manda la
+  consola a logcat por diseño).
+
+### Reglas de versión y de los RC de Android (2026-12-01)
+
+- **Un `versionCode` por binario.** Nunca se reusa un número para dos builds distintos: un bug reportado en "vc N"
+  tiene que identificar un solo binario.
+- **Los RC se firman igual que los releases y no se publican.** Un RC (p. ej. vc 7 / `0.6.3-rc1`) se compila desde un
+  commit identificado de la rama, lo firma el PO en su máquina con la misma clave que los releases y se instala por adb
+  en los teléfonos de prueba, encima de la versión de Play. No va a Releases, ni como prerelease, ni como artifact. La
+  firma de Android no se hace en el CI: la clave de la app no se puede reemplazar y no se copia a ningún servicio.
+- **El release oficial lleva el número siguiente** (aquí vc 8 / `0.6.3`), sale de un tag sobre `main` y llega por
+  Play: primero la pista interna y después la misma release a la Alpha.
+- **Publicación en CWS:** el procedimiento, el `.gitattributes` y el bit de ejecución de los `gradlew` están en
+  "Publicación en Chrome Web Store y fin de línea (2026-12-02)", al final de este §33.
 ### IMP-3 — la sesión se refresca tras importar un backup
 
 **Origen:** prueba manual del preview de IMP-1 (2026-12-01). El mensaje de la importación era correcto y el IDB tenía

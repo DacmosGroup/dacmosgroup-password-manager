@@ -304,6 +304,10 @@
   "settings_backup_error_wrong_import": { "message": "Incorrect password or backup from another vault" },
   "settings_backup_error_invalid":      { "message": "Invalid file — not a DacmosGroup backup" },
   "settings_backup_error_import":       { "message": "Error importing — verify the file" },
+  "settings_backup_error_mismatch":     { "message": "Backup password doesn't match the current vault password." },
+  "settings_backup_error_read":         { "message": "The file couldn't be read. If it's in Drive or another cloud, download it to this device first and try again." },
+  "settings_backup_error_credentials":  { "message": "The backup contains damaged credentials; nothing was imported." },
+  "settings_backup_error_version":      { "message": "This version of the app can't open this data because it uses a newer format. Update the app and try again." },
   "settings_backup_progress":           { "message": "Importing... ({current}/{total})" },
 
   "settings_import_section_title":  { "message": "📥 Import from external manager" },

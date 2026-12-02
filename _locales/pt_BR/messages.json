@@ -304,6 +304,10 @@
   "settings_backup_error_wrong_import": { "message": "Senha incorreta ou backup de outro cofre" },
   "settings_backup_error_invalid":      { "message": "Arquivo inválido — não é um backup do DacmosGroup" },
   "settings_backup_error_import":       { "message": "Erro ao importar — verifique o arquivo" },
+  "settings_backup_error_mismatch":     { "message": "A senha do backup não coincide com a senha atual do cofre." },
+  "settings_backup_error_read":         { "message": "Não foi possível ler o arquivo. Se ele estiver no Drive ou em outra nuvem, baixe-o primeiro para este dispositivo e tente novamente." },
+  "settings_backup_error_credentials":  { "message": "O backup contém credenciais danificadas; nada foi importado." },
+  "settings_backup_error_version":      { "message": "Esta versão do app não consegue abrir estes dados porque eles usam um formato mais novo. Atualize o app e tente novamente." },
   "settings_backup_progress":           { "message": "Importando... ({current}/{total})" },
 
   "settings_import_section_title":  { "message": "📥 Importar de gerenciador externo" },
