@@ -114,7 +114,11 @@ export async function montar(contenedor) {
   // Versión leída del manifest (fuente única de verdad — paridad con la
   // Extension que usa chrome.runtime.getManifest().version). Evita el drift
   // del literal hardcodeado que mostró v0.4.3 hasta v0.5.1.
-  const versionApp = await _leerVersionManifest()
+  // VER-ID: junto a la versión, el deploy que sirve el SW que controla la página,
+  // para que un reporte identifique el build (la versión visible puede repetirse
+  // entre deploys). En Android (sin SW dentro del APK) queda solo la versión.
+  const [versionManifest, deployId] = await Promise.all([_leerVersionManifest(), _leerDeployId()])
+  const versionApp = deployId ? `${versionManifest} · ${deployId}` : versionManifest
 
   const configActual  = syncConfig.config  ?? {}
   const nativo        = esPlataformaNativa()
@@ -829,6 +833,30 @@ function _descargarBlob(blob, nombre) {
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+/**
+ * VER-ID: pregunta al service worker que controla la página su SW_DEPLOY_ID.
+ * Sin SW (Android, primera visita) o sin respuesta en 1 s devuelve ''. Solo
+ * acepta un commit corto en hex o 'dev': el valor va a un template HTML.
+ */
+function _leerDeployId() {
+  const sw = navigator.serviceWorker?.controller
+  if (!sw) return Promise.resolve('')
+  return new Promise((resolve) => {
+    const canal  = new MessageChannel()
+    const limite = setTimeout(() => resolve(''), 1000)
+    canal.port1.onmessage = (e) => {
+      clearTimeout(limite)
+      resolve(typeof e.data === 'string' && /^([0-9a-f]{7,40}|dev)$/.test(e.data) ? e.data : '')
+    }
+    try {
+      sw.postMessage({ tipo: 'DEPLOY_ID' }, [canal.port2])
+    } catch {
+      clearTimeout(limite)
+      resolve('')
+    }
+  })
 }
 
 /**

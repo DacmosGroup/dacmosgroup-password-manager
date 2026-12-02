@@ -212,4 +212,9 @@ self.addEventListener('message', (evento) => {
   if (evento.data?.tipo === 'SKIP_WAITING') {
     self.skipWaiting()
   }
+  // VER-ID: Ajustes muestra el build que está sirviendo este SW ("0.6.2 · 90a384c").
+  // Solo devuelve el identificador del deploy (público: es el commit corto).
+  if (evento.data?.tipo === 'DEPLOY_ID') {
+    evento.ports?.[0]?.postMessage(SW_DEPLOY_ID)
+  }
 })
