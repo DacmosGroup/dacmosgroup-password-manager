@@ -22,7 +22,7 @@ después los dos de UX.
 | # | ID | Item | Talla | Gate | Estado |
 |---|---|---|---|---|---|
 | 1 | IMP-1 | La importación de un backup no pisa ediciones posteriores sin aviso | S–M | ✅ cerrado 2026-12-01 (opción (a) por `modificado`, T1–T8) | 🔄 en `feature/imp-1` (`5919992`); falta preview, teléfono y Extension |
-| 2 | IMP-2 | Mensajes de error de importación con causa visible | S | No (UX en el handler; decisión del arquitecto 2026-12-01) | ⬜ TODO |
+| 2 | IMP-2 | Mensajes de error de importación con causa visible | S | No (UX en el handler; decisión del arquitecto 2026-12-01) | 🔄 en `feature/imp-2` (`6a69e15`); falta T2 con logcat y las pruebas manuales |
 | 3 | UX-DEL-1 | Botón Eliminar en la pantalla de edición de la credencial | S | No (UX; OK del PO) | ⬜ TODO |
 | 4 | UX-EXP-1 | Explicar por qué se pide la contraseña maestra al exportar el backup | S | No (texto; OK del PO) | ⬜ TODO |
 
@@ -61,7 +61,15 @@ DoD general del `README.md` (verificar el APK que entrega el canal; probar la PW
 - **UX-DEL-1:** eliminar desde la pantalla de edición con confirmación, en Android (teléfono) y en la PWA (escritorio con mouse y móvil); el gesto de deslizar sigue funcionando.
 - **UX-EXP-1:** el texto nuevo en ES/EN/PT-BR, visible en el modal de exportar en Android y en la PWA.
 - **BRAND-1:** "Dacmos PM" bajo el ícono en el launcher y en Recientes, en A33 y S25.
-- **vc 7:** actualización vc 6 → vc 7 desde Play con la bóveda intacta, más una instalación limpia.
+- **RC vc 7 / `0.6.3-rc1`** (IMP-1 + IMP-2, desde `feature/imp-2`, firmado por el PO en local, sin publicar), en A33 y S25:
+  - (a) backup cifrado de la bóveda de cada teléfono antes de empezar;
+  - (b) adb install del RC encima del vc 6 de Play, sin desinstalar: bóveda intacta y el mensaje nuevo
+    "Agregadas / Actualizadas / Conservadas" visible; más una instalación limpia del RC;
+  - T2 de IMP-2 con logcat capturando al importar el CSV por error.
+- **Oficial vc 8 / `0.6.3`** (tag sobre `main`, por Play): 🔍 confirmar que Play lo ofrece en los dos teléfonos con el
+  RC instalado. Si no lo ofrece, anotarlo como hallazgo antes de mandar RCs a los testers.
+- **Caso "Actualizadas" en la prueba manual de IMP-1:** importar en el móvil, sobre una bóveda con la versión vieja,
+  el backup exportado desde el escritorio después de la edición → "Actualizadas: 1".
 
 ---
 
@@ -71,6 +79,7 @@ DoD general del `README.md` (verificar el APK que entrega el canal; probar la PW
 2026-12-01 — Planning del Sprint 5 (PO). Meta: la restauración del backup es confiable y clara. Items: IMP-1, IMP-2, UX-DEL-1, UX-EXP-1; BRAND-1 en el build vc 7 / 0.6.3; IOS-EXP-1 se sigue en el standup sin bloquear el cierre. PS-2: día 2 de 14; 17 de 23 testers identificados. Siguiente: IMP-1 (fusion.js + test permanente) en una rama. Bloqueos: ninguno.
 2026-12-01 — IMP-1 en `feature/imp-1`: `fusion.js` puro e idéntico en los dos forks (`5919992`), Caso 2 con `resolverFusion`, retorno `{ total, agregadas, actualizadas, conservadas }` y mensaje con los tres conteos en ES/EN/PT-BR (formato "etiqueta: número", sin problemas de plural); `fusion.js` en el precache (54 entradas OK). `npm test` 14/14 (T1–T6 + orden, los dos forks; con la regla alterada en un fork fallan 2). `tests/imp1-verify.mjs` (temporal, `fc6efc4`): 13/13 por fork (Casos 1, 2 y 3, T1–T4 de punta a punta, contraseña incorrecta y credencial inválida sin escritura). `verify-crypto-sync.sh` exit 0 con la sección 6 (con un import agregado a `fusion.js` falla). `deploy-pwa.yml` en `ubuntu-24.04` (`c3b1fc0`). Siguiente: preview de la rama y pruebas manuales (PWA escritorio y móvil, Extension con perfil de prueba); después IMP-2 sobre la misma rama. Bloqueos: ninguno.
 2026-12-01 — Revisión del arquitecto de IMP-1: push y preview aprobados; IMP-2 va en `feature/imp-2` creada desde `feature/imp-1` (el APK del teléfono sale de ahí). Hecho: caso de fecha futura del backup (> ahora + 24 h) en `tests/imp1-verify.mjs`, 16/16 por fork (en el test permanente ya estaba como T6); fixtures de `tests/` verificados sintéticos; regla de fusión, tope a fechas futuras y limitación de borrados documentados (`documento-tecnico.md` §6 "Backup cifrado" y §33); TOMB-1 al backlog. El campo es `modificado` (no `updatedAt`). Siguiente: push de `feature/imp-1`, preview, PR aparte de `verify-vendored.yml` a `ubuntu-24.04`. Bloqueos: ninguno.
+2026-12-01 — Push de `feature/imp-1` y preview: run #43, sirve `SW_DEPLOY_ID = 49dec4d` (`fusion.js` 200, mensaje nuevo en `strings.es.js`). Rama `ci/verify-vendored-runner` (`verify-vendored.yml` → `ubuntu-24.04`) subida para PR aparte. Gate de firma cerrado por el arquitecto: RC vc 7 / `0.6.3-rc1` firmado en local por el PO, por adb, sin publicar; oficial vc 8 / `0.6.3` por Play. IMP-2 en `feature/imp-2` (desde `feature/imp-1`): `6a69e15` (lectura y parseo separados con códigos propios, textos (a)/(c)/(d) en ES/EN/PT-BR, sin `console.error`; la Extension suma el texto de contraseña distinta). Chequeo de lógica con el motor real: T1–T5 OK, el CSV no deja fragmentos en el texto. **RC: `027f761`** (vc 7 / `0.6.3-rc1`). Siguiente: el PO compila el RC desde `027f761` y prueba en A33 y S25; preview de IMP-1 en escritorio y móvil; Extension con perfil de prueba. Bloqueos: ninguno.
 ```
 
 ---
