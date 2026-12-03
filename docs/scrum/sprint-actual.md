@@ -29,13 +29,14 @@ después los dos de UX.
 | 4 | UX-EXP-1 | Explicar por qué se pide la contraseña maestra al exportar el backup | S | No (texto; OK del PO) | ⬜ TODO → **0.6.4** |
 | 5 | UX-GEN-1 | Textos cortados en el Generador y en la barra inferior (etiquetas cortas) | S | No (UX; OK del PO) | ⬜ TODO → **0.6.4** (entra el 2026-12-02 por feedback de PS-2) |
 | 6 | I18N-ES-1 | En español, "Vault" pasa a "Bóveda" (PWA/Android; la Extension en su próxima versión) | S | No (texto; OK del PO) | ⬜ TODO → **0.6.4** (entra el 2026-12-02) |
+| 7 | IOS-ZOOM-1 | La ventana de contraseña no deja la pantalla ampliada en iPhone (campo a 1rem) | S | No (CSS; OK del PO) | ⬜ TODO → **0.6.4** (entra el 2026-12-03, hallado en IOS-EXP-1) |
 
 **En el build del sprint, sin contar como item:** **BRAND-1** ("Dacmos PM" bajo el ícono en Android: `app_name`,
 `title_activity_main` y `appName` en `capacitor.config.ts`; la ficha de Play conserva el nombre completo).
 
 **Validación en el dispositivo que se sigue en el standup, sin bloquear el cierre (Retro del Sprint 4):** **IOS-EXP-1**,
 la prueba de exportar y restaurar en un iPhone real. El código está en producción desde 0.6.2. Si la prueba falla, se
-abre un bug.
+abre un bug. **✅ Confirmado el 2026-12-03** en un iPhone (PWA 0.6.3 desde el ícono): modo avión, exportar a Archivos y restaurar.
 
 **Releases del sprint** (decisión del arquitecto, 2026-12-02): el sprint se parte en dos releases, porque **el arreglo
 de integridad de datos no espera a la UX**. 0.6.3 lleva exactamente lo que se probó en el RC1.
@@ -43,7 +44,7 @@ de integridad de datos no espera a la UX**. 0.6.3 lleva exactamente lo que se pr
 | Release | Alcance | Android | Extension |
 |---|---|---|---|
 | **0.6.3** | IMP-1, IMP-2, IMP-3 | RC vc 7 / `0.6.3-rc1` (`016596d`, probado en A33 y S25) → oficial **vc 8 / `0.6.3`** | **0.5.2** a CWS (IMP-1, IMP-2, IMP-3) |
-| **0.6.4** | UX-DEL-1, UX-EXP-1, UX-GEN-1, I18N-ES-1, BRAND-1 | RC **vc 9 / `0.6.4-rc1`** → oficial **vc 10 / `0.6.4`** | — |
+| **0.6.4** | UX-DEL-1, UX-EXP-1, UX-GEN-1, I18N-ES-1, IOS-ZOOM-1, BRAND-1 | RC **vc 9 / `0.6.4-rc1`** → oficial **vc 10 / `0.6.4`** | — |
 
 Reglas de cada build (las del Sprint 4):
 - El AAB oficial sale de un tag anotado sobre `main` (`v0.6.3`, después `v0.6.4`), firmado por el PO en local con la clave de subida.
@@ -123,6 +124,8 @@ DoD general del `README.md` (verificar el APK que entrega el canal; probar la PW
 2026-12-02 — **DV-1 ✅ y APK de 0.6.3 en GitHub Releases.** Huella oficial de firma (SHA-256 completa, en los dos formatos) publicada en el README ("Verificar la firma (Android)") y en `docs/plantilla-notas-release-android.md`. **Release `v0.6.3`** en GitHub (Latest, sobre `399ed60`) con el APK universal de vc 8 descargado de Play Console, no compilado aparte: 🔍 `apksigner` → `B9:3E…E3:FC`, vc 8 / 0.6.3, sin `pairip`, `classes.dex` y `assets/` idénticos al APK que entrega Play; SHA-256 del archivo `77629eec…48180`, igual en las notas, en el digest de GitHub y en la descarga pública. **Se retiró el APK de v0.4.0** de su Release (la Release, sus notas y el tag se quedan; las notas avisan cómo migrar a la última release). Documento técnico: corregida la nota AAB-1b de §31 y `docs/f4.6-keystore.md`, y nueva "Historia de firmas por release" en §33 con la regla de verificar con `apksigner` contra el artefacto publicado. README: Play en prueba cerrada (Alpha).
 2026-12-02 — **IOS-EXP-1, tester de iPhone (pt-BR):** instalación en la pantalla de inicio (ícono "Dacmos PM"), primer arranque y bóveda nueva en portugués, y conexión con OneDrive sin problema ✅. Todavía no probó exportar ni restaurar: se le mandaron esos pasos. IOS-EXP-1 sigue abierto. Ramas con trabajo sin mergear: `feature/ux-del-1` (0.6.4, hay que rebasarla), `feature/ver-id` (sin PR) y `docs/pre-v0.4.0` (vieja, por revisar); no hay PRs abiertos.
 2026-12-02 — Feedback de PS-2 (Android 0.6.2, fuente del sistema normal): textos cortados en el Generador (el texto inicial se parte a mitad de palabra por el `word-break: break-all` de la contraseña; "GENERA…" y "BLOQUE…" en la barra inferior; el valor de la longitud toca el borde en PT-BR). Decisión del PO: **UX-GEN-1** entra en 0.6.4 con etiquetas cortas, y en español "Vault" pasa a "Bóveda" (**I18N-ES-1**, también en 0.6.4; la Extension, en su próxima versión). El RC vc 9 sale con los cinco: UX-DEL-1, UX-EXP-1, UX-GEN-1, I18N-ES-1 y BRAND-1. Bloqueos: ninguno.
+2026-12-03 — **IOS-EXP-1 ✅ en iPhone** (tester de iPhone, PWA 0.6.3 desde el ícono, instalación limpia): 3 cuentas creadas, modo avión abre la app sin aviso (PWA-OFF-1 confirmado otra vez), exportar → "Your encrypted backup is ready" → Guardar en Archivos, y restaurar tras borrar una cuenta → "Added: 1 · Updated: 0 · Kept: 2" y la cuenta vuelve. El backup vacío del 2-dic no era un fallo de la app: en esa prueba las cuentas no se habían creado. **Hallazgo nuevo (sin decidir):** en iPhone, al escribir la contraseña en la ventana de exportar/importar, iOS hace zoom y no vuelve: la pantalla queda ampliada ~11 % y cortada por los dos lados (Ajustes y después la lista). Causa probable: `.dpm-pass-modal__input` usa `font-size: 0.9rem` (14,4 px), y Safari amplía todo campo con letra menor de 16 px al enfocarlo (16 / 14,4 = 1,11, igual a lo medido en las capturas). CWS aprobó la Extension 0.5.2 (lista para publicar antes del 3-ene-2027; publicación manual del PO). Bloqueos: ninguno.
+2026-12-03 — Decisión del PO: el zoom entra en 0.6.4 como **IOS-ZOOM-1** (item 7; el RC vc 9 sale con UX-DEL-1, UX-EXP-1, UX-GEN-1, I18N-ES-1, IOS-ZOOM-1 y BRAND-1). **Extension 0.5.2 publicada** (PO): el panel de CWS muestra "Published - public" con 0.5.2 en borrador y en publicado; la ficha pública todavía mostraba 0.5.1 minutos después (propagación de la tienda). Bloqueos: ninguno.
 ```
 
 ---

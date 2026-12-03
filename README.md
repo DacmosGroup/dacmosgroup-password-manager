@@ -6,7 +6,7 @@
 > sobre seguridad de la información aplicada.
 
 [![Estado](https://img.shields.io/badge/Estado-Publicado-green)](https://dacmosgroup.co)
-[![Extension](https://img.shields.io/badge/Extension-v0.5.1-blue)](https://github.com/DacmosGroup/dacmosgroup-password-manager)
+[![Extension](https://img.shields.io/badge/Extension-v0.5.2-blue)](https://github.com/DacmosGroup/dacmosgroup-password-manager)
 [![PWA](https://img.shields.io/badge/PWA-v0.6.1-green)](https://dpm.dacmosgroup.co)
 [![Android](https://img.shields.io/badge/Android-v0.6.1-brightgreen)](https://github.com/DacmosGroup/dacmosgroup-password-manager/releases/tag/v0.6.1)
 [![Licencia](https://img.shields.io/badge/Licencia-MIT-yellow)](./LICENSE)
@@ -196,7 +196,7 @@ Si no coincide, no lo instales y avísanos a info@dacmosgroup.co.
 
 ## 📦 Chrome Web Store
 
-**v0.5.1 PUBLICADA** ✅ (aprobada 2026-06-13). Instalación via enlace directo:
+**v0.5.2 PUBLICADA** ✅ (2026-12-03: importar un backup fusiona por credencial y los errores dicen la causa). Antes v0.5.1 (2026-06-13). Instalación via enlace directo:
 
 `https://chromewebstore.google.com/detail/dacmos-password-manager/aflgjjkallibohcebggkkjdlhdnainai`
 
