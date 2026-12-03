@@ -4,6 +4,7 @@
 **Sprint Goal:** Los testers de las pruebas cerradas de Play (PS-2) reciben una app que se ve terminada: **vc 6 / 0.6.2** con íconos
 reales y Ajustes bien en Android, y la PWA abre sin conexión desde la primera visita y exporta el backup en iPhone.
 **Resultado del Goal:** ⚠️ parcial: cumplido en Android y en la PWA; la prueba en un iPhone real de IOS-EXP-1 queda pendiente
+**Adenda (2026-12-03, Sprint 5):** IOS-EXP-1 confirmado en un iPhone real con la PWA 0.6.3: sin red, exportar a Archivos y restaurar ✅ (standup del Sprint 5). Con eso no queda nada abierto del Sprint 4; el resultado registrado al cierre no se cambia.
 **Standup log completo:** `docs/scrum/sprint-actual.md` en `48171ab` (último commit antes del cierre)
 
 ---
