@@ -956,7 +956,8 @@ textarea.input {
   border: 1px solid var(--color-border, rgba(255, 255, 255, 0.12));
   border-radius: 8px;
   color: var(--color-text, #e0e0e0);
-  font-size: 0.9rem;
+  /* 1rem = 16px: Safari en iOS amplía todo campo con letra menor de 16px al enfocarlo y no vuelve (IOS-ZOOM-1) */
+  font-size: 1rem;
 }
 .dpm-pass-modal__toggle {
   position: absolute;
