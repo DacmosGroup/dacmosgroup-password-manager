@@ -27,6 +27,8 @@ después los dos de UX.
 | 3 | UX-DEL-1 | Botón Eliminar en la pantalla de edición de la credencial | S | No (UX; OK del PO) | 🔄 en `feature/ux-del-1` → **0.6.4**; falta preview y teléfono |
 | 2b | IMP-3 | La sesión se refresca tras importar un backup (parte del DoD de IMP-1) | S | No (UI y estado de sesión; arquitecto 2026-12-01) | ✅ DONE (2026-12-02) → **0.6.3**: preview (escritorio y móvil), Extension, RC y vc 8 en la interna y en la Alpha |
 | 4 | UX-EXP-1 | Explicar por qué se pide la contraseña maestra al exportar el backup | S | No (texto; OK del PO) | ⬜ TODO → **0.6.4** |
+| 5 | UX-GEN-1 | Textos cortados en el Generador y en la barra inferior (etiquetas cortas) | S | No (UX; OK del PO) | ⬜ TODO → **0.6.4** (entra el 2026-12-02 por feedback de PS-2) |
+| 6 | I18N-ES-1 | En español, "Vault" pasa a "Bóveda" (PWA/Android; la Extension en su próxima versión) | S | No (texto; OK del PO) | ⬜ TODO → **0.6.4** (entra el 2026-12-02) |
 
 **En el build del sprint, sin contar como item:** **BRAND-1** ("Dacmos PM" bajo el ícono en Android: `app_name`,
 `title_activity_main` y `appName` en `capacitor.config.ts`; la ficha de Play conserva el nombre completo).
@@ -41,7 +43,7 @@ de integridad de datos no espera a la UX**. 0.6.3 lleva exactamente lo que se pr
 | Release | Alcance | Android | Extension |
 |---|---|---|---|
 | **0.6.3** | IMP-1, IMP-2, IMP-3 | RC vc 7 / `0.6.3-rc1` (`016596d`, probado en A33 y S25) → oficial **vc 8 / `0.6.3`** | **0.5.2** a CWS (IMP-1, IMP-2, IMP-3) |
-| **0.6.4** | UX-DEL-1, UX-EXP-1, BRAND-1 | RC **vc 9 / `0.6.4-rc1`** → oficial **vc 10 / `0.6.4`** | — |
+| **0.6.4** | UX-DEL-1, UX-EXP-1, UX-GEN-1, I18N-ES-1, BRAND-1 | RC **vc 9 / `0.6.4-rc1`** → oficial **vc 10 / `0.6.4`** | — |
 
 Reglas de cada build (las del Sprint 4):
 - El AAB oficial sale de un tag anotado sobre `main` (`v0.6.3`, después `v0.6.4`), firmado por el PO en local con la clave de subida.
@@ -120,6 +122,7 @@ DoD general del `README.md` (verificar el APK que entrega el canal; probar la PW
 2026-12-02 — **vc 8 / 0.6.3 publicado en la Alpha** (envío 4 a revisión de Play, aprobado el mismo día). **IMP-1, IMP-2 e IMP-3 ✅ DONE** (DoD completa: pruebas del gate, `npm test`, `verify-crypto-sync`, PWA escritorio y móvil, Android en teléfono con instalación limpia y actualización, Extension; build oficial en la interna y la Alpha). Queda del release: la Extension 0.5.2 en revisión de CWS con publicación manual; como vc 8 ya está en la Alpha, se publica apenas CWS la apruebe. Siguiente: avisar a los testers de PS-2 (Google no les avisa) y 0.6.4 (UX-DEL-1, UX-EXP-1, BRAND-1). Bloqueos: ninguno.
 2026-12-02 — **DV-1 ✅ y APK de 0.6.3 en GitHub Releases.** Huella oficial de firma (SHA-256 completa, en los dos formatos) publicada en el README ("Verificar la firma (Android)") y en `docs/plantilla-notas-release-android.md`. **Release `v0.6.3`** en GitHub (Latest, sobre `399ed60`) con el APK universal de vc 8 descargado de Play Console, no compilado aparte: 🔍 `apksigner` → `B9:3E…E3:FC`, vc 8 / 0.6.3, sin `pairip`, `classes.dex` y `assets/` idénticos al APK que entrega Play; SHA-256 del archivo `77629eec…48180`, igual en las notas, en el digest de GitHub y en la descarga pública. **Se retiró el APK de v0.4.0** de su Release (la Release, sus notas y el tag se quedan; las notas avisan cómo migrar a la última release). Documento técnico: corregida la nota AAB-1b de §31 y `docs/f4.6-keystore.md`, y nueva "Historia de firmas por release" en §33 con la regla de verificar con `apksigner` contra el artefacto publicado. README: Play en prueba cerrada (Alpha).
 2026-12-02 — **IOS-EXP-1, tester de iPhone (pt-BR):** instalación en la pantalla de inicio (ícono "Dacmos PM"), primer arranque y bóveda nueva en portugués, y conexión con OneDrive sin problema ✅. Todavía no probó exportar ni restaurar: se le mandaron esos pasos. IOS-EXP-1 sigue abierto. Ramas con trabajo sin mergear: `feature/ux-del-1` (0.6.4, hay que rebasarla), `feature/ver-id` (sin PR) y `docs/pre-v0.4.0` (vieja, por revisar); no hay PRs abiertos.
+2026-12-02 — Feedback de PS-2 (Android 0.6.2, fuente del sistema normal): textos cortados en el Generador (el texto inicial se parte a mitad de palabra por el `word-break: break-all` de la contraseña; "GENERA…" y "BLOQUE…" en la barra inferior; el valor de la longitud toca el borde en PT-BR). Decisión del PO: **UX-GEN-1** entra en 0.6.4 con etiquetas cortas, y en español "Vault" pasa a "Bóveda" (**I18N-ES-1**, también en 0.6.4; la Extension, en su próxima versión). El RC vc 9 sale con los cinco: UX-DEL-1, UX-EXP-1, UX-GEN-1, I18N-ES-1 y BRAND-1. Bloqueos: ninguno.
 ```
 
 ---
