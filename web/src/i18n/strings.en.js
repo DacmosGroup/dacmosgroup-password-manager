@@ -91,6 +91,7 @@ export const strings = {
   'nav.generator':  'Create',
   'nav.settings':   'Settings',
   'nav.lock':       'Lock',
+  'nav.lock.aria':  'Lock vault',   // texto completo para lectores de pantalla (la etiqueta visible es corta)
   'nav.aria.label': 'Main navigation',
 
   // ── Vault ─────────────────────────────────────────────────────────────────

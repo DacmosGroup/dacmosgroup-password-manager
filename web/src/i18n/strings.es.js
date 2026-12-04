@@ -91,6 +91,7 @@ export const strings = {
   'nav.generator':  'Generar',
   'nav.settings':   'Config',
   'nav.lock':       'Bloq.',
+  'nav.lock.aria':  'Bloquear bóveda',   // texto completo para lectores de pantalla (la etiqueta visible es corta)
   'nav.aria.label': 'Navegación principal',
 
   // ── Vault ─────────────────────────────────────────────────────────────────

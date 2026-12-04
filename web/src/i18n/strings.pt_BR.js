@@ -91,6 +91,7 @@ export const strings = {
   'nav.generator':  'Gerador',
   'nav.settings':   'Config',
   'nav.lock':       'Travar',
+  'nav.lock.aria':  'Bloquear cofre',   // texto completo para lectores de pantalla (la etiqueta visible es corta)
   'nav.aria.label': 'Navegação principal',
 
   // ── Cofre ─────────────────────────────────────────────────────────────────
