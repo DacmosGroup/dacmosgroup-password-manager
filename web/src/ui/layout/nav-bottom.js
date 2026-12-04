@@ -71,7 +71,8 @@ export function montarNavBottom() {
   const btnLock = document.createElement('button')
   btnLock.className = 'nav-item nav-item--lock'
   btnLock.setAttribute('type', 'button')
-  btnLock.setAttribute('aria-label', etiquetaLock)
+  // aria-label con el texto completo: la etiqueta visible puede ser una abreviatura ("Bloq.")
+  btnLock.setAttribute('aria-label', t('nav.lock.aria'))
   btnLock.innerHTML = `
     <span class="nav-item__icono" aria-hidden="true">🔒</span>
     <span class="nav-item__etiqueta">${etiquetaLock}</span>`

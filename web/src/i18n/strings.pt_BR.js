@@ -90,7 +90,8 @@ export const strings = {
   'nav.health':     'Saúde',
   'nav.generator':  'Gerador',
   'nav.settings':   'Config',
-  'nav.lock':       'Bloquear',
+  'nav.lock':       'Travar',
+  'nav.lock.aria':  'Bloquear cofre',   // texto completo para lectores de pantalla (la etiqueta visible es corta)
   'nav.aria.label': 'Navegação principal',
 
   // ── Cofre ─────────────────────────────────────────────────────────────────
@@ -180,6 +181,7 @@ export const strings = {
   'credform.placeholder.identity':   'Tipo "Identidade" disponível em versão futura.',
   'credform.error.no.site':          'O nome do site é obrigatório.',
   'credform.error.save':             'Erro ao salvar. Tente novamente.',
+  'credform.error.delete':           'Erro ao excluir. Tente novamente.',
 
   // ── Configurações — Idioma ────────────────────────────────────────────────
   'settings.section.language':  'IDIOMA',
@@ -232,7 +234,7 @@ export const strings = {
   'settings.backup.export.desc':        'Baixe um arquivo criptografado com seu cofre completo',
   'settings.backup.import.title':       'Importar backup',
   'settings.backup.import.desc':        'Restaurar um cofre de um arquivo de backup',
-  'settings.backup.pass.export.prompt': 'Digite sua senha mestra para exportar o backup:',
+  'settings.backup.pass.export.prompt': 'Digite sua senha mestra. Assim você confirma que se lembra dela: sem ela, este backup não pode ser aberto.',
   'settings.backup.pass.import.prompt': 'Digite a senha mestra do backup:',
   'settings.backup.error.export':       'Erro ao exportar. Verifique sua senha.',
   'settings.backup.progress':           'Importando... ({current}/{total})',

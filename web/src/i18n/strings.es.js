@@ -9,14 +9,14 @@ export const strings = {
 
   // ── Auth — Unlock ─────────────────────────────────────────────────────────
   'auth.unlock.title':          'Dacmos Password Manager',
-  'auth.unlock.subtitle':       'Ingresa tu contraseña maestra para acceder al vault',
+  'auth.unlock.subtitle':       'Ingresa tu contraseña maestra para acceder a la bóveda',
   'auth.unlock.placeholder':    'Contraseña maestra',
   'auth.unlock.placeholder.full': 'Tu contraseña maestra',
   'auth.unlock.btn':            'Desbloquear',
   'auth.unlock.btn.loading':    'Verificando...',
   'auth.unlock.aria.toggle':    'Mostrar contraseña',
   'auth.unlock.error.incorrect':'Contraseña incorrecta. Intenta de nuevo.',
-  'auth.unlock.error.version':  'Este vault fue creado con una versión más reciente de Dacmos PM. Actualiza la aplicación para abrirlo.',
+  'auth.unlock.error.version':  'Esta bóveda fue creada con una versión más reciente de Dacmos PM. Actualiza la aplicación para abrirla.',
   'auth.unlock.error.generic':  'Error al desbloquear. Recarga la página e intenta de nuevo.',
 
   // ── Auth — Biometría ──────────────────────────────────────────────────────
@@ -26,41 +26,41 @@ export const strings = {
 
   // ── Auth — Olvidé contraseña ──────────────────────────────────────────────
   'auth.forgot.link':        '¿Olvidaste tu contraseña?',
-  'auth.forgot.warning':     '⚠️ Crear un vault nuevo eliminará permanentemente todas tus credenciales. Tu backup local y vault en la nube también quedarán inaccesibles. Esta acción no se puede deshacer.',
-  'auth.forgot.btn.confirm': 'Crear vault nuevo',
+  'auth.forgot.warning':     '⚠️ Crear una bóveda nueva eliminará permanentemente todas tus credenciales. Tu backup local y la bóveda en la nube también quedarán inaccesibles. Esta acción no se puede deshacer.',
+  'auth.forgot.btn.confirm': 'Crear bóveda nueva',
 
   // ── Auth — Setup — Elección ───────────────────────────────────────────────
   'auth.setup.choose.subtitle': '¿Cómo quieres comenzar?',
-  'auth.setup.btn.create':      'Crear vault nuevo',
-  'auth.setup.restore.hint':    '¿Ya tienes un vault en otro dispositivo?',
+  'auth.setup.btn.create':      'Crear bóveda nueva',
+  'auth.setup.restore.hint':    '¿Ya tienes una bóveda en otro dispositivo?',
   'auth.setup.btn.restore':     'Restaurar desde tu nube',
   'auth.setup.btn.back':        '← Volver',
 
   // ── Auth — Setup — Crear vault ────────────────────────────────────────────
-  'auth.setup.create.subtitle':           'Crea tu contraseña maestra para proteger tu vault',
+  'auth.setup.create.subtitle':           'Crea tu contraseña maestra para proteger tu bóveda',
   'auth.setup.create.label.pass':         'Contraseña maestra',
   'auth.setup.create.placeholder.pass':   'Mínimo 8 caracteres',
   'auth.setup.create.aria.toggle.pass':   'Mostrar contraseña',
   'auth.setup.create.label.confirm':      'Confirmar contraseña',
   'auth.setup.create.placeholder.confirm':'Repite la contraseña',
   'auth.setup.create.aria.toggle.confirm':'Mostrar confirmación',
-  'auth.setup.create.btn':                'Crear vault',
-  'auth.setup.create.btn.loading':        'Creando vault...',
+  'auth.setup.create.btn':                'Crear bóveda',
+  'auth.setup.create.btn.loading':        'Creando bóveda...',
   'auth.setup.create.error.min':          'La contraseña debe tener al menos 8 caracteres.',
   'auth.setup.create.error.mismatch':     'Las contraseñas no coinciden.',
-  'auth.setup.create.error.generic':      'Error al crear el vault. Intenta de nuevo.',
+  'auth.setup.create.error.generic':      'Error al crear la bóveda. Intenta de nuevo.',
 
   // ── Auth — Setup — Restaurar ──────────────────────────────────────────────
   'auth.setup.restore.title':            'Restaurar desde tu nube',
-  'auth.setup.restore.warning':          '⚠️ Antes de continuar: sincroniza tu vault en tu dispositivo principal para asegurarte de tener la versión más reciente.',
-  'auth.setup.restore.provider.subtitle':'Selecciona el proveedor donde tienes tu vault:',
+  'auth.setup.restore.warning':          '⚠️ Antes de continuar: sincroniza tu bóveda en tu dispositivo principal para asegurarte de tener la versión más reciente.',
+  'auth.setup.restore.provider.subtitle':'Selecciona el proveedor donde tienes tu bóveda:',
   'auth.setup.restore.connecting':        'Conectando...',
-  'auth.setup.restore.verifying':         'Verificando vault en la nube...',
-  'auth.setup.restore.found':             'Vault encontrado · Última modificación: {fecha}. Descargando...',
-  'auth.setup.restore.success':           '✅ Vault restaurado. Ingresa tu contraseña maestra para continuar.',
-  'auth.setup.restore.error.not.found':   'No se encontró vault en este proveedor. Sincroniza primero desde tu dispositivo principal.',
+  'auth.setup.restore.verifying':         'Verificando la bóveda en la nube...',
+  'auth.setup.restore.found':             'Bóveda encontrada · Última modificación: {fecha}. Descargando...',
+  'auth.setup.restore.success':           '✅ Bóveda restaurada. Ingresa tu contraseña maestra para continuar.',
+  'auth.setup.restore.error.not.found':   'No se encontró una bóveda en este proveedor. Sincroniza primero desde tu dispositivo principal.',
   'auth.setup.restore.error.cancelled':   'Autenticación cancelada. Intenta de nuevo.',
-  'auth.setup.restore.error.mismatch':    'El vault en la nube usa una contraseña diferente.',
+  'auth.setup.restore.error.mismatch':    'La bóveda en la nube usa una contraseña diferente.',
   'auth.setup.restore.error.popup':       'Popup bloqueado. Permite popups para esta página e intenta de nuevo.',
   'auth.setup.restore.error.generic':     'Error al restaurar. Verifica tu conexión e intenta de nuevo.',
 
@@ -86,26 +86,27 @@ export const strings = {
   'common.strength.very.strong':'Muy fuerte',
 
   // ── Navegación ────────────────────────────────────────────────────────────
-  'nav.vault':      'Vault',
+  'nav.vault':      'Bóveda',
   'nav.health':     'Salud',
-  'nav.generator':  'Generador',
+  'nav.generator':  'Generar',
   'nav.settings':   'Config',
-  'nav.lock':       'Bloquear',
+  'nav.lock':       'Bloq.',
+  'nav.lock.aria':  'Bloquear bóveda',   // texto completo para lectores de pantalla (la etiqueta visible es corta)
   'nav.aria.label': 'Navegación principal',
 
   // ── Vault ─────────────────────────────────────────────────────────────────
   'vault.btn.new':             '+ Nueva',
   'vault.btn.install':         '📱 Añadir al inicio',
   'vault.search.placeholder':  'Buscar por sitio o usuario...',
-  'vault.empty.text':          'Tu vault está vacío. Añade tu primera credencial.',
+  'vault.empty.text':          'Tu bóveda está vacía. Añade tu primera credencial.',
   'vault.no.results':          'Sin resultados para "{term}"',
   'vault.card.fallback':       'Sin nombre',
   'vault.totp.copy':           'Copiar código TOTP',
   'vault.delete.confirm':      '¿Eliminar "{name}"? Esta acción no se puede deshacer.',
-  'vault.banner.persistence':  '⚠️ Tu vault local puede borrarse si no abres la app durante 7+ días.',
+  'vault.banner.persistence':  '⚠️ Tu bóveda local puede borrarse si no abres la app durante 7+ días.',
   'vault.banner.sync.link':    'Configura la sincronización',
   'vault.banner.close':        'Cerrar aviso',
-  'vault.banner.native':       '⚠️ Tu vault vive solo en este teléfono. Si desinstalas la app, borras sus datos o pierdes el teléfono, se pierde. Al cambiar de teléfono tampoco pasa solo: exporta un backup cifrado y guárdalo fuera del teléfono.',
+  'vault.banner.native':       '⚠️ Tu bóveda vive solo en este teléfono. Si desinstalas la app, borras sus datos o pierdes el teléfono, se pierde. Al cambiar de teléfono tampoco pasa solo: exporta un backup cifrado y guárdalo fuera del teléfono.',
   'vault.banner.export.link':  'Exportar backup',
 
   // ── PWA (Service Worker) ──────────────────────────────────────────────────
@@ -135,9 +136,9 @@ export const strings = {
   'generator.copy.aria':               'Copiar',
 
   // ── Health ────────────────────────────────────────────────────────────────
-  'health.titulo':             '🛡️ Salud del Vault',
+  'health.titulo':             '🛡️ Salud de la bóveda',
   'health.loading':            'Analizando contraseñas...',
-  'health.empty':              'Añade credenciales a tu vault para ver el análisis de seguridad.',
+  'health.empty':              'Añade credenciales a tu bóveda para ver el análisis de seguridad.',
   'health.counter.safe':       'Seguras',
   'health.counter.weak':       'Débiles',
   'health.counter.reused':     'Reutilizadas',
@@ -180,6 +181,7 @@ export const strings = {
   'credform.placeholder.identity':   'Tipo "Identidad" disponible en versión futura.',
   'credform.error.no.site':          'El nombre del sitio es obligatorio.',
   'credform.error.save':             'Error al guardar. Intenta de nuevo.',
+  'credform.error.delete':           'Error al eliminar. Intenta de nuevo.',
 
   // ── Configuración — Idioma ────────────────────────────────────────────────
   'settings.section.language':  'IDIOMA',
@@ -218,7 +220,7 @@ export const strings = {
   'settings.clipboard.aria':  'Limpiar portapapeles',
 
   // ── Configuración — Bloqueo automático ────────────────────────────────────
-  'settings.autolock.title':  'Bloquear vault por inactividad',
+  'settings.autolock.title':  'Bloquear bóveda por inactividad',
   'settings.autolock.desc':   'Cierra la sesión automáticamente si no hay actividad',
   'settings.autolock.1m':     '1 min',
   'settings.autolock.5m':     '5 min',
@@ -229,16 +231,16 @@ export const strings = {
 
   // ── Configuración — Backup ────────────────────────────────────────────────
   'settings.backup.export.title':       'Exportar backup',
-  'settings.backup.export.desc':        'Descarga un archivo cifrado con tu vault completo',
+  'settings.backup.export.desc':        'Descarga un archivo cifrado con tu bóveda completa',
   'settings.backup.import.title':       'Importar backup',
-  'settings.backup.import.desc':        'Restaura un vault desde un archivo de backup',
-  'settings.backup.pass.export.prompt': 'Ingresa tu contraseña maestra para exportar el backup:',
+  'settings.backup.import.desc':        'Restaura una bóveda desde un archivo de backup',
+  'settings.backup.pass.export.prompt': 'Ingresa tu contraseña maestra. Así confirmas que la recuerdas: sin ella, este backup no se puede abrir.',
   'settings.backup.pass.import.prompt': 'Ingresa la contraseña maestra del backup:',
   'settings.backup.error.export':       'Error al exportar. Verifica tu contraseña.',
   'settings.backup.progress':           'Importando... ({current}/{total})',
   'settings.backup.success':            'Backup importado. Agregadas: {agregadas} · Actualizadas: {actualizadas} · Conservadas (tu versión era igual o más reciente): {conservadas}',
   'settings.backup.error.pass':         'Contraseña incorrecta para este backup.',
-  'settings.backup.error.mismatch':     'La contraseña del backup no coincide con la contraseña actual del vault.',
+  'settings.backup.error.mismatch':     'La contraseña del backup no coincide con la contraseña actual de la bóveda.',
   'settings.backup.error.invalid':      'El archivo seleccionado no es un backup válido de Dacmos PM.',
   'settings.backup.error.import':       'Error al importar el backup.',
   'settings.backup.error.read':         "No se pudo leer el archivo. Si está en Drive u otra nube, descárgalo primero a este dispositivo e inténtalo de nuevo.",
@@ -274,7 +276,7 @@ export const strings = {
   'import.error.read':         'Error al leer el archivo. Verifica que sea un CSV válido y vuelve a intentarlo.',
   'import.error.no.format':    'Selecciona el formato del archivo CSV.',
   'import.error.no.data':      'No hay datos para importar.',
-  'import.error.session':      'La sesión expiró. Bloquea y desbloquea el vault para continuar.',
+  'import.error.session':      'La sesión expiró. Bloquea y desbloquea la bóveda para continuar.',
   'import.error.no.valid':     'No se encontraron credenciales válidas en el archivo. Verifica el formato seleccionado.',
   'import.error.analyze':      'Error al analizar el archivo. Intenta de nuevo.',
   'import.error.import':       'Error al importar. Intenta de nuevo.',
@@ -307,26 +309,26 @@ export const strings = {
   'settings.sync.disconnected':        'Sin conexión',
   'settings.sync.btn.sync':            'Sincronizar',
   'settings.sync.btn.loading':         'Sincronizando...',
-  'settings.sync.ok.downloaded':       'Vault descargado desde {provider}. Credenciales actualizadas — ve al vault para verlas.',
-  'settings.sync.ok.uploaded':         'Vault subido a {provider}.',
-  'settings.sync.ok.no.changes':       'Sin cambios — el vault ya estaba sincronizado.',
+  'settings.sync.ok.downloaded':       'Bóveda descargada desde {provider}. Credenciales actualizadas — ve a la bóveda para verlas.',
+  'settings.sync.ok.uploaded':         'Bóveda subida a {provider}.',
+  'settings.sync.ok.no.changes':       'Sin cambios — la bóveda ya estaba sincronizada.',
   'settings.sync.error.gis':           'Google Auth no disponible. Comprueba tu conexión a internet.',
   'settings.sync.error.popup':         'Popup bloqueado por el navegador. Desconecta y vuelve a conectar para autenticarte.',
-  'settings.sync.error.mismatch':      'El vault en el proveedor fue creado con una contraseña diferente. No es posible sincronizar.',
+  'settings.sync.error.mismatch':      'La bóveda en el proveedor fue creada con una contraseña diferente. No es posible sincronizar.',
   'settings.sync.error.connect.google':'Error al conectar con Google Drive.',
   'settings.sync.error.sync.google':   'Error al sincronizar con Google Drive.',
   'settings.sync.error.connect.ms':    'Error al conectar con OneDrive.',
   'settings.sync.error.sync.ms':       'Error al sincronizar con OneDrive.',
 
   // ── Configuración — Almacenamiento ────────────────────────────────────────
-  'settings.storage.protected': '✅ <strong>Almacenamiento protegido</strong> — tu vault no será borrado automáticamente',
-  'settings.storage.evictable': '⚠️ <strong>Almacenamiento evictable</strong> — <a href="#" id="link-activar-sync">activa la sincronización</a> para proteger tu vault en iOS',
+  'settings.storage.protected': '✅ <strong>Almacenamiento protegido</strong> — tu bóveda no será borrada automáticamente',
+  'settings.storage.evictable': '⚠️ <strong>Almacenamiento evictable</strong> — <a href="#" id="link-activar-sync">activa la sincronización</a> para proteger tu bóveda en iOS',
   'settings.storage.unknown':   'ℹ️ Estado de persistencia no disponible en este navegador',
-  'settings.storage.native':   '⚠️ <strong>Tu vault vive solo en este teléfono</strong> — no se copia con las copias automáticas de Android. <a href="#" id="link-ir-exportar">Exporta un backup cifrado</a> y guárdalo fuera del teléfono.',
+  'settings.storage.native':   '⚠️ <strong>Tu bóveda vive solo en este teléfono</strong> — no se copia con las copias automáticas de Android. <a href="#" id="link-ir-exportar">Exporta un backup cifrado</a> y guárdalo fuera del teléfono.',
   'settings.storage.usage':     'Almacenamiento: {used} usados de {quota} disponibles',
 
   // ── Configuración — Sesión ────────────────────────────────────────────────
-  'settings.session.lock.title': 'Bloquear vault',
+  'settings.session.lock.title': 'Bloquear bóveda',
   'settings.session.lock.desc':  'Cerrar sesión y limpiar credenciales de la memoria',
   'settings.session.btn.lock':   'Bloquear',
 

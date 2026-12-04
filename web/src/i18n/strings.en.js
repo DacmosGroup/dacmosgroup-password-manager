@@ -88,9 +88,10 @@ export const strings = {
   // ── Navigation ────────────────────────────────────────────────────────────
   'nav.vault':      'Vault',
   'nav.health':     'Health',
-  'nav.generator':  'Generator',
+  'nav.generator':  'Create',
   'nav.settings':   'Settings',
   'nav.lock':       'Lock',
+  'nav.lock.aria':  'Lock vault',   // texto completo para lectores de pantalla (la etiqueta visible es corta)
   'nav.aria.label': 'Main navigation',
 
   // ── Vault ─────────────────────────────────────────────────────────────────
@@ -180,6 +181,7 @@ export const strings = {
   'credform.placeholder.identity':   '"Identity" type available in a future version.',
   'credform.error.no.site':          'Site name is required.',
   'credform.error.save':             'Error saving. Try again.',
+  'credform.error.delete':           'Error deleting. Try again.',
 
   // ── Settings — Language ───────────────────────────────────────────────────
   'settings.section.language':  'LANGUAGE',
@@ -232,7 +234,7 @@ export const strings = {
   'settings.backup.export.desc':        'Download an encrypted file with your complete vault',
   'settings.backup.import.title':       'Import backup',
   'settings.backup.import.desc':        'Restore a vault from a backup file',
-  'settings.backup.pass.export.prompt': 'Enter your master password to export the backup:',
+  'settings.backup.pass.export.prompt': 'Enter your master password. This confirms you remember it: without it, this backup cannot be opened.',
   'settings.backup.pass.import.prompt': 'Enter the master password for the backup:',
   'settings.backup.error.export':       'Error exporting. Verify your password.',
   'settings.backup.progress':           'Importing... ({current}/{total})',
