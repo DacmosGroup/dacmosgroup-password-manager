@@ -7,8 +7,8 @@
 
 [![Estado](https://img.shields.io/badge/Estado-Publicado-green)](https://dacmosgroup.co)
 [![Extension](https://img.shields.io/badge/Extension-v0.5.2-blue)](https://github.com/DacmosGroup/dacmosgroup-password-manager)
-[![PWA](https://img.shields.io/badge/PWA-v0.6.1-green)](https://dpm.dacmosgroup.co)
-[![Android](https://img.shields.io/badge/Android-v0.6.1-brightgreen)](https://github.com/DacmosGroup/dacmosgroup-password-manager/releases/tag/v0.6.1)
+[![PWA](https://img.shields.io/badge/PWA-v0.6.4-green)](https://dpm.dacmosgroup.co)
+[![Android](https://img.shields.io/badge/Android-v0.6.4-brightgreen)](https://github.com/DacmosGroup/dacmosgroup-password-manager/releases/tag/v0.6.4)
 [![Licencia](https://img.shields.io/badge/Licencia-MIT-yellow)](./LICENSE)
 
 ---
@@ -119,7 +119,7 @@ Ciclo derivado de la auditoría interna v0.5.0 (`docs/auditoria-v0.5.0-hallazgos
 | DpmKeyPlugin | `BiometricPrompt.CryptoObject` + Android Keystore — wrap_key nunca sale del hardware | ✅ |
 | biometric-bridge.js | Puente JS↔DpmKeyPlugin · configurar/desbloquear/desactivar biometría | ✅ |
 | UI biométrica | Botón unlock + toggle settings (ES/EN/PT-BR) | ✅ |
-| Play Store | AAB 0.6.1 (vc 4) en pruebas internas desde 2026-11-26, sin la protección automática de Play: el código que recibe es el mismo del repo, sin acceso público. Play firma con la misma clave que el APK de GitHub: se puede pasar de un canal al otro sin desinstalar. Producción requiere antes pruebas cerradas | 🔄 |
+| Play Store | AAB 0.6.4 (vc 10) en pruebas internas y en prueba cerrada (Alpha) desde 2026-12-04, sin la protección automática de Play: el código que recibe es el mismo del repo, sin acceso público. Play firma con la misma clave que el APK de GitHub: se puede pasar de un canal al otro sin desinstalar. Producción requiere antes pruebas cerradas | 🔄 |
 | D-1 | APK 0.6.1 firmado en GitHub Releases, con SHA-256 del archivo y del certificado publicados · splash corregido · probado en un teléfono real | ✅ |
 | EX-1 | Exportar backup cifrado y CSV en Android con el selector "Guardar como" (`DpmExportPlugin`, sin dependencias) · datos fuera de las copias automáticas de Android | ✅ |
 
@@ -146,6 +146,9 @@ v0.5.0 ✅  Auto-lock PWA + i18n ES/EN/PT-BR (Extension + PWA)
 v0.5.1 ✅  Saneamiento pre-v0.6.0 (TOTP canónico, BUG-SYNC-404, CSV injection, i18n wizard)
 v0.6.0 ✅  Capacitor Android — DpmKeyPlugin biometría (el AAB no arrancaba; ver 0.6.1)
 v0.6.1 ✅  APK Android fuera de Play Store (GitHub Releases) · exportar backup en Android
+v0.6.2 ✅  PWA sin red desde la 1.ª visita · íconos propios · exportar el backup en dos pasos
+v0.6.3 ✅  Importar un backup combina por credencial, sin pisar cambios · errores con causa visible
+v0.6.4 ✅  Botón Eliminar · "Bóveda" en español · textos sin cortes · "Dacmos PM" bajo el ícono
 v0.7.0 ⏳  Autofill nativo — iOS Credential Provider + Android Autofill Service
 v0.8.0 ⏳  Monetización — lifetime $29 + Stripe (cuando haya tracción medible)
 v0.9.0 ⏳  Argon2id opcional + preparación auditoría
