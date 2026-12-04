@@ -2,7 +2,7 @@ import { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
   appId: 'co.dacmosgroup.dpm',
-  appName: 'Dacmos Password Manager',
+  appName: 'Dacmos PM',
   webDir: 'web',
   server: {
     androidScheme: 'https',
