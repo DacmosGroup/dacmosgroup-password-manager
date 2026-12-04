@@ -90,7 +90,7 @@ export const strings = {
   'nav.health':     'Saúde',
   'nav.generator':  'Gerador',
   'nav.settings':   'Config',
-  'nav.lock':       'Bloquear',
+  'nav.lock':       'Travar',
   'nav.aria.label': 'Navegação principal',
 
   // ── Cofre ─────────────────────────────────────────────────────────────────

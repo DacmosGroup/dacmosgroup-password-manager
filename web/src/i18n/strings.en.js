@@ -88,7 +88,7 @@ export const strings = {
   // ── Navigation ────────────────────────────────────────────────────────────
   'nav.vault':      'Vault',
   'nav.health':     'Health',
-  'nav.generator':  'Generator',
+  'nav.generator':  'Create',
   'nav.settings':   'Settings',
   'nav.lock':       'Lock',
   'nav.aria.label': 'Main navigation',

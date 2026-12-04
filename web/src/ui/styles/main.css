@@ -729,6 +729,12 @@ textarea.input {
   color: var(--color-accent);
 }
 
+/* El texto inicial comparte #gen-output con la contraseña: sin contraseña se parte
+   por palabras, no a mitad de palabra (UX-GEN-1) */
+.generator__password[data-has-password="false"] {
+  word-break: normal;
+}
+
 .generator__entropia {
   font-size: 0.75rem;
   color: var(--color-muted);
@@ -761,10 +767,12 @@ textarea.input {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;   /* con etiquetas largas (PT-BR) el valor tocaba el borde (UX-GEN-1) */
 }
 
 .generator__longitud input[type="range"] {
   flex: 1;
+  min-width: 0;
   accent-color: var(--color-primary);
 }
 
@@ -772,6 +780,7 @@ textarea.input {
   font-size: 0.85rem;
   font-weight: 600;
   width: 2ch;
+  flex-shrink: 0;
   text-align: right;
   color: var(--color-accent);
 }
