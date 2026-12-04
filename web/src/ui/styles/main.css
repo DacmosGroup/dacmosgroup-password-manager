@@ -1058,6 +1058,14 @@ textarea.input {
   margin-top: 1.5rem;
 }
 
+/* Formulario de credencial: sin barra de la app (#app.sin-nav) y con Android
+   edge-to-edge, el final del formulario quedaba bajo los botones del sistema.
+   Se reserva su alto (--safe-bottom) solo aquí: unlock y setup tienen
+   min-height: 100dvh y un padding extra en #app los haría desplazables. */
+.vista--formulario {
+  padding-bottom: calc(1.25rem + var(--safe-bottom));
+}
+
 /* UX-DEL-1: Eliminar en su propia fila, separado de Guardar/Cancelar */
 .credform__eliminar {
   margin-top: 2rem;

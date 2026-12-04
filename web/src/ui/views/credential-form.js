@@ -80,7 +80,7 @@ export async function montar(contenedor) {
   const credencial = estado?.credencial ?? {}
 
   contenedor.innerHTML = `
-    <div class="vista">
+    <div class="vista vista--formulario">
       <div class="credform__header">
         <button class="btn btn--pequeño btn--secundario" id="btn-cancelar" type="button">
           ${t('credform.btn.back')}
