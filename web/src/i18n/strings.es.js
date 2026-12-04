@@ -233,7 +233,7 @@ export const strings = {
   'settings.backup.export.desc':        'Descarga un archivo cifrado con tu vault completo',
   'settings.backup.import.title':       'Importar backup',
   'settings.backup.import.desc':        'Restaura un vault desde un archivo de backup',
-  'settings.backup.pass.export.prompt': 'Ingresa tu contraseña maestra para exportar el backup:',
+  'settings.backup.pass.export.prompt': 'Ingresa tu contraseña maestra. Así confirmas que la recuerdas: sin ella, este backup no se puede abrir.',
   'settings.backup.pass.import.prompt': 'Ingresa la contraseña maestra del backup:',
   'settings.backup.error.export':       'Error al exportar. Verifica tu contraseña.',
   'settings.backup.progress':           'Importando... ({current}/{total})',

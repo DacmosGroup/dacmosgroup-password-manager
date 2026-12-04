@@ -233,7 +233,7 @@ export const strings = {
   'settings.backup.export.desc':        'Download an encrypted file with your complete vault',
   'settings.backup.import.title':       'Import backup',
   'settings.backup.import.desc':        'Restore a vault from a backup file',
-  'settings.backup.pass.export.prompt': 'Enter your master password to export the backup:',
+  'settings.backup.pass.export.prompt': 'Enter your master password. This confirms you remember it: without it, this backup cannot be opened.',
   'settings.backup.pass.import.prompt': 'Enter the master password for the backup:',
   'settings.backup.error.export':       'Error exporting. Verify your password.',
   'settings.backup.progress':           'Importing... ({current}/{total})',

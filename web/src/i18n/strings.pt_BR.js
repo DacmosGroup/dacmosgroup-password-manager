@@ -233,7 +233,7 @@ export const strings = {
   'settings.backup.export.desc':        'Baixe um arquivo criptografado com seu cofre completo',
   'settings.backup.import.title':       'Importar backup',
   'settings.backup.import.desc':        'Restaurar um cofre de um arquivo de backup',
-  'settings.backup.pass.export.prompt': 'Digite sua senha mestra para exportar o backup:',
+  'settings.backup.pass.export.prompt': 'Digite sua senha mestra. Assim você confirma que se lembra dela: sem ela, este backup não pode ser aberto.',
   'settings.backup.pass.import.prompt': 'Digite a senha mestra do backup:',
   'settings.backup.error.export':       'Erro ao exportar. Verifique sua senha.',
   'settings.backup.progress':           'Importando... ({current}/{total})',
