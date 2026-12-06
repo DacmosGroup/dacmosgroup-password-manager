@@ -1,0 +1,49 @@
+# tests.yml — Ejecuta los tests permanentes (npm test) en cada push y pull request (TEST-CI-1)
+#
+# Hoy cubre la regla de fusión del backup (resolverFusion, IMP-1) en los dos forks.
+# Sin dependencias nuevas: los tests usan solo módulos de Node (node:test, node:assert),
+# así que no hay npm install ni setup-node. Usa el Node que trae el runner y falla si
+# no cumple el "engines" del package.json (el hook de tests necesita module.registerHooks).
+#
+# No despliega nada y no usa secretos.
+
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: npm test
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      # El mínimo sale del package.json ("engines.node": ">=X.Y.Z") para no duplicarlo.
+      # Si el runner trae un Node más viejo, falla aquí en vez de dar un falso verde.
+      - name: Verificar la versión de Node
+        run: |
+          node --version
+          node -e "
+            const req = require('./package.json').engines?.node ?? ''
+            const m = /^>=(\d+)\.(\d+)\.(\d+)$/.exec(req)
+            if (!m) { console.error('engines.node con formato inesperado: ' + req); process.exit(1) }
+            const min = m.slice(1).map(Number)
+            const act = process.versions.node.split('.').map(Number)
+            for (let i = 0; i < 3; i++) {
+              if (act[i] > min[i]) process.exit(0)
+              if (act[i] < min[i]) { console.error('Node ' + process.versions.node + ' no cumple ' + req); process.exit(1) }
+            }
+          "
+
+      - name: Ejecutar los tests
+        run: npm test
