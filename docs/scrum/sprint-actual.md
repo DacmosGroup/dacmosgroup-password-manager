@@ -1,32 +1,28 @@
-# Sin sprint activo — Planning del Sprint 6 pendiente
+# Sprint 6 — los tests corren solos y la PWA cumple su propia CSP
 
-**Estado:** ENTRE SPRINTS
-**Último sprint:** Sprint 5, cerrado el 2026-12-06 con el Goal ✅ cumplido (Review + Retro en `sprints/sprint-05.md`)
-
-> El PO elige el Sprint Goal y 2–4 items del `product-backlog.md` (README §Ceremonias).
-> Candidatos (sin gate, talla S):
-> - **TEST-CI-1**: que un workflow ejecute `npm test` (hoy nadie corre el test permanente de IMP-1).
-> - **CSP-STY-1**: los 10 atributos `style="…"` de `settings.js` y `setup.js` a clases de `main.css`; abre paso a CSP-APK-1.
-> - **LOG-1**: puede esperar (T2: el build de release no escribe la consola del WebView en logcat).
-> - **A11Y-1**: lector de pantalla (TalkBack y VoiceOver); el primer paso (`nav.lock.aria`) ya está en 0.6.4.
->
-> 0.6.5 no tiene alcance todavía; el próximo RC usa vc 11. Si un item toca criptografía, sync, permisos, distribución
-> o firma, pasa antes por el gate de arquitectura.
-> Retro del Sprint 5: la regla del Sprint 4 vale también a mitad del sprint. Un item cuya DoD depende del dispositivo de
-> otra persona se divide al entrar en código (DONE con el preview) y validación en el dispositivo (se sigue en el standup).
+**Estado:** EN CURSO
+**Inicio:** 2026-12-06
+**Tope blando:** ~1 semana de trabajo efectivo (dos items S)
 
 ---
 
 ## Sprint Goal
 
-_(por definir en el Planning)_
+Ningún cambio llega a `main` sin que el CI haya corrido los tests. Las pantallas de Ajustes y de configuración inicial
+se ven igual que hoy sin ningún atributo `style="…"`, que la CSP de la PWA (`style-src 'self'`) no aplica. Queda lista
+la base de CSP-APK-1.
 
 ---
 
 ## Items comprometidos
 
-| ID | Item | Talla | Estado |
-|---|---|---|---|
+| # | ID | Item | Talla | Gate | Estado |
+|---|---|---|---|---|---|
+| 1 | TEST-CI-1 | Ejecutar los tests (`node --test`) en un workflow | S | No (CI, sin dependencias nuevas) | ⬜ |
+| 2 | CSP-STY-1 | Atributos `style="…"` de las plantillas a clases de `main.css` (8 en `settings.js`, 2 en `setup.js`) | S | No (CSS de la UI, sin cripto ni forks) | ⬜ |
+
+Ninguno de los dos necesita un build de Android para cerrarse. CSP-STY-1 llega a la app de Android con el próximo build
+(0.6.5, RC vc 11), que todavía no tiene alcance.
 
 ---
 
@@ -50,8 +46,18 @@ _(por definir en el Planning)_
 
 ## Definition of Done del sprint
 
-DoD general del `README.md`: verificar el APK que **entrega** cada canal y probar la PWA servida en un
-**preview por rama** antes del merge.
+DoD general del `README.md` (probar la PWA servida en un **preview por rama** antes del merge), y además:
+
+- **TEST-CI-1:**
+  - Un workflow ejecuta `npm test` en cada push y en cada pull request.
+  - El Node del job cumple `engines` (≥ 22.15.0).
+  - Las actions van fijadas por SHA, como en CI-1. Sin dependencias nuevas.
+  - Prueba negativa: en una rama temporal, un test roto deja el workflow en rojo. Después se borra la rama.
+- **CSP-STY-1:**
+  - `grep 'style="'` no encuentra nada en las plantillas de `settings.js` ni de `setup.js`.
+  - En el preview por rama, con la CSP real, Ajustes y la configuración inicial se ven igual que en producción, en
+    escritorio y en móvil, y la consola no muestra violaciones de `style-src`.
+  - `npm test` en verde, y el precache al día si cambia la lista de archivos.
 
 ---
 
@@ -59,10 +65,13 @@ DoD general del `README.md`: verificar el APK que **entrega** cada canal y proba
 
 ```
 2026-12-06 — Sprint 5 cerrado con el Goal ✅ cumplido (PO): IMP-1, IMP-2, IMP-3, UX-DEL-1, UX-EXP-1, UX-GEN-1 e I18N-ES-1 aceptados; BRAND-1 entregado; IOS-ZOOM-1 con el código en producción y solo la prueba en iPhone pendiente (testers de EE. UU. y Brasil, sin respuesta todavía), se sigue en el standup. PS-2: día 7 de 14, producción ≈ 14–16-dic. Siguiente: Planning del Sprint 6 (PO). Bloqueos: ninguno de dev.
+2026-12-06 — Planning del Sprint 6 (PO): entran TEST-CI-1 y CSP-STY-1, los dos S y sin gate. Feedback de PS-2 (tester nuevo, Chile): "es muy livianita"; y "¿cómo sabe el usuario que esta aplicación nunca accede a internet?" → NET-1 al backlog, sin prioridad (no entra a este sprint). Siguiente: TEST-CI-1 en una rama. Bloqueos: ninguno.
 ```
 
 ---
 
 ## Fuera de alcance (explícito)
 
+- **NET-1** (cómo sabe el usuario cuándo se conecta DPM a internet): al backlog, sin prioridad, por la regla del Retro del Sprint 4.
+- LOG-1, A11Y-1, CSP-APK-1 (necesita CSP-STY-1 y el gate), DEP-1, TOMB-1, REV-1.
 - DV-1 y PS-2: dependen de terceros (soporte de Google, testers); se siguen en el standup, no son trabajo de dev.
