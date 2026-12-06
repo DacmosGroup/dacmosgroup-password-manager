@@ -1324,6 +1324,47 @@ textarea.input {
   color: var(--color-success);
 }
 
+/* CSP-STY-1: atributos style="…" de settings.js y setup.js pasados a clases.
+   La CSP de la PWA (style-src 'self') no aplica atributos style; el APK sí, así que
+   con estas clases la PWA queda igual que el APK. Valores idénticos a los originales. */
+
+/* Ajustes → Idioma: separación entre el texto y el selector */
+.settings__idioma-info {
+  margin-bottom: 12px;
+}
+
+/* Asistente CSV: grupos ocultos hasta elegir archivo. Sin !important a propósito:
+   import-wizard.js los muestra con style.display = 'block' (CSSOM, la CSP lo permite) */
+.settings__csv-grupo {
+  display: none;
+}
+
+/* Ajustes → Biometría (solo Android): confirmación con la contraseña maestra */
+.settings__bio-confirm-info {
+  flex: 1;
+}
+.settings__bio-confirm-campo {
+  margin-top: 6px;
+}
+.settings__bio-confirm-error {
+  margin-top: 4px;
+}
+.settings__bio-confirm-acciones {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+/* Debe declararse después de .unlock__error para que la cascada funcione */
+.settings__bio-exito {
+  color: var(--color-primary);
+  padding: 8px 0 0 0;
+}
+
+/* Setup: botón "Volver" bajo el formulario */
+.setup__btn-volver {
+  margin-top: 8px;
+}
+
 /* ── Flujo "Olvidé mi contraseña" (vista unlock) ── */
 .unlock__olvide-link {
   text-align: center;

@@ -137,7 +137,7 @@ export async function montar(contenedor) {
       <!-- ── 0. Idioma ── -->
       <p class="seccion-titulo">${t('settings.section.language')}</p>
       <div class="settings__seccion tarjeta">
-        <div class="settings__fila-info" style="margin-bottom:12px">
+        <div class="settings__fila-info settings__idioma-info">
           <div class="settings__fila-titulo">${t('settings.language.title')}</div>
           <div class="settings__fila-descripcion">${t('settings.language.desc')}</div>
         </div>
@@ -269,7 +269,7 @@ export async function montar(contenedor) {
               <span class="campo__etiqueta">${t('settings.csv.file.label')}</span>
               <input type="file" id="inputArchivoCSV" accept=".csv" class="input">
             </label>
-            <div id="grupoFormatoCSV" style="display:none">
+            <div id="grupoFormatoCSV" class="settings__csv-grupo">
               <div id="badgeFormatoCSV" class="import-format-badge"></div>
               <select id="selectFormatoCSV" class="input">
                 <option value="">${t('settings.csv.format.auto')}</option>
@@ -281,7 +281,7 @@ export async function montar(contenedor) {
               </select>
             </div>
             <div id="errorImportarCSV" class="unlock__error hidden" role="alert"></div>
-            <div id="grupoAccionesCSV" style="display:none" class="settings__csv-wizard-acciones">
+            <div id="grupoAccionesCSV" class="settings__csv-wizard-acciones settings__csv-grupo">
               <button class="btn btn--pequeño btn--primario"   id="btnPrevisualizarCSV"    type="button">${t('settings.csv.btn.preview')}</button>
               <button class="btn btn--pequeño btn--secundario" id="btnCancelarImportarCSV" type="button">${t('common.cancel')}</button>
             </div>
@@ -398,19 +398,19 @@ export async function montar(contenedor) {
           </div>
         </div>
         <div class="settings__fila oculto" id="panel-bio-confirm">
-          <div class="settings__fila-info" style="flex:1">
+          <div class="settings__fila-info settings__bio-confirm-info">
             <label class="settings__fila-titulo" for="bio-pass-input">${t('settings.biometrics.confirm.label')}</label>
-            <div class="campo__wrapper" style="margin-top:6px">
+            <div class="campo__wrapper settings__bio-confirm-campo">
               <input type="password" id="bio-pass-input" class="input" autocomplete="current-password">
             </div>
-            <div class="unlock__error oculto" id="bio-confirm-error" role="alert" style="margin-top:4px"></div>
-            <div style="display:flex;gap:8px;margin-top:8px">
+            <div class="unlock__error oculto settings__bio-confirm-error" id="bio-confirm-error" role="alert"></div>
+            <div class="settings__bio-confirm-acciones">
               <button class="btn btn--pequeño btn--secundario" id="btn-bio-cancelar" type="button">${t('settings.biometrics.confirm.cancel')}</button>
               <button class="btn btn--pequeño btn--primario" id="btn-bio-confirmar" type="button">${t('settings.biometrics.confirm.btn')}</button>
             </div>
           </div>
         </div>
-        <div class="unlock__error oculto" id="bio-exito" style="color:var(--color-primary);padding:8px 0 0 0"></div>
+        <div class="unlock__error oculto settings__bio-exito" id="bio-exito"></div>
         ` : ''}
 
         <div class="settings__fila">
