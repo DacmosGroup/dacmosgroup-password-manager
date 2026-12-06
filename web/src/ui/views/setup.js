@@ -130,7 +130,7 @@ function _montarCrear(contenedor) {
           </button>
         </form>
 
-        <button class="btn btn--ghost btn--completo" id="btn-volver" style="margin-top:8px">
+        <button class="btn btn--ghost btn--completo setup__btn-volver" id="btn-volver">
           ${t('auth.setup.btn.back')}
         </button>
 
@@ -228,7 +228,7 @@ function _montarRestaurar(contenedor) {
         <div class="unlock__error oculto" id="restore-error" role="alert"></div>
         <div class="setup__estado oculto" id="restore-estado"></div>
 
-        <button class="btn btn--ghost btn--completo" id="btn-volver-restaurar" style="margin-top:8px">
+        <button class="btn btn--ghost btn--completo setup__btn-volver" id="btn-volver-restaurar">
           ${t('auth.setup.btn.back')}
         </button>
 
