@@ -27,7 +27,7 @@ After editing any JS/HTML/CSS file, go to `chrome://extensions/` and click the r
 
 ## Testing the Extension
 
-Automated tests (since IMP-1, Sprint 5): `npm test` runs `node --test` over `tests/**/*.test.mjs` with the ESM format hook in `tests/hooks/esm-format.mjs` (Node >= 22.15.0, see `engines`). Today it covers the backup merge rule (`resolverFusion`) in both forks. No workflow runs it yet (TEST-CI-1). Everything else is tested manually:
+Automated tests (since IMP-1, Sprint 5): `npm test` runs `node --test` over `tests/**/*.test.mjs` with the ESM format hook in `tests/hooks/esm-format.mjs` (Node >= 22.15.0, see `engines`). Today it covers the backup merge rule (`resolverFusion`) in both forks. Since TEST-CI-1 (Sprint 6) the `Tests` workflow (`.github/workflows/tests.yml`) runs it on every push and pull request, after checking the runner Node against `engines`. Everything else is tested manually:
 
 - **Popup**: Click the extension icon in Chrome toolbar
 - **Vault**: Opens as a full tab (`src/ui/vault/vault.html`)

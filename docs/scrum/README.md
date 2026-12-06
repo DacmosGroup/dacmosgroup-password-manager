@@ -86,7 +86,7 @@ housekeeping, consulta, doc menor). Obligatorio en cualquier sesión que toque
 items del sprint — y muy especialmente en la primera sesión tras una pausa.
 
 ### Sprint Review — al cumplir el Sprint Goal
-- Verificación manual del incremento (el proyecto no tiene test suite automatizada).
+- Verificación manual del incremento. Los tests automáticos (`npm test`, que corre el workflow `Tests` en cada push) cubren solo la regla de fusión del backup.
 - Se registra qué se demostró y qué quedó fuera.
 - El PO acepta o rechaza cada item.
 
