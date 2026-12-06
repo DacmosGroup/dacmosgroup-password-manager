@@ -1,6 +1,6 @@
 # Product Backlog — Dacmos Password Manager
 
-**Última actualización:** 2026-12-06 (Planning del Sprint 6: TEST-CI-1 y CSP-STY-1; NET-1 nuevo por feedback de PS-2) · antes 2026-12-06 (cierre del Sprint 5, Goal ✅ cumplido; IOS-ZOOM-1 queda solo con la prueba en iPhone) · antes 2026-11-29 (Planning del Sprint 4: CI-1, ICON-1, UX-AND-1, PWA-OFF-1, IOS-EXP-1) · antes 2026-11-19 (D-1 y EX-1 ✅ — APK 0.6.1; nuevos UX-1, UX-2, UX-BIO-1, SY-1, T-2)
+**Última actualización:** 2026-12-06 (cierre del Sprint 6: TEST-CI-1 y CSP-STY-1 ✅) · antes 2026-12-06 (Planning del Sprint 6: TEST-CI-1 y CSP-STY-1; NET-1 nuevo por feedback de PS-2) · antes 2026-12-06 (cierre del Sprint 5, Goal ✅ cumplido; IOS-ZOOM-1 queda solo con la prueba en iPhone) · antes 2026-11-29 (Planning del Sprint 4: CI-1, ICON-1, UX-AND-1, PWA-OFF-1, IOS-EXP-1) · antes 2026-11-19 (D-1 y EX-1 ✅ — APK 0.6.1; nuevos UX-1, UX-2, UX-BIO-1, SY-1, T-2)
 **Product Owner:** Alejandro Seijas
 **Fuente consolidada de:** `roadmap-v0.7.0.md` · backlog diferido de v0.6.0 (`documento-tecnico.md` §29) · canales de distribución de `DACMOSGROUP_MASTER_CONTEXT.md`
 
@@ -203,3 +203,4 @@ cualquier app y navegador, sin abrir la app (paridad con Bitwarden/1Password).
 | 2026-12-06 | **Planning del Sprint 6** (PO). Meta: los tests corren solos y la PWA cumple su propia CSP. Entran **TEST-CI-1** y **CSP-STY-1** (S, sin gate). **NET-1** nuevo (feedback de PS-2, tester de Chile), sin prioridad. |
 | 2026-12-06 | **TEST-CI-1 ✅ DONE**: workflow `Tests` en cada push y pull request; prueba negativa en rojo con una rama temporal (borrada). |
 | 2026-12-06 | **CSP-STY-1 ✅ DONE**: los 10 atributos `style` de `settings.js` y `setup.js` a clases de `main.css`; preview OK (PO). Llega a producción de la PWA junto con TEST-CI-1. **CSP-APK-1** queda desbloqueado del lado del código; sigue necesitando el gate. |
+| 2026-12-06 | **Sprint 6 cerrado** con el Goal ✅ cumplido (PO): TEST-CI-1 y CSP-STY-1 aceptados; merge `7c6de4a` en producción de la PWA. Review + Retro en `sprints/sprint-06.md`. |
