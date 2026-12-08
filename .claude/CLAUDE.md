@@ -147,7 +147,7 @@ Ejecutar en orden al final de cada sesión con cambios, antes de push.
 ### 2. Archivos fuera del repo — actualizar en la misma sesión
 
 - [ ] `C:\DacmosGroup\CLAUDE.md` (L1) — tabla "Estado de productos activos"
-- [ ] `_KNOWLEDGE/DACMOSGROUP_MASTER_CONTEXT.md` — snapshot versiones + entrada en historial
+- [ ] `_KNOWLEDGE/master-context/detalle-dpm.md` — versiones y estado · su línea en el núcleo `_KNOWLEDGE/DACMOSGROUP_MASTER_CONTEXT.md` · fila en `_KNOWLEDGE/master-context/HISTORIAL.md` (desde 2026-12-08)
 - [ ] `memory/project-products.md` — versiones y estado actual del producto
 - [ ] `memory/project-dpm-scrum.md` — estado del sprint activo + próximo
 
