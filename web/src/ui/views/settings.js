@@ -424,6 +424,12 @@ export async function montar(contenedor) {
         </div>
       </div>
 
+      <!-- NET-1: en Android la app no tiene permiso de internet; se dice y se explica
+           cómo comprobarlo. Si el permiso vuelve (SY-1), cambia este texto. -->
+      ${nativo ? `
+      <p class="settings__red-pie" id="settings-red">${t('settings.network.native')}</p>
+      ` : ''}
+
       <p class="settings__version-pie">
         ${t('settings.version', { version: versionApp })}
       </p>

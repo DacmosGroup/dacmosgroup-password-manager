@@ -1,6 +1,6 @@
 # 🔐 Documento Técnico — Dacmos Password Manager
 
-**Baseline 0.6.x · Última actualización 2026-12-02 (§31 corrección de la nota AAB-1b y §33 — historia de firmas por release)** · antes 2026-12-01 (§6 backup cifrado y §33 — IMP-1, IMP-2 y reglas de versión de los RC) · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
+**Baseline 0.6.x · Última actualización 2026-12-09 (§34 — CSP-APK-1 y NET-1; D1-14 paso 4)** · antes 2026-12-02 (§31 corrección de la nota AAB-1b y §33 — historia de firmas por release) · antes 2026-12-01 (§6 backup cifrado y §33 — IMP-1, IMP-2 y reglas de versión de los RC) · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
 **DacmosGroup.co — Datos · Nube · Movilidad · Seguridad**
 
 > Este documento describe las decisiones de arquitectura, estándares de seguridad
@@ -2944,6 +2944,10 @@ Procedimiento obligatorio para todo APK/AAB:
    compila.
 3. `./gradlew assembleRelease` (o `bundleRelease`) y verificar firma, `versionCode`
    y `versionName` del artefacto.
+4. *(Desde 0.6.5, §34.)* Sobre el APK que entrega cada canal: `aapt2 dump permissions`
+   no muestra `android.permission.INTERNET`, y `assets/public/index.html` tiene la meta
+   CSP del APK y no carga `accounts.google.com`. El paso 1 ya la aplica (hook
+   `capacitor:copy:after`) y el build falla si falta (`verificarCspApk`).
 
 A la DoD general (`docs/scrum/README.md`) se agrega: **todo item que toque Android
 se da por terminado solo tras una prueba de humo en un dispositivo físico, con
@@ -3475,3 +3479,81 @@ el SHA-256 va en las notas.
 - Las notas siguen `docs/plantilla-notas-release-android.md`.
 - Reemplaza, para el APK, lo que decía D1-17 (§31): ahí el APK de `v0.6.1` se compiló en local con `dacmos-pm`. La
   DoD del canal no cambia: APK firmado, SHA-256 del archivo y huella del certificado publicados en las notas.
+
+---
+
+## 34. Decisiones de Implementación — Sprint 7 (CSP-APK-1 + NET-1)
+
+Gate de arquitectura del 2026-12-09, con una segunda revisión independiente que llegó a las mismas decisiones. Meta
+del sprint: la app Android no puede conectarse a internet, el usuario lo puede comprobar, y su CSP es igual o más
+estricta que la de la PWA. Sale en 0.6.5.
+
+### CSP-APK-1 — CSP propia del APK
+
+**Contexto.** La PWA recibe su CSP como cabecera de Cloudflare Pages (`web/_headers`). El servidor local de Capacitor
+sirve los assets del APK interceptando las peticiones y no aplica `_headers` (en 8.4.0 solo pone `Cache-Control`), y
+`web/index.html` no lleva una meta CSP. En Android el sync está oculto (D1-12, SY-1), así que el APK no necesita
+ningún origen externo.
+
+**Decisión: una meta CSP inyectada solo en el build de Android.**
+
+| Pieza | Qué hace |
+|---|---|
+| `tools/android/csp-apk.mjs` | Módulo puro (sin imports) con `POLICY` y `transformarIndex(html)`: inserta la meta justo después de `<meta charset>` y quita el tag del cliente de Google Identity Services (solo lo usa el sync de la PWA). Lanza un error si un ancla falta o está duplicada |
+| `scripts/android-postcopy.mjs` | Hook `capacitor:copy:after` (`package.json`). Solo actúa con `CAPACITOR_PLATFORM_NAME=android`. Lee siempre `web/index.html` (idempotente), escribe el `index.html` de los assets y borra `_headers` y `_redirects`. Si falla, sale con código 1 y `cap sync` falla |
+| `verificarCspApk` (`android/app/build.gradle`) | Corre antes de `preBuild`: el build falla si el `index.html` de los assets no tiene la meta exacta o contiene `accounts.google.com`. Lee `POLICY` del módulo (fuente única) |
+| `tests/csp-apk.test.mjs` | La política, la transformación sobre el `web/index.html` real, los casos que fallan cerrado y el hook de punta a punta en una carpeta temporal |
+
+**Política del APK frente a la de la PWA:**
+
+| Directiva | PWA (`web/_headers`) | APK | Por qué |
+|---|---|---|---|
+| `script-src` | `'self'` + `accounts.google.com` | `'self'` | Sin sync en Android |
+| `connect-src` | `'self'` + Google Drive/OAuth y Microsoft Graph/login | `'self'` (`https://localhost`) | Sin sync ni consultas externas |
+| `worker-src` | `'self'` | `'none'` | En el APK no hay service worker (D1-16); la limpieza de `app.js` solo desregistra |
+| `frame-src`, `object-src` | — | `'none'` | No hay iframes ni plugins en nativo |
+| `frame-ancestors` | `'none'` | — | Una meta no puede llevarlo; nadie enmarca la app |
+| Resto | `default-src`, `style-src`, `img-src`, `font-src`, `base-uri`, `form-action` | Igual | — |
+
+**Opciones descartadas:**
+- La meta en `web/index.html`: la PWA aplicaría la intersección con su cabecera y el sync dejaría de funcionar.
+- Un `index.android.html` aparte: se desincroniza con el de la PWA.
+- Poner la cabecera desde Java con un cliente del WebView propio: depende del código interno de Capacitor.
+
+**Por qué no rompe Capacitor:**
+- El bridge entra con `addDocumentStartJavaScript` (`Bridge.java`), al que la CSP de la página no le aplica.
+- En el respaldo para WebViews viejos, `JSInjector` inserta su `<script>` justo después de `<head>`, antes de la
+  meta: una meta CSP solo rige lo que viene después.
+- `SystemBars` escribe los márgenes con `style.setProperty` (CSSOM), que `style-src` no bloquea (D1-15 sigue bien).
+
+**Ruido esperado en la consola de debug:** `GOOGLE_GIS_TIMEOUT` a los 10 s (`google-auth.js`), igual que en modo
+avión; y un aviso de `SystemBars` si escribe los márgenes antes de que exista el documento (lo repite después).
+
+### NET-1 — sin permiso de internet en Android
+
+**Decisión.** El manifiesto quita `android.permission.INTERNET` con `tools:node="remove"`: así ninguna dependencia
+puede volver a agregarlo en el merge. El WebView no envía métricas (`android.webkit.WebView.MetricsOptOut`). Un texto
+no se puede comprobar; la falta del permiso sí, y la hace cumplir el sistema operativo.
+
+- **Texto para el usuario:** en Ajustes, encima del pie de versión, solo en la app nativa (`esPlataformaNativa()`),
+  clave `settings.network.native` en ES, EN y PT-BR. Explica cómo comprobarlo en Google Play.
+- **Cómo se comprueba:** en el teléfono, Google Play → Acerca de esta app → Permisos; sobre el APK,
+  `aapt2 dump permissions` (D1-14, paso 4).
+- **Lo que no cambia:** las actualizaciones las hace la tienda o el usuario, no la app; los plugins propios
+  (`DpmKey`, `DpmExport`) no usan red; el backup que el usuario exporta lo guarda el selector de archivos del sistema,
+  y si lo sube a una nube lo hace la app de esa nube.
+- **Regla:** volver a declarar `INTERNET` (sync en Android, SY-1) exige gate de arquitectura y cambiar el texto de
+  Ajustes en la misma versión. `tests/net-1-manifest.test.mjs` falla hasta que se cambien juntos.
+
+### Spike en el teléfono (2026-12-09)
+
+En el A33 (Android 16, WebView 158), con un build debug aparte (`applicationIdSuffix`, sin commitear):
+
+- **Con la CSP y con `INTERNET`:** el recorrido completo de la app no mostró violaciones de CSP y solo hubo
+  peticiones a `localhost`. Un `fetch` externo quedó bloqueado por `connect-src` y un `<script>` externo por
+  `script-src`.
+- **Además sin `INTERNET`:** la app abrió, desbloqueó con huella y exportó, y `chrome://inspect` siguió conectando.
+
+### Pendiente relacionado
+
+**NET-2** (backlog): en la PWA, cargar el cliente de Google Identity Services solo al activar el sync de Google.

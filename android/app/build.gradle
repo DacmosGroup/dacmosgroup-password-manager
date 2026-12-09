@@ -32,6 +32,36 @@ if (dpmSigning == 'upload' && !localProps['UPLOAD_KEYSTORE_PATH']) {
     throw new GradleException('Falta UPLOAD_KEYSTORE_PATH (y UPLOAD_KEYSTORE_PASSWORD, UPLOAD_KEY_ALIAS, UPLOAD_KEY_PASSWORD) en local.properties.')
 }
 
+// CSP-APK-1 (Sprint 7): el APK lleva su propia CSP en una <meta> que inyecta el hook
+// capacitor:copy:after (scripts/android-postcopy.mjs). Este guard falla el build si los
+// assets no la tienen o si cargan el cliente de Google Identity Services: así no sale
+// un APK de assets sin sincronizar (falta `npx cap sync android`). La política se lee de
+// tools/android/csp-apk.mjs para no duplicarla.
+def cspModulo = rootProject.file('../tools/android/csp-apk.mjs')
+def cspIndexApk = file('src/main/assets/public/index.html')
+tasks.register('verificarCspApk') {
+    description = 'CSP-APK-1: comprueba la CSP del index.html de los assets'
+    inputs.files(cspModulo, cspIndexApk)
+    doLast {
+        def m = cspModulo.text =~ /export const POLICY = "([^"]+)"/
+        if (!m.find()) {
+            throw new GradleException("CSP-APK-1: no se encontró POLICY en ${cspModulo}")
+        }
+        def meta = "<meta http-equiv=\"Content-Security-Policy\" content=\"${m.group(1)}\">"
+        if (!cspIndexApk.exists()) {
+            throw new GradleException('CSP-APK-1: falta src/main/assets/public/index.html. Correr `npx cap sync android` antes del build.')
+        }
+        def html = cspIndexApk.text
+        if (html.count(meta) != 1) {
+            throw new GradleException('CSP-APK-1: el index.html de los assets no tiene la CSP del APK. Correr `npx cap sync android` antes del build.')
+        }
+        if (html.contains('accounts.google.com')) {
+            throw new GradleException('CSP-APK-1: el index.html de los assets carga accounts.google.com. Correr `npx cap sync android` antes del build.')
+        }
+    }
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'verificarCspApk' }
+
 android {
     namespace = "co.dacmosgroup.dpm"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -39,8 +69,8 @@ android {
         applicationId "co.dacmosgroup.dpm"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 10
-        versionName "0.6.4"
+        versionCode 11
+        versionName "0.6.5-rc1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

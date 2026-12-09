@@ -1,0 +1,8 @@
+# Hallazgos de gitleaks revisados y aceptados como falsos positivos.
+# Cada línea lleva el motivo encima. Agregar una línea aquí exige revisarla antes.
+
+# manifest.json "key": clave PÚBLICA RSA de la extensión de Chrome (fija el ID de la
+# extensión). Es pública por diseño: va dentro de cada paquete del Chrome Web Store.
+# Revisado el 2026-12-09.
+e02e56c446be9441afb76dff05d21094347bbcc0:manifest.json:generic-api-key:5
+manifest.json:generic-api-key:6

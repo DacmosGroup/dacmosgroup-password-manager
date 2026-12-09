@@ -1466,6 +1466,15 @@ textarea.input {
   margin-top: 1.5rem;
 }
 
+/* NET-1: aviso de Android sobre el permiso de internet, encima del pie de versión */
+.settings__red-pie {
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+  margin-top: 1.5rem;
+}
+
 /* Separación inferior del bloque de campos dentro de settings */
 .settings__seccion .credform__campos {
   margin-bottom: 1rem;

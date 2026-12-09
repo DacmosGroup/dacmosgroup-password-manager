@@ -158,7 +158,7 @@ Ejecutar en orden al final de cada sesión con cambios, antes de push.
 El Project DPM lee el repo por la integración de GitHub (Contexto) y la carpeta
 local `_KNOWLEDGE\DPM`. **Ya no se suben docs del repo a mano.** Al cerrar:
 
-1. Push de lo commiteado (repo público: leer el diff antes).
+1. Push de lo commiteado (repo público: revisión antes de publicar, ver abajo).
 2. El PO pulsa **sincronizar** el repo en Contexto del Project (la copia no se
    actualiza sola). Lo no pusheado no lo ve el arquitecto: los briefs
    `*-decisiones-temp.md` y los resultados de prueba se siguen pegando en el chat.
@@ -171,3 +171,26 @@ No duplicar en Contexto archivos que ya trae GitHub (dos versiones = una atrasad
 El contexto maestro (`_KNOWLEDGE/DACMOSGROUP_MASTER_CONTEXT.md`) ya no se sube al Project:
 si cambió, `dg master` y subir el skill `dacmos-master-context` una vez (desde 2026-11-17).
 Registrar la fecha de subida en la tabla "Sincronización con Claude.ai Projects" de ese archivo.
+
+---
+
+## Revisión antes de publicar (repo público, desde 2026-12-09)
+
+El PO ya no lee cada diff: lee solo lo que marque la revisión. Tres capas, todas antes del push:
+
+1. **Secretos — automático.** El hook `scripts/hooks/pre-push` corre gitleaks sobre los commits que se suben.
+   Además, GitHub Secret Protection con Push protection (Settings → Code security).
+   Un falso positivo se anota en `.gitleaksignore` con su motivo.
+2. **Datos personales — automático.** El mismo hook frena correos fuera de la lista permitida y los patrones
+   privados del PO, que viven fuera del repo (`git config dpm.privatePatterns`).
+3. **Contenido — subagente `revisor-publico`** (solo lectura): estado de credenciales, vulnerabilidades abiertas,
+   datos internos, redacción. Procedimiento de Code:
+   1. `git log -p <remoto>..HEAD` a un archivo del scratchpad.
+   2. Invocar `revisor-publico` con la ruta del archivo y la del repo.
+   3. `VEREDICTO: OK` → Code crea la marca `.git/dpm-revisado/<sha de HEAD>`, que el hook exige, y hace el push.
+   4. `VEREDICTO: REVISAR` → Code corrige lo que sea de redacción y se repite la revisión. Si el punto es una
+      decisión (publicar o no algo), va al PO.
+   El PO lee el diff completo solo en cambios de criptografía, firma, permisos o docs de seguridad.
+
+Instalación por clon: `git config core.hooksPath scripts/hooks`, más `dpm.gitleaks` (ruta del binario 8.30.1,
+verificado por SHA-256) y `dpm.privatePatterns`. Saltar el hook (`--no-verify`) es una decisión explícita del PO.

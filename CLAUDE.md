@@ -172,7 +172,7 @@ Per-platform independent versioning:
 
 **Submission CWS v0.5.0 (2026-06-10):** ZIP + 5 screenshots 1280×800 + listing trilingüe — **APROBADA y PUBLICADA 2026-06-11** ✅.
 - Assets del store versionados en `docs/cws-assets/` (capturas crudas + finales, `make-composites.ps1`, `listing/{es,en,pt_BR}.md`) — regla: editar ahí ANTES de pegar en el dashboard
-- Post-aprobación: tablas de estado actualizadas 2026-06-11 ✅ · vault de la cuenta de pruebas `carjes2795@gmail.com` borrado 2026-06-11 ✅ (load-unpacked desinstalada del perfil de pruebas; reinstalada la versión CWS oficial — nunca tuvo sync a Drive)
+- Post-aprobación: tablas de estado actualizadas 2026-06-11 ✅ · vault de la cuenta de pruebas borrado 2026-06-11 ✅ (load-unpacked desinstalada del perfil de pruebas; reinstalada la versión CWS oficial — nunca tuvo sync a Drive)
 
 **v0.5.1 COMPLETO (2026-06-11) — saneamiento pre-v0.6.0:**
 - F5.1-A: schema canónico TOTP (`totp`) + shim de lectura dual + convergencia lazy (migra `claveTotp`, sin bump de `BLOB_VERSION`)
