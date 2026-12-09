@@ -20,7 +20,7 @@
 | Cifrado             | AES-256-GCM (NIST FIPS 197)                             |
 | Derivación de clave | PBKDF2-SHA256, 600,000 iteraciones (OWASP 2024)         |
 | Almacenamiento      | chrome.storage.local / IndexedDB (cifrado local)        |
-| Modelo              | Zero-Knowledge — tus datos se cifran en tu dispositivo; solo salen cifrados, si activas la sincronización |
+| Modelo              | Zero-Knowledge — tus datos se cifran en tu dispositivo; solo salen cifrados (sincronización, si la activas); ver Conexiones de red |
 | Cripto engine       | Web Crypto API nativa — sin librerías de terceros       |
 
 ---

@@ -29,7 +29,7 @@
 
 Dacmos Password Manager es una extensión para Chrome que te permite almacenar y gestionar tus contraseñas de forma segura, directamente en tu dispositivo.
 
-A diferencia de otros gestores de contraseñas, **tus datos nunca salen de tu computadora**. No existe ningún servidor externo que almacene tus credenciales — ni siquiera DacmosGroup tiene acceso a ellas.
+A diferencia de otros gestores de contraseñas, **tus datos se cifran en tu dispositivo y solo salen cifrados**, si activas la sincronización (ver "¿La app se conecta a internet?" en §7). No existe ningún servidor externo que almacene tus credenciales — ni siquiera DacmosGroup tiene acceso a ellas.
 
 ### ¿Para quién es?
 
@@ -80,7 +80,7 @@ Datos cifrados almacenados localmente
 |-----------|---------|-----------|
 | Cifrado | AES-256-GCM (NIST FIPS 197) | Estándar bancario y gubernamental |
 | Derivación de clave | PBKDF2-SHA256, 600,000 iteraciones | Hace inviable la fuerza bruta |
-| Almacenamiento | chrome.storage.local | Los datos nunca salen del dispositivo |
+| Almacenamiento | chrome.storage.local | Se cifran en el dispositivo; solo salen cifrados, con la sincronización |
 | Motor criptográfico | Web Crypto API nativa | Sin librerías de terceros vulnerables |
 
 ### ⚠️ Advertencia importante
