@@ -54,7 +54,7 @@ Capturas crudas en `screenshots/v0.5.0/` · finales 1280×800 en `screenshots/v0
 
 Suplentes (capturados, no compuestos): Password Health · Backup/Export · Editar credencial.
 
-> Datos de demo: cuenta `carjes2795@gmail.com` creada SOLO para pruebas (sin uso
+> Datos de demo: una cuenta creada SOLO para pruebas (sin uso
 > personal/negocio) — aceptada 2026-06-10. No borrar ese vault hasta que el listing
 > v0.5.0 esté aprobado, por si hay que retomar capturas.
 
