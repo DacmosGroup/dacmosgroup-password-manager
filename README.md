@@ -7,8 +7,8 @@
 
 [![Estado](https://img.shields.io/badge/Estado-Publicado-green)](https://dacmosgroup.co)
 [![Extension](https://img.shields.io/badge/Extension-v0.5.2-blue)](https://github.com/DacmosGroup/dacmosgroup-password-manager)
-[![PWA](https://img.shields.io/badge/PWA-v0.6.4-green)](https://dpm.dacmosgroup.co)
-[![Android](https://img.shields.io/badge/Android-v0.6.4-brightgreen)](https://github.com/DacmosGroup/dacmosgroup-password-manager/releases/tag/v0.6.4)
+[![PWA](https://img.shields.io/badge/PWA-v0.6.5-green)](https://dpm.dacmosgroup.co)
+[![Android](https://img.shields.io/badge/Android-v0.6.5-brightgreen)](https://github.com/DacmosGroup/dacmosgroup-password-manager/releases/tag/v0.6.5)
 [![Licencia](https://img.shields.io/badge/Licencia-MIT-yellow)](./LICENSE)
 
 ---
@@ -20,7 +20,7 @@
 | Cifrado             | AES-256-GCM (NIST FIPS 197)                             |
 | Derivación de clave | PBKDF2-SHA256, 600,000 iteraciones (OWASP 2024)         |
 | Almacenamiento      | chrome.storage.local / IndexedDB (cifrado local)        |
-| Modelo              | Zero-Knowledge — tus datos nunca salen del dispositivo  |
+| Modelo              | Zero-Knowledge — tus datos se cifran en tu dispositivo; solo salen cifrados, si activas la sincronización |
 | Cripto engine       | Web Crypto API nativa — sin librerías de terceros       |
 
 ---
@@ -177,9 +177,23 @@ git clone https://github.com/DacmosGroup/dacmosgroup-password-manager.git
 
 **`https://dpm.dacmosgroup.co`** — disponible en iOS, Android y Desktop directamente desde el navegador, sin instalación.
 
-**Android:** APK **0.6.1** en [GitHub Releases](https://github.com/DacmosGroup/dacmosgroup-password-manager/releases/tag/v0.6.1). Cada Release publica el SHA-256 del archivo y la huella del certificado de firma para que puedas verificarlo (ver `docs/guia-usuario.md`). Para recibir actualizaciones automáticas puedes usar [Obtainium](https://github.com/ImranR98/Obtainium), una herramienta de terceros que sigue las Releases de este repo. Disponible en Google Play en prueba cerrada (Alpha).
+**Android:** APK **0.6.5** en [GitHub Releases](https://github.com/DacmosGroup/dacmosgroup-password-manager/releases/tag/v0.6.5). Cada Release publica el SHA-256 del archivo y la huella del certificado de firma para que puedas verificarlo (ver `docs/guia-usuario.md`). Para recibir actualizaciones automáticas puedes usar [Obtainium](https://github.com/ImranR98/Obtainium), una herramienta de terceros que sigue las Releases de este repo. Disponible en Google Play en prueba cerrada (Alpha).
 
 > En Android, tus datos viven solo en el teléfono: no se copian con las copias automáticas de Android y la sincronización llega en una versión futura. Exporta un backup cifrado con regularidad (Ajustes → Exportar backup); al cambiar de teléfono, impórtalo en el nuevo.
+
+---
+
+## 📡 Conexiones de red
+
+DPM cifra tu bóveda en tu dispositivo antes de guardarla. Esto es lo que se conecta a internet, versión por versión:
+
+| Versión | ¿Se conecta? | Para qué | Cómo comprobarlo |
+|---|---|---|---|
+| **App Android** (desde 0.6.5) | **No.** La app no tiene el permiso de Android para conectarse a internet, así que el sistema no la deja. | — | Google Play → Acerca de esta app → Permisos. El pie de Ajustes de la app lo explica. Con las herramientas de Android: `aapt2 dump permissions` sobre el APK. |
+| **PWA** (dpm.dacmosgroup.co) | Sí | Cargarse, instalarse y recibir actualizaciones desde dpm.dacmosgroup.co. Al abrir, carga el cliente de inicio de sesión de Google que usa la sincronización. Si conectas Google Drive u OneDrive, sube y baja tu bóveda **ya cifrada**. | La política de seguridad (`web/_headers`) lista los únicos destinos permitidos. |
+| **Extensión de Chrome** | Solo con estas funciones | La sincronización con Google Drive u OneDrive, si la activas (bóveda cifrada). Al abrir **Salud**, la consulta de contraseñas filtradas en Have I Been Pwned: solo viajan los 5 primeros caracteres del hash SHA-1 de cada contraseña, nunca la contraseña. | — |
+
+DPM no envía telemetría, y ningún servidor de DacmosGroup recibe tu bóveda. El backup que exportas va adonde tú lo guardes. Si algún día la app Android incorpora la sincronización, el permiso de internet volverá y lo diremos en las notas de esa versión.
 
 ---
 

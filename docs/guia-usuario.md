@@ -158,6 +158,8 @@ otra llave distinta de la del APK que ya tienes instalado.
 
 > Antes de cambiar de teléfono o de canal de instalación, exporta tu backup cifrado (ver 6.5).
 
+Desde 0.6.5 la app no tiene permiso de internet: ver §7.
+
 ---
 
 ## 5. Primeros Pasos
@@ -390,6 +392,20 @@ multi-dispositivo"** para sincronizar automáticamente.
 
 Es intencional. PBKDF2-SHA256 con 600,000 iteraciones tarda ~1 segundo
 para hacer computacionalmente inviable un ataque de fuerza bruta.
+
+---
+
+**¿La app se conecta a internet?**
+
+- **App Android (desde 0.6.5):** no. No tiene el permiso de Android para conectarse a internet. Tu bóveda
+  no sale del teléfono, salvo el backup que tú exportes. Compruébalo en Google Play → Acerca de esta app →
+  Permisos, o al pie de Ajustes.
+- **PWA:** para cargarse y actualizarse, y para la sincronización si la activas. Al abrir carga el cliente
+  de inicio de sesión de Google.
+- **Extensión:** solo para la sincronización, si la activas, y al abrir Salud, para la consulta de
+  contraseñas filtradas (solo viajan 5 caracteres del hash).
+
+DPM no envía telemetría.
 
 ---
 

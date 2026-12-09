@@ -73,11 +73,11 @@ default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: bl
 | 9–10 dic | Spike + implementación + tests |
 | 10–11 dic | RC vc 11 por adb: A33 (actualización sobre vc 10) y S25 (instalación limpia) |
 | 12–13 dic | Tag `v0.6.5` en `main` → vc 12 a la interna → se promueve la misma release a la Alpha |
-| 13–14 dic | Pedir producción en Play (PS-2) |
+| ≈ 15 dic | Pedir producción en Play (PS-2): Play contaba 8 días seguidos con 12 testers el 9-dic (el contador arrancó ≈ 1-dic, no el 30-nov) |
 
 **Regla de corte:** se pide producción igual aunque vc 12 no esté en la Alpha. **vc 10 no se promueve a producción:**
 la primera release de producción es vc 12, después de validarla en la Alpha. El DoD no se apura para llegar a la fecha.
-🔍 PO: confirmar en Play Console que cambiar el build en la Alpha no reinicia los 14 días.
+✅ Cambiar el build en la Alpha no reinicia los 14 días (9-dic): tras promover vc 10 el 4-dic, Play seguía contando 8 días seguidos. El contador sigue a los testers inscritos: si baja de 12, vuelve a cero (hoy hay 12 justos).
 
 ---
 
@@ -142,6 +142,8 @@ antes del merge), y además:
 2026-12-09 — RC vc 11 / `0.6.5-rc1` (`0407afd`, firmado B9:3E): `aapt2` sin `INTERNET`, meta CSP en el `index.html` del APK, sin `accounts.google.com`, sin `_headers`/`_redirects`, `MetricsOptOut` = true. A33: actualización sobre vc 10, bóveda intacta. S25 (Android 17): instalación limpia sobre vc 10 de Play. El PO recorrió en los dos desbloqueo con contraseña y huella, credenciales, Generador, Ajustes → Biometría (CSP-STY-1), texto de NET-1 en ES/EN/PT-BR, exportar y la barra inferior: OK. Nota: el release no escribe la consola del WebView en logcat (`loggingBehavior` por defecto), así que logcat no sirve para ver violaciones de CSP en un RC; la política se validó con `chrome://inspect` en el spike (builds de depuración) y el RC por la prueba funcional. Siguiente: merge a `main` (deploy de producción de la PWA), tag `v0.6.5`, vc 12 a la interna y luego a la Alpha. Bloqueos: ninguno.
 2026-12-09 — Release 0.6.5: merge `184bb8d` y bump `14084c2` en `main`, tag `v0.6.5`. PWA 0.6.5 en producción (`SW_DEPLOY_ID = 14084c2`; su CSP y el cliente de Google sin cambios, eso es NET-2). AAB vc 12 desde el tag, firmado con la clave de subida (`7C:1C…`): sin `INTERNET`, con `MetricsOptOut` y con la meta CSP en los assets (`android.permission.DUMP` es la protección del receptor de androidx `ProfileInstallReceiver`, no un permiso que pida la app; ya estaba en vc 10). Aclaración del RC: en el S25 se desinstaló la vc 10 de Play y se instaló vc 11 limpio. Siguiente: el PO sube vc 12 a la interna; prueba por Play en A33 y S25 con `aapt2` sobre el APK que entrega Play; luego la misma release a la Alpha. Bloqueos: ninguno.
 2026-12-09 — vc 12 / 0.6.5 en la interna de Play (15:54). A33 (actualización sobre el RC, instalación original del 19-nov) y S25 (actualización sobre el RC limpio): instalados por `com.android.vending`, firma B9:3E, el mismo `base.apk` en los dos (`2abf5f06…`), `aapt2 dump permissions` sin `INTERNET` (salida guardada fuera del repo), meta CSP en los assets, sin `accounts.google.com`, `MetricsOptOut` = true, sin `com.pairip`. En `main` (`14084c2`): `Tests`, `Verificar vendorizados` y `Deploy PWA` en verde. CSP-APK-1 ✅. NET-1: faltan los textos públicos. Siguiente: el PO confirma que cambiar el build de la Alpha no reinicia los 14 días y promueve la misma release; textos de NET-1 para el README y la guía. Bloqueos: ninguno.
+2026-12-09 — vc 12 promovida a la Alpha (envío 16:13, en revisión). Play: 12 testers inscritos 8 días seguidos; producción ≈ 15-dic; sin margen de testers (pedir 2–3 inscripciones más en el recordatorio del 11-dic). Textos de NET-1 aprobados por el PO (README "Conexiones de red", fila Modelo del README y pregunta en la guía); salen con la GitHub Release `v0.6.5`. Bloqueos: ninguno.
+2026-12-09 — vc 12 / 0.6.5 **publicada en la Alpha** (envío 6). GitHub Release `v0.6.5` (Latest) con el APK universal de vc 12 descargado de Play Console: firma B9:3E, sin `INTERNET`, meta CSP; el SHA-256 que sirve GitHub coincide con el de las notas. README y guía con "Conexiones de red". Siguiente: pedir producción ≈ 15-dic (PS-2); política de privacidad del sitio y ficha de Play al publicar en producción; cierre del Sprint 7 cuando NET-1 tenga sus textos públicos. Bloqueos: ninguno.
 ```
 
 ---
