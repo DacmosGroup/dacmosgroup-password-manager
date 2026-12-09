@@ -18,8 +18,8 @@ o más estricta que la de la PWA. Sale en 0.6.5 (RC vc 11, oficial vc 12).
 | # | ID | Item | Talla | Gate | Estado |
 |---|---|---|---|---|---|
 | 0 | — | Spike: build debug con la CSP puesta a mano, con y sin `INTERNET` (¿abre, desbloquea y exporta?) | — | — | ✅ 2026-12-09 (A33) |
-| 1 | CSP-APK-1 | CSP propia del APK, inyectada solo en el build de Android | M | ✅ 2026-12-09, con condiciones | 🔄 código `ab42146` en la rama; falta el RC |
-| 2 | NET-1 | Sin permiso `INTERNET` en Android y un texto que el usuario puede comprobar | S–M | ✅ 2026-12-09, con condiciones | 🔄 código `24003bd` en la rama; falta el RC |
+| 1 | CSP-APK-1 | CSP propia del APK, inyectada solo en el build de Android | M | ✅ 2026-12-09, con condiciones | 🔄 código `ab42146`; RC vc 11 (`0407afd`) OK en A33 y S25; falta vc 12 por Play |
+| 2 | NET-1 | Sin permiso `INTERNET` en Android y un texto que el usuario puede comprobar | S–M | ✅ 2026-12-09, con condiciones | 🔄 código `24003bd`; RC vc 11 (`0407afd`) OK en A33 y S25; falta vc 12 por Play |
 
 **Gate (2026-12-09):** aprobado con condiciones por el arquitecto. Una segunda revisión independiente coincidió en las
 dos decisiones; el plan es la suma de ambas. Si el spike muestra que la app no carga sin `INTERNET`, NET-1 se queda
@@ -86,7 +86,7 @@ la primera release de producción es vc 12, después de validarla en la Alpha. E
 | ID | Qué falta | Quién | Estado |
 |---|---|---|---|
 | IOS-ZOOM-1 | En un iPhone, exportar e importar escribiendo la contraseña: la pantalla no queda ampliada | Testers de iPhone de PS-2 (EE. UU. y Brasil) | ⏳ sin respuesta al 9-dic; código en producción (PWA desde el 3-dic, Android en vc 10) |
-| CSP-STY-1 | En Android, Ajustes → Biometría: la confirmación con la contraseña se ve igual que en vc 10 | PO, en el RC de 0.6.5 (A33 y S25) | ⏳ con el RC vc 11 |
+| CSP-STY-1 | En Android, Ajustes → Biometría: la confirmación con la contraseña se ve igual que en vc 10 | PO, en el RC de 0.6.5 (A33 y S25) | ✅ 2026-12-09, RC vc 11 en A33 (actualización) y S25 (instalación limpia) |
 
 ---
 
@@ -139,6 +139,7 @@ antes del merge), y además:
 2026-12-09 — Spike ✅ en el A33 (WebView 158, Android 16), con un build debug aparte (`applicationIdSuffix .spike`, no commiteado; la app instalada no se tocó). A (CSP a mano, con `INTERNET`): recorrido completo sin violaciones de CSP (setup, credenciales, Generador, Salud, biometría y su confirmación, exportar/importar, idioma, barra inferior, pie de versión); solo peticiones a `localhost`; `fetch` externo bloqueado por `connect-src` y `<script>` externo por `script-src`. Ruido conocido: `GOOGLE_GIS_TIMEOUT` y un aviso de Capacitor al inyectar los márgenes antes de que exista el documento (no es de la CSP; la barra queda bien). B (además sin `INTERNET`): `aapt2` y `dumpsys` sin el permiso; abre, desbloquea con huella, exporta y `chrome://inspect` sigue conectando. NET-1 sigue con el plan completo. App de prueba desinstalada. Siguiente: implementar CSP-APK-1 y NET-1 en una rama. Bloqueos: ninguno.
 2026-12-09 — CSP-APK-1 y NET-1 implementados en `feature/csp-apk-1-net-1`: `ab42146` (módulo de la política, hook `capacitor:copy:after`, guard `verificarCspApk`, test) y `24003bd` (manifiesto sin `INTERNET` y con `MetricsOptOut`, texto de Ajustes en ES/EN/PT-BR, test). `npm test` 33/33. `npx cap sync android` aplica la CSP y borra `_headers`/`_redirects`; `assembleDebug` OK con `aapt2` sin `INTERNET`; prueba negativa del guard OK (build falla con los assets sin la CSP). Docs: §34 y D1-14 paso 4. Siguiente: push de la rama (PO lee el diff), `Tests` en la rama, preview de la PWA (el texto no debe verse) y RC vc 11. Bloqueos: ninguno.
 2026-12-09 — Preview de la rama (run #56, `SW_DEPLOY_ID = 4a4a5e3`, CSP de la PWA sin cambios) probado por el PO: OK, el texto de NET-1 no aparece en el navegador. Revisión antes de publicar en marcha: hook `pre-push` (gitleaks 8.30.1 + datos personales + marca de revisión) y subagente `revisor-publico`; ajustes de redacción en tres documentos. Siguiente: RC vc 11. Bloqueos: ninguno.
+2026-12-09 — RC vc 11 / `0.6.5-rc1` (`0407afd`, firmado B9:3E): `aapt2` sin `INTERNET`, meta CSP en el `index.html` del APK, sin `accounts.google.com`, sin `_headers`/`_redirects`, `MetricsOptOut` = true. A33: actualización sobre vc 10, bóveda intacta. S25 (Android 17): instalación limpia sobre vc 10 de Play. El PO recorrió en los dos desbloqueo con contraseña y huella, credenciales, Generador, Ajustes → Biometría (CSP-STY-1), texto de NET-1 en ES/EN/PT-BR, exportar y la barra inferior: OK. Nota: el release no escribe la consola del WebView en logcat (`loggingBehavior` por defecto), así que logcat no sirve para ver violaciones de CSP en un RC; la política se validó con `chrome://inspect` en el spike (builds de depuración) y el RC por la prueba funcional. Siguiente: merge a `main` (deploy de producción de la PWA), tag `v0.6.5`, vc 12 a la interna y luego a la Alpha. Bloqueos: ninguno.
 ```
 
 ---
