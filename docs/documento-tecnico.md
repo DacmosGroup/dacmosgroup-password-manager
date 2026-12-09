@@ -1,6 +1,6 @@
 # 🔐 Documento Técnico — Dacmos Password Manager
 
-**Baseline 0.6.x · Última actualización 2026-12-09 (§34 — CSP-APK-1 y NET-1; D1-14 paso 4)** · antes 2026-12-02 (§31 corrección de la nota AAB-1b y §33 — historia de firmas por release)** · antes 2026-12-01 (§6 backup cifrado y §33 — IMP-1, IMP-2 y reglas de versión de los RC) · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
+**Baseline 0.6.x · Última actualización 2026-12-09 (§34 — CSP-APK-1 y NET-1; D1-14 paso 4)** · antes 2026-12-02 (§31 corrección de la nota AAB-1b y §33 — historia de firmas por release) · antes 2026-12-01 (§6 backup cifrado y §33 — IMP-1, IMP-2 y reglas de versión de los RC) · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
 **DacmosGroup.co — Datos · Nube · Movilidad · Seguridad**
 
 > Este documento describe las decisiones de arquitectura, estándares de seguridad

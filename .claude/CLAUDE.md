@@ -179,7 +179,7 @@ Registrar la fecha de subida en la tabla "Sincronización con Claude.ai Projects
 El PO ya no lee cada diff: lee solo lo que marque la revisión. Tres capas, todas antes del push:
 
 1. **Secretos — automático.** El hook `scripts/hooks/pre-push` corre gitleaks sobre los commits que se suben.
-   Además, GitHub Secret Protection con Push protection (lo activa el PO en Settings → Code security).
+   Además, GitHub Secret Protection con Push protection (Settings → Code security).
    Un falso positivo se anota en `.gitleaksignore` con su motivo.
 2. **Datos personales — automático.** El mismo hook frena correos fuera de la lista permitida y los patrones
    privados del PO, que viven fuera del repo (`git config dpm.privatePatterns`).
