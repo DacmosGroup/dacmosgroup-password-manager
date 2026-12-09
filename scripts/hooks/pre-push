@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# =============================================================
+# scripts/hooks/pre-push — revisión antes de publicar (repo público)
+#
+# Corre antes de cada `git push` y frena el push si encuentra algo.
+# Tres capas; las dos primeras son automáticas y viven aquí:
+#   1. Secretos: gitleaks sobre los commits que se van a subir.
+#   2. Datos personales: correos fuera de la lista permitida y los
+#      patrones privados del PO, sobre las líneas que se agregan.
+#      Los patrones viven FUERA del repo (git config dpm.privatePatterns),
+#      para que este archivo público no los contenga.
+#   3. Contenido (qué se cuenta: vulnerabilidades abiertas, estado de
+#      credenciales, redacción): la revisa el subagente revisor-publico
+#      de Claude Code. Este hook exige su marca de "revisado" para el
+#      commit que se sube (.git/dpm-revisado/<sha>).
+#
+# Falla cerrado: si falta gitleaks o el archivo de patrones, no sube.
+# Saltarlo (`git push --no-verify`) es una decisión explícita del PO.
+#
+# Instalar (una vez por clon):
+#   git config core.hooksPath scripts/hooks
+#   git config dpm.gitleaks "<ruta a gitleaks.exe>"         (si no está en el PATH)
+#   git config dpm.privatePatterns "<ruta al archivo de patrones, fuera del repo>"
+# Formato del archivo de patrones (una regla por línea, ERE, sin distinguir mayúsculas):
+#   deny: <regex>          → frena si una línea agregada coincide
+#   allow-email: <regex>   → correo permitido (además de los de ejemplo)
+#   # comentario
+# =============================================================
+
+set -u
+
+CERO=0000000000000000000000000000000000000000
+fallo=0
+rojo () { printf '\n[pre-push] %s\n' "$1" >&2; fallo=1; }
+
+GITLEAKS=$(git config --get dpm.gitleaks || command -v gitleaks || true)
+PATRONES=$(git config --get dpm.privatePatterns || true)
+
+if [ -z "$GITLEAKS" ] || [ ! -x "$GITLEAKS" ]; then
+  rojo "Falta gitleaks (git config dpm.gitleaks). No se sube nada sin el escaneo de secretos."
+  exit 1
+fi
+if [ -z "$PATRONES" ] || [ ! -f "$PATRONES" ]; then
+  rojo "Falta el archivo de patrones privados (git config dpm.privatePatterns)."
+  exit 1
+fi
+
+# Correos que pueden aparecer siempre: de ejemplo y de atribución de commits
+ALLOW_EMAIL='@(example|ejemplo|exemplo|email)\.(com|org)$|^noreply@anthropic\.com$|@[0-9]+x\.png$'
+while IFS= read -r linea; do
+  case "$linea" in
+    allow-email:*) ALLOW_EMAIL="$ALLOW_EMAIL|$(printf '%s' "${linea#allow-email:}" | sed 's/^ *//')" ;;
+  esac
+done < "$PATRONES"
+DENY=$(grep -E '^deny:' "$PATRONES" | sed 's/^deny: *//')
+
+while read -r ref_local sha_local ref_remota sha_remota; do
+  [ "$sha_local" = "$CERO" ] && continue   # borrar una rama: nada que revisar
+
+  if [ "$sha_remota" = "$CERO" ]; then
+    rango="$sha_local --not --remotes"       # rama nueva: lo que no está en ningún remoto
+  else
+    rango="$sha_remota..$sha_local"
+  fi
+  commits=$(git rev-list $rango)
+  [ -z "$commits" ] && continue
+  echo "[pre-push] $ref_local: $(printf '%s\n' "$commits" | wc -l | tr -d ' ') commit(s) a revisar"
+
+  # ── 1. Secretos ──
+  if [ "$sha_remota" = "$CERO" ]; then
+    opts="$sha_local --not --remotes"
+  else
+    opts="$sha_remota..$sha_local"
+  fi
+  if ! "$GITLEAKS" git --redact --no-banner --exit-code 1 --log-opts="$opts" . >&2; then
+    rojo "gitleaks encontró un posible secreto. Revisarlo; si es un falso positivo, anotarlo con su motivo en .gitleaksignore."
+  fi
+
+  # ── 2. Datos personales en las líneas agregadas ──
+  agregadas=$(for c in $commits; do git show --format= --unified=0 --no-color "$c" -- . ':!*.png' ':!*.jpg' ':!*.webp' ':!*.ico'; done | grep -E '^\+' | grep -vE '^\+\+\+ ')
+  correos=$(printf '%s\n' "$agregadas" | grep -oiE '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' | sort -u | grep -viE "$ALLOW_EMAIL" || true)
+  if [ -n "$correos" ]; then
+    rojo "Correos fuera de la lista permitida en líneas nuevas:"
+    printf '  %s\n' $correos >&2
+  fi
+  if [ -n "$DENY" ]; then
+    while IFS= read -r patron; do
+      [ -z "$patron" ] && continue
+      if printf '%s\n' "$agregadas" | grep -qiE -- "$patron"; then
+        rojo "Una línea nueva coincide con un patrón privado (regla: deny número $(printf '%s\n' "$DENY" | grep -nxF -- "$patron" | cut -d: -f1)). Buscarla con git log -p."
+      fi
+    done <<< "$DENY"
+  fi
+
+  # ── 3. Revisión de contenido (revisor-publico) ──
+  marca="$(git rev-parse --git-dir)/dpm-revisado/$sha_local"
+  if [ ! -f "$marca" ]; then
+    rojo "Falta la revisión de contenido para $sha_local (subagente revisor-publico de Claude Code). Pedirla antes del push."
+  fi
+done
+
+if [ "$fallo" -ne 0 ]; then
+  printf '\n[pre-push] Push frenado. Nada se subió.\n' >&2
+  exit 1
+fi
+echo "[pre-push] Revisión OK: secretos, datos personales y contenido."
+exit 0
