@@ -201,6 +201,8 @@ export const strings = {
   'settings.section.storage':   'STORAGE',
   'settings.section.session':   'SESSION',
   'settings.version':           'Dacmos Password Manager · Zero-Knowledge · v{version}',
+  // NET-1: Android only (no INTERNET permission). If the permission comes back (SY-1), change this text.
+  'settings.network.native':    'This app has no Android permission to connect to the internet. Your vault does not leave the phone, except for the backups you export. Check it in Google Play → About this app → App permissions. If sync ever arrives, the permission will come back and we will say so in the release notes.',
 
   // ── Settings — Master password ────────────────────────────────────────────
   'settings.master.label.current':  'Current password',

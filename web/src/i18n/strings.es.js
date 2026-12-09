@@ -201,6 +201,8 @@ export const strings = {
   'settings.section.storage':   'ALMACENAMIENTO',
   'settings.section.session':   'SESIÓN',
   'settings.version':           'Dacmos Password Manager · Zero-Knowledge · v{version}',
+  // NET-1: solo en Android (sin permiso INTERNET). Si el permiso vuelve (SY-1), cambia este texto.
+  'settings.network.native':    'Esta app no tiene permiso de Android para conectarse a internet. Tu bóveda no sale del teléfono, salvo el backup que tú exportes. Compruébalo en Google Play → Acerca de esta app → Permisos. Si algún día llega la sincronización, el permiso volverá y lo diremos en las notas de la versión.',
 
   // ── Configuración — Contraseña maestra ────────────────────────────────────
   'settings.master.label.current':  'Contraseña actual',

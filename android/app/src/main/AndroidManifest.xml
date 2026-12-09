@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="false"
@@ -34,9 +35,20 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+        <!-- NET-1 (Sprint 7): el WebView no envía métricas de uso a Google -->
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
     </application>
 
     <!-- Permissions -->
 
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- NET-1 (Sprint 7): la app no se conecta a internet. tools:node="remove" quita el
+         permiso aunque una dependencia lo declare en su manifiesto. Volver a ponerlo
+         (sync en Android, SY-1) exige gate de arquitectura y cambiar el texto de Ajustes
+         (settings.network.native) en la misma versión. -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
 </manifest>
