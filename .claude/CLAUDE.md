@@ -3,11 +3,13 @@
 ## Rol de Claude Code en este proyecto
 
 Claude Code = Implementador (equipo de desarrollo en el modelo Scrum).
-Claude en el chat del proyecto = Arquitecto revisor.
+Arquitecto revisor = el subagente `arquitecto-dpm` de Claude Code (desde 2026-12-09; solo
+lectura). El chat del Project DPM sigue como segunda opinión independiente (a ciegas) y para
+cuando el PO no está en la PC.
 Alejandro = Product Owner.
 
 **Nunca proponer arquitectura propia.**
-**Solo implementar lo aprobado en el chat del proyecto.**
+**Solo implementar lo aprobado por el PO tras el gate del arquitecto.**
 
 ---
 

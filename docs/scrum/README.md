@@ -13,7 +13,7 @@ ceremonias a lo que aporta valor a un solo-founder con disponibilidad irregular.
 | Rol Scrum | Quién | Responsabilidad |
 |---|---|---|
 | **Product Owner** | Alejandro Seijas | Prioriza el Product Backlog, define el Sprint Goal, acepta el incremento, decide releases |
-| **Arquitecto revisor** | Claude en el chat del Project DPM | Diseño de arquitectura y decisiones técnicas. No implementa. Valida propuestas antes de codificar |
+| **Arquitecto revisor** | Desde 2026-12-09: el subagente `arquitecto-dpm` de Claude Code (solo lectura, lee el repo local). El chat del Project DPM sigue como segunda opinión independiente y para cuando el PO no está en la PC | Diseño de arquitectura y decisiones técnicas. No implementa. Valida propuestas antes de codificar |
 | **Equipo de desarrollo** | Claude Code (VS Code) | Implementa exactamente lo aprobado. Ejecuta el Definition of Done. Mantiene docs y backlog al día |
 
 > Mantiene el protocolo existente del proyecto: Claude Code **nunca propone
@@ -121,7 +121,7 @@ proyecto en `.claude/CLAUDE.md`):
 ## Gate de arquitectura — antes de meter un item a Planning
 
 Un item con preguntas de diseño abiertas **no se compromete a un sprint**. Se
-lleva primero al chat del Project DPM y no vuelve al backlog como "listo para
+lleva primero al arquitecto revisor (ver Roles) y no vuelve al backlog como "listo para
 sprint" hasta que el arquitecto revisor cierra:
 
 - Contratos de datos / cambios de schema (tocan `credential-schema.js` + ambos forks)

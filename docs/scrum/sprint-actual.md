@@ -1,34 +1,82 @@
-# Sin sprint activo — Planning del Sprint 7 pendiente
+# Sprint 7 — la app Android no se conecta a internet y se puede comprobar
 
-**Estado:** ENTRE SPRINTS
-**Último sprint:** Sprint 6, cerrado el 2026-12-06 con el Goal ✅ cumplido (Review + Retro en `sprints/sprint-06.md`)
-
-> El PO elige el Sprint Goal y 2–4 items del `product-backlog.md` (README §Ceremonias).
-> Candidatos:
-> - **CSP-APK-1**: alinear la CSP del APK con la de la PWA. Ya no espera a CSP-STY-1, pero **necesita el gate**.
-> - **NET-1**: qué se responde (y cómo se demuestra) a "¿cuándo se conecta DPM a internet?". Lo deciden el PO y el
->   arquitecto; si cambia permisos o conexiones, pasa por el gate.
-> - **LOG-1**: puede esperar (el build de release no escribe la consola del WebView en logcat).
-> - **A11Y-1**: lector de pantalla (TalkBack y VoiceOver).
-> - **DEP-1**: actualizaciones automáticas de dependencias del CI.
->
-> 0.6.5 no tiene alcance todavía; el próximo RC usa vc 11 y lleva CSP-STY-1 a Android. Si un item toca criptografía,
-> sync, permisos, distribución o firma, pasa antes por el gate de arquitectura.
-> Retro del Sprint 6: antes de tocar `.github/workflows/`, mirar qué dispara el deploy; y un DoD que compara con "lo de
-> hoy" dice contra qué plataforma.
+**Estado:** EN CURSO
+**Inicio:** 2026-12-09
+**Tope blando:** ~1 semana de trabajo efectivo (M + S–M), con el corte del calendario de abajo
 
 ---
 
 ## Sprint Goal
 
-_(por definir en el Planning)_
+La app Android no puede conectarse a internet y el usuario lo puede comprobar en los permisos de la app. Su CSP es igual
+o más estricta que la de la PWA. Sale en 0.6.5 (RC vc 11, oficial vc 12).
 
 ---
 
 ## Items comprometidos
 
-| ID | Item | Talla | Estado |
-|---|---|---|---|
+| # | ID | Item | Talla | Gate | Estado |
+|---|---|---|---|---|---|
+| 0 | — | Spike: build debug con la CSP puesta a mano, con y sin `INTERNET` (¿abre, desbloquea y exporta?) | — | — | ⬜ |
+| 1 | CSP-APK-1 | CSP propia del APK, inyectada solo en el build de Android | M | ✅ 2026-12-09, con condiciones | ⬜ |
+| 2 | NET-1 | Sin permiso `INTERNET` en Android y un texto que el usuario puede comprobar | S–M | ✅ 2026-12-09, con condiciones | ⬜ |
+
+**Gate (2026-12-09):** aprobado con condiciones por el arquitecto. Una segunda revisión independiente coincidió en las
+dos decisiones; el plan es la suma de ambas. Si el spike muestra que la app no carga sin `INTERNET`, NET-1 se queda
+con la CSP y el texto, y se vuelve al arquitecto.
+
+### CSP-APK-1: qué se hace
+
+1. `tools/android/csp-apk.mjs`: módulo puro, sin imports. Exporta `POLICY` y `transformarIndex(html)`:
+   - inserta la meta CSP justo después de `<meta charset="UTF-8">`;
+   - quita el tag del cliente de Google Identity Services;
+   - lanza un error si un ancla no aparece exactamente una vez.
+2. `scripts/android-postcopy.mjs`, llamado desde `"capacitor:copy:after"` en `package.json`. Solo actúa en `android`.
+   - Lee siempre `web/index.html`, así que es idempotente.
+   - Escribe el `index.html` de los assets y borra de ahí `_headers` y `_redirects`.
+   - Sale con código distinto de 0 si algo falla.
+3. Guard en `android/app/build.gradle`, colgado de `preBuild`: el build falla si el `index.html` de los assets no
+   tiene la meta exacta o contiene `accounts.google.com`.
+4. `tests/csp-apk.test.mjs`: corre en `Tests` sin tocar `.github/workflows/`.
+5. `documento-tecnico.md`: la decisión y la tabla PWA/APK.
+
+Política del APK:
+
+```
+default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+```
+
+### NET-1: qué se hace
+
+1. `AndroidManifest.xml`:
+   - `xmlns:tools`;
+   - `INTERNET` con `tools:node="remove"`;
+   - `<meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true"/>`.
+2. Test estático del manifiesto en `tests/`.
+3. Texto en Ajustes, solo en Android (`esPlataformaNativa()`), en ES, EN y PT-BR. **Borrador; lo aprueba el PO:**
+   > Esta app no tiene permiso de Android para conectarse a internet. Tu bóveda no sale del teléfono, salvo el backup
+   > que tú exportes. Compruébalo en Google Play → Acerca de esta app → Permisos. Si algún día llega la
+   > sincronización, el permiso volverá y lo diremos en las notas de la versión.
+
+   Va en `web/src/i18n/`, así que el merge despliega la PWA: preview por rama.
+4. README (sección "Conexiones de red", y `README.md:180` al día) y `guia-usuario.md`. La política de privacidad y la
+   ficha de Play se actualizan cuando vc 12 esté publicado (proyecto Website).
+5. Nota en SY-1 del backlog: volver a poner `INTERNET` exige gate y cambiar el texto en la misma versión.
+
+---
+
+## Calendario y regla de corte
+
+| Fecha | Qué |
+|---|---|
+| 9–10 dic | Spike + implementación + tests |
+| 10–11 dic | RC vc 11 por adb: A33 (actualización sobre vc 10) y S25 (instalación limpia) |
+| 12–13 dic | Tag `v0.6.5` en `main` → vc 12 a la interna → se promueve la misma release a la Alpha |
+| 13–14 dic | Pedir producción en Play (PS-2) |
+
+**Regla de corte:** se pide producción igual aunque vc 12 no esté en la Alpha. **vc 10 no se promueve a producción:**
+la primera release de producción es vc 12, después de validarla en la Alpha. El DoD no se apura para llegar a la fecha.
+🔍 PO: confirmar en Play Console que cambiar el build en la Alpha no reinicia los 14 días.
 
 ---
 
@@ -36,8 +84,8 @@ _(por definir en el Planning)_
 
 | ID | Qué falta | Quién | Estado |
 |---|---|---|---|
-| IOS-ZOOM-1 | En un iPhone, exportar e importar escribiendo la contraseña: la pantalla no queda ampliada | Testers de iPhone de PS-2 (EE. UU. y Brasil) | ⏳ esperando feedback; código en producción (PWA desde el 3-dic, Android en vc 10) |
-| CSP-STY-1 | En Android, Ajustes → Biometría: la confirmación con la contraseña se ve igual que en vc 10 | PO, en el RC de 0.6.5 (A33 y S25) | ⏳ con el próximo build |
+| IOS-ZOOM-1 | En un iPhone, exportar e importar escribiendo la contraseña: la pantalla no queda ampliada | Testers de iPhone de PS-2 (EE. UU. y Brasil) | ⏳ sin respuesta al 9-dic; código en producción (PWA desde el 3-dic, Android en vc 10) |
+| CSP-STY-1 | En Android, Ajustes → Biometría: la confirmación con la contraseña se ve igual que en vc 10 | PO, en el RC de 0.6.5 (A33 y S25) | ⏳ con el RC vc 11 |
 
 ---
 
@@ -53,8 +101,32 @@ _(por definir en el Planning)_
 
 ## Definition of Done del sprint
 
-DoD general del `README.md`: verificar el APK que **entrega** cada canal y probar la PWA servida en un
-**preview por rama** antes del merge.
+DoD general del `README.md` (verificar el APK que **entrega** cada canal; probar la PWA en un **preview por rama**
+antes del merge), y además:
+
+- **CSP-APK-1:**
+  - (a) En el APK que entrega Play (vc 12), `assets/public/index.html` tiene la meta exacta y no carga
+    `accounts.google.com`; no hay `_headers` ni `_redirects`.
+  - (b) En un build debug con `chrome://inspect`, sin ningún "Refused to…" en la consola y sin peticiones fuera de
+    `localhost` en Network. El recorrido:
+    - instalación limpia y configuración inicial;
+    - desbloqueo con contraseña y con huella, y activar la biometría (confirmación de CSP-STY-1);
+    - crear, editar y eliminar una credencial;
+    - Generador y Salud;
+    - exportar el backup y el CSV, e importar;
+    - todas las secciones de Ajustes, cambio de idioma y bloqueo;
+    - la barra inferior sobre los botones del sistema y el pie de versión visible.
+  - (c) Prueba negativa en la consola de debug: un `fetch` externo y un `<script>` externo creado a mano quedan
+    bloqueados. No se commitea.
+  - (d) Un build con assets sin la meta falla en `preBuild` (prueba negativa una vez).
+  - (e) `npm test` en verde, y en rojo con el ancla alterada.
+- **NET-1:**
+  - (a) `aapt2 dump permissions` sobre el APK que entrega Play (vc 12): sin `INTERNET`. Se guarda la salida.
+  - (b) La app abre, desbloquea y exporta en el A33 (actualización) y en el S25 (instalación limpia).
+  - (c) El texto se ve en los 3 idiomas en Android, y no aparece en el preview de la PWA.
+  - (d) El test del manifiesto en verde en CI.
+  - (e) README, `guia-usuario.md` y backlog al día.
+- En los commits y los docs, redacción neutra (p. ej. `fix(android): own CSP for the APK, no external scripts`).
 
 ---
 
@@ -62,10 +134,13 @@ DoD general del `README.md`: verificar el APK que **entrega** cada canal y proba
 
 ```
 2026-12-06 — Sprint 6 cerrado con el Goal ✅ cumplido (PO): TEST-CI-1 y CSP-STY-1 aceptados; merge `7c6de4a`, PWA en producción (`SW_DEPLOY_ID = 7c6de4a`, sigue 0.6.4) con Tests ✅ en `main`. IOS-ZOOM-1 sin respuesta de los testers de iPhone. Siguiente: Planning del Sprint 7 (PO); CSP-APK-1 y NET-1 piden el chat del arquitecto. Bloqueos: ninguno de dev.
+2026-12-09 — Gate de CSP-APK-1 y NET-1: aprobados con condiciones (arquitecto, con una segunda revisión independiente que coincidió). Planning del Sprint 7 (PO): entran los dos, juntos en 0.6.5; NET-2 al backlog. IOS-ZOOM-1 sigue sin respuesta de los testers de iPhone. Siguiente: spike en el A33. Bloqueos: ninguno.
 ```
 
 ---
 
 ## Fuera de alcance (explícito)
 
+- **NET-2** (en la PWA, cargar el cliente de Google solo al activar el sync): Sprint 8, o este si sobra tiempo.
+- LOG-1, A11Y-1, DEP-1, TOMB-1, REV-1.
 - DV-1 y PS-2: dependen de terceros (soporte de Google, testers); se siguen en el standup, no son trabajo de dev.
