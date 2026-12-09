@@ -17,9 +17,9 @@ o más estricta que la de la PWA. Sale en 0.6.5 (RC vc 11, oficial vc 12).
 
 | # | ID | Item | Talla | Gate | Estado |
 |---|---|---|---|---|---|
-| 0 | — | Spike: build debug con la CSP puesta a mano, con y sin `INTERNET` (¿abre, desbloquea y exporta?) | — | — | ⬜ |
-| 1 | CSP-APK-1 | CSP propia del APK, inyectada solo en el build de Android | M | ✅ 2026-12-09, con condiciones | ⬜ |
-| 2 | NET-1 | Sin permiso `INTERNET` en Android y un texto que el usuario puede comprobar | S–M | ✅ 2026-12-09, con condiciones | ⬜ |
+| 0 | — | Spike: build debug con la CSP puesta a mano, con y sin `INTERNET` (¿abre, desbloquea y exporta?) | — | — | ✅ 2026-12-09 (A33) |
+| 1 | CSP-APK-1 | CSP propia del APK, inyectada solo en el build de Android | M | ✅ 2026-12-09, con condiciones | 🔄 código `ab42146` en la rama; falta el RC |
+| 2 | NET-1 | Sin permiso `INTERNET` en Android y un texto que el usuario puede comprobar | S–M | ✅ 2026-12-09, con condiciones | 🔄 código `24003bd` en la rama; falta el RC |
 
 **Gate (2026-12-09):** aprobado con condiciones por el arquitecto. Una segunda revisión independiente coincidió en las
 dos decisiones; el plan es la suma de ambas. Si el spike muestra que la app no carga sin `INTERNET`, NET-1 se queda
@@ -59,8 +59,9 @@ default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: bl
    > sincronización, el permiso volverá y lo diremos en las notas de la versión.
 
    Va en `web/src/i18n/`, así que el merge despliega la PWA: preview por rama.
-4. README (sección "Conexiones de red", y `README.md:180` al día) y `guia-usuario.md`. La política de privacidad y la
-   ficha de Play se actualizan cuando vc 12 esté publicado (proyecto Website).
+4. README (sección "Conexiones de red", y `README.md:180` al día) y `guia-usuario.md`, **al publicar 0.6.5** (no
+   antes: describen lo que el usuario instala). La política de privacidad y la ficha de Play, cuando vc 12 esté
+   publicado (proyecto Website).
 5. Nota en SY-1 del backlog: volver a poner `INTERNET` exige gate y cambiar el texto en la misma versión.
 
 ---
@@ -135,6 +136,8 @@ antes del merge), y además:
 ```
 2026-12-06 — Sprint 6 cerrado con el Goal ✅ cumplido (PO): TEST-CI-1 y CSP-STY-1 aceptados; merge `7c6de4a`, PWA en producción (`SW_DEPLOY_ID = 7c6de4a`, sigue 0.6.4) con Tests ✅ en `main`. IOS-ZOOM-1 sin respuesta de los testers de iPhone. Siguiente: Planning del Sprint 7 (PO); CSP-APK-1 y NET-1 piden el chat del arquitecto. Bloqueos: ninguno de dev.
 2026-12-09 — Gate de CSP-APK-1 y NET-1: aprobados con condiciones (arquitecto, con una segunda revisión independiente que coincidió). Planning del Sprint 7 (PO): entran los dos, juntos en 0.6.5; NET-2 al backlog. IOS-ZOOM-1 sigue sin respuesta de los testers de iPhone. Siguiente: spike en el A33. Bloqueos: ninguno.
+2026-12-09 — Spike ✅ en el A33 (WebView 158, Android 16), con un build debug aparte (`applicationIdSuffix .spike`, no commiteado; la app instalada no se tocó). A (CSP a mano, con `INTERNET`): recorrido completo sin violaciones de CSP (setup, credenciales, Generador, Salud, biometría y su confirmación, exportar/importar, idioma, barra inferior, pie de versión); solo peticiones a `localhost`; `fetch` externo bloqueado por `connect-src` y `<script>` externo por `script-src`. Ruido conocido: `GOOGLE_GIS_TIMEOUT` y un aviso de Capacitor al inyectar los márgenes antes de que exista el documento (no es de la CSP; la barra queda bien). B (además sin `INTERNET`): `aapt2` y `dumpsys` sin el permiso; abre, desbloquea con huella, exporta y `chrome://inspect` sigue conectando. NET-1 sigue con el plan completo. App de prueba desinstalada. Siguiente: implementar CSP-APK-1 y NET-1 en una rama. Bloqueos: ninguno.
+2026-12-09 — CSP-APK-1 y NET-1 implementados en `feature/csp-apk-1-net-1`: `ab42146` (módulo de la política, hook `capacitor:copy:after`, guard `verificarCspApk`, test) y `24003bd` (manifiesto sin `INTERNET` y con `MetricsOptOut`, texto de Ajustes en ES/EN/PT-BR, test). `npm test` 33/33. `npx cap sync android` aplica la CSP y borra `_headers`/`_redirects`; `assembleDebug` OK con `aapt2` sin `INTERNET`; prueba negativa del guard OK (build falla con los assets sin la CSP). Docs: §34 y D1-14 paso 4. Siguiente: push de la rama (PO lee el diff), `Tests` en la rama, preview de la PWA (el texto no debe verse) y RC vc 11. Bloqueos: ninguno.
 ```
 
 ---
