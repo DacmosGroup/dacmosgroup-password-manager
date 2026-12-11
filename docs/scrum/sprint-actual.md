@@ -85,7 +85,7 @@ la primera release de producción es vc 12, después de validarla en la Alpha. E
 
 | ID | Qué falta | Quién | Estado |
 |---|---|---|---|
-| IOS-ZOOM-1 | En un iPhone, exportar e importar escribiendo la contraseña: la pantalla no queda ampliada | Testers de iPhone de PS-2 (EE. UU. y Brasil) | ⏳ sin respuesta al 9-dic; código en producción (PWA desde el 3-dic, Android en vc 10) |
+| IOS-ZOOM-1 | En un iPhone, exportar e importar escribiendo la contraseña: la pantalla no queda ampliada | Testers de iPhone de PS-2 (EE. UU. y Brasil) | ✅ 2026-12-10, iPhone real con la PWA 0.6.5: exportar e importar sin pantalla ampliada ni cortada |
 | CSP-STY-1 | En Android, Ajustes → Biometría: la confirmación con la contraseña se ve igual que en vc 10 | PO, en el RC de 0.6.5 (A33 y S25) | ✅ 2026-12-09, RC vc 11 en A33 (actualización) y S25 (instalación limpia) |
 
 ---
@@ -144,6 +144,7 @@ antes del merge), y además:
 2026-12-09 — vc 12 / 0.6.5 en la interna de Play (15:54). A33 (actualización sobre el RC, instalación original del 19-nov) y S25 (actualización sobre el RC limpio): instalados por `com.android.vending`, firma B9:3E, el mismo `base.apk` en los dos (`2abf5f06…`), `aapt2 dump permissions` sin `INTERNET` (salida guardada fuera del repo), meta CSP en los assets, sin `accounts.google.com`, `MetricsOptOut` = true, sin `com.pairip`. En `main` (`14084c2`): `Tests`, `Verificar vendorizados` y `Deploy PWA` en verde. CSP-APK-1 ✅. NET-1: faltan los textos públicos. Siguiente: el PO confirma que cambiar el build de la Alpha no reinicia los 14 días y promueve la misma release; textos de NET-1 para el README y la guía. Bloqueos: ninguno.
 2026-12-09 — vc 12 promovida a la Alpha (envío 16:13, en revisión). Play: 12 testers inscritos 8 días seguidos; producción ≈ 15-dic; sin margen de testers (pedir 2–3 inscripciones más en el recordatorio del 11-dic). Textos de NET-1 aprobados por el PO (README "Conexiones de red", fila Modelo del README y pregunta en la guía); salen con la GitHub Release `v0.6.5`. Bloqueos: ninguno.
 2026-12-09 — vc 12 / 0.6.5 **publicada en la Alpha** (envío 6). GitHub Release `v0.6.5` (Latest) con el APK universal de vc 12 descargado de Play Console: firma B9:3E, sin `INTERNET`, meta CSP; el SHA-256 que sirve GitHub coincide con el de las notas. README y guía con "Conexiones de red". Siguiente: pedir producción ≈ 15-dic (PS-2); política de privacidad del sitio y ficha de Play al publicar en producción; cierre del Sprint 7 cuando NET-1 tenga sus textos públicos. Bloqueos: ninguno.
+2026-12-11 — IOS-ZOOM-1 ✅: un tester de iPhone de PS-2 probó el 10-dic la PWA 0.6.5 (actualizó con el aviso, versión en Ajustes, exportó con la contraseña, guardó en Archivos e importó el mismo backup: la importación no añadió ni cambió ninguna entrada). Las capturas de la ventana de exportar, de Ajustes y del desbloqueo están a ancho completo, sin zoom. Siguiente: recordatorio a testers del 11-dic y pedir producción ≈ 15-dic. Bloqueos: ninguno.
 ```
 
 ---
