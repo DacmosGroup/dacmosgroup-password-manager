@@ -23,8 +23,8 @@ Desde 2026-09-06 el trabajo se gestiona con el modelo definido en
 - El sprint en curso vive en `docs/scrum/sprint-actual.md`.
 - Al abrir sesión: leer `sprint-actual.md` (standup log + items) y escribir una
   línea nueva de standup. Opcional solo en mantenimiento puro sin cambio de estado.
-- Un item con dudas de arquitectura no entra a Planning — pasa antes por el chat
-  del Project DPM ("gate de arquitectura" en el README).
+- Un item con dudas de arquitectura no entra a Planning — pasa antes por el subagente
+  `arquitecto-dpm` ("gate de arquitectura" en el README).
 - Bloqueantes externos (Play Store, hardware) no son trabajo de sprint.
 
 ---
@@ -32,10 +32,10 @@ Desde 2026-09-06 el trabajo se gestiona con el modelo definido en
 ## Protocolo obligatorio por feature
 
 1. Leer los documentos de referencia antes de escribir código
-2. Si hay dudas de arquitectura → reportar al chat, no asumir
+2. Si hay dudas de arquitectura → gate con el subagente `arquitecto-dpm` (el chat del Project DPM, como segunda opinión); no asumir
 3. Implementar exactamente lo aprobado — sin adiciones
 4. Al terminar cada feature, en este orden:
-   a. Tests de verificación → reportar resultados al chat
+   a. Tests de verificación → reportar resultados al PO (y al arquitecto si el item pasó por el gate)
    b. `verify-crypto-sync.sh` exit 0 si se tocó algún fork (`src/` ↔ `web/src/`)
    c. Commit de código con mensaje convencional
    d. Leer docs/fX.X-decisiones-temp.md si existe
@@ -64,7 +64,7 @@ Desde 2026-09-06 el trabajo se gestiona con el modelo definido en
 - Zero-Knowledge — cifrado siempre en el cliente
 - AES-256-GCM + PBKDF2-SHA256 × 600,000 iteraciones
 - Sin librerías externas de crypto — solo crypto.subtle nativa
-- Código comentado en español
+- Código comentado en español (excepción deliberada a la convención global, que pide inglés: así está todo el repo)
 - Terminología técnica en inglés cuando es estándar de la industria
 
 ---
@@ -77,7 +77,7 @@ web/            ← PWA Mobile (v0.4.0+)
 docs/           ← Documentación técnica y roadmaps
 docs/scrum/     ← Modelo de gestión, backlog, sprint activo, sprints cerrados
 docs/decisions/ ← ADRs (Architecture Decision Records)
-tests/          ← Scripts de verificación temporales (se eliminan post-uso)
+tests/          ← `*.test.mjs`: pruebas permanentes (`npm test`, también en CI) · `*-verify.mjs`: scripts de verificación de un item
 ```
 
 ---
@@ -89,7 +89,7 @@ feat(scope):  nueva funcionalidad
 fix(scope):   corrección de bug
 docs:         solo documentación
 refactor:     sin cambio de comportamiento
-test:         scripts de verificación temporales
+test:         pruebas permanentes o scripts de verificación
 chore:        tareas de mantenimiento del repo
 ```
 
@@ -99,8 +99,8 @@ Los commits de código y documentación van **siempre separados**.
 
 ## Formato del archivo temporal de decisiones
 
-Cuando el chat del proyecto genera decisiones durante una sesión,
-crea el archivo:
+Cuando el arquitecto (subagente o chat del Project) genera decisiones
+durante una sesión, se crea el archivo:
 
 ```
 docs/fX.X-decisiones-temp.md
@@ -148,7 +148,7 @@ Ejecutar en orden al final de cada sesión con cambios, antes de push.
 
 ### 2. Archivos fuera del repo — actualizar en la misma sesión
 
-- [ ] `C:\DacmosGroup\CLAUDE.md` (L1) — tabla "Estado de productos activos"
+- [ ] `C:\DacmosGroup\CLAUDE.md` (L1) — la línea de DPM en la tabla de productos (una sola línea)
 - [ ] `_KNOWLEDGE/master-context/detalle-dpm.md` — versiones y estado · su línea en el núcleo `_KNOWLEDGE/DACMOSGROUP_MASTER_CONTEXT.md` · fila en `_KNOWLEDGE/master-context/HISTORIAL.md` (desde 2026-12-08)
 - [ ] `memory/project-products.md` — versiones y estado actual del producto
 - [ ] `memory/project-dpm-scrum.md` — estado del sprint activo + próximo
