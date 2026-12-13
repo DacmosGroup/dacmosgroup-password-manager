@@ -16,9 +16,10 @@ ceremonias a lo que aporta valor a un solo-founder con disponibilidad irregular.
 | **Arquitecto revisor** | Desde 2026-12-09: el subagente `arquitecto-dpm` de Claude Code (solo lectura, lee el repo local). El chat del Project DPM sigue como segunda opinión independiente y para cuando el PO no está en la PC | Diseño de arquitectura y decisiones técnicas. No implementa. Valida propuestas antes de codificar |
 | **Equipo de desarrollo** | Claude Code (VS Code) | Implementa exactamente lo aprobado. Ejecuta el Definition of Done. Mantiene docs y backlog al día |
 
-> Mantiene el protocolo existente del proyecto: Claude Code **nunca propone
-> arquitectura propia**, solo implementa lo aprobado en el chat del Project
-> (o, fuera de las áreas de gate, lo aprobado por el PO — ver "Puerta según riesgo").
+> Quién propone qué (PO, 2026-12-13): el arquitecto revisor propone la arquitectura, Claude Code propone el
+> plan de implementación y avisa de las divergencias, y el PO aprueba. Claude Code **nunca propone arquitectura
+> propia**: solo implementa lo aprobado por el PO tras el gate del arquitecto revisor (o, fuera de las áreas de
+> gate, lo aprobado por el PO — ver "Puerta según riesgo").
 
 ---
 
@@ -72,7 +73,7 @@ El PO elige el **Sprint Goal** y 2–4 items del `product-backlog.md`.
 Code escribe `sprint-actual.md` desde la plantilla y refleja en el backlog el
 orden que el PO decidió (transcribe la decisión, no la toma).
 Un item **no entra a Planning** si tiene preguntas de arquitectura abiertas —
-se resuelven antes en el chat del Project DPM (ver "Gate de arquitectura" abajo).
+se resuelven antes con el arquitecto revisor, el subagente `arquitecto-dpm` (ver "Gate de arquitectura" abajo).
 
 ### Standup — al abrir cada sesión de trabajo
 Tres líneas al final de `sprint-actual.md`, sección "Standup log":
@@ -102,7 +103,7 @@ Un item está DONE cuando cumple **todo** lo aplicable (hereda el protocolo del
 proyecto en `.claude/CLAUDE.md`):
 
 - [ ] Implementado exactamente lo aprobado — sin adiciones
-- [ ] Tests de verificación ejecutados → resultado reportado al chat del Project
+- [ ] Tests de verificación ejecutados → resultado reportado al PO (y al arquitecto revisor si el item pasó por el gate)
 - [ ] `verify-crypto-sync.sh` exit 0 si se tocó algún archivo con fork (`src/` ↔ `web/src/`)
 - [ ] Commit de **código** con mensaje convencional
 - [ ] `docs/documento-tecnico.md` actualizado (header de versión + sección de decisiones si aplica)
@@ -110,7 +111,7 @@ proyecto en `.claude/CLAUDE.md`):
 - [ ] Roadmap / backlog: item marcado `✅ COMPLETADO fecha`
 - [ ] Commit de **documentación** separado del de código
 - [ ] Ningún archivo de estado del workspace quedó desactualizado (ver checklist en `.claude/CLAUDE.md`)
-- [ ] Docs pusheados y repo sincronizado en el Project DPM de Claude.ai (acción del PO — el arquitecto revisor lee el repo por GitHub; desde 2026-11-25 ya no se suben a mano)
+- [ ] Docs pusheados y repo sincronizado en el Project DPM de Claude.ai (acción del PO — el chat del Project, que da la segunda opinión, lee el repo por GitHub; desde 2026-11-25 ya no se suben a mano)
 - [ ] Si el item toca UI/interacción: los criterios de aceptación cubren **desktop mouse + mobile touch Android** (+ Safari iOS si aplica) — regla de `protocolo-desarrollo.md`
 - [ ] **Si el item toca Android:** se da por terminado solo tras una prueba de humo en un **dispositivo físico**, con checklist registrado en el standup, en los **dos caminos de instalación** (limpia y actualización encima de la versión anterior), verificando en ambos algo que solo trae el build nuevo. Antes del build: `npx cap sync android` + hash de `engine.js` igual en `web/` y en los assets empaquetados (`documento-tecnico.md` §31, D1-14)
 - [ ] **Si el item publica en un canal** (Play, GitHub Releases u otro): se saca del dispositivo el APK que **entrega el canal** y se compara con el build propio (firma con `apksigner`; `classes.dex` **y los hashes de `assets/public/**`**, donde vive la capa web con el cifrado, frente al build propio; ausencia de código inyectado como `com.pairip`). Lo que se verifica es lo que recibe el usuario, no lo que se subió (Retro del Sprint 3, `documento-tecnico.md` §32)

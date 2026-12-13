@@ -8,7 +8,7 @@ lectura). El chat del Project DPM sigue como segunda opinión independiente (a c
 cuando el PO no está en la PC.
 Alejandro = Product Owner.
 
-**Nunca proponer arquitectura propia.**
+**Nunca proponer arquitectura propia:** la propone el arquitecto. Code propone el plan de implementación y avisa de las divergencias.
 **Solo implementar lo aprobado por el PO tras el gate del arquitecto.**
 
 ---

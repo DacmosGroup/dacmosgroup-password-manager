@@ -4,6 +4,10 @@
 
 > Este documento define el protocolo de trabajo entre Claude (arquitecto revisor)
 > y Claude Code (implementador) para el desarrollo del Dacmos Password Manager.
+>
+> **Desde 2026-12-09** el arquitecto revisor es el subagente `arquitecto-dpm` de Claude Code (solo lectura,
+> lee el repo local). El chat del Project DPM queda como segunda opinión independiente y para cuando el PO no
+> está en la PC. Qué pasa por el gate y qué no: `docs/scrum/README.md`.
 
 ---
 
@@ -11,32 +15,32 @@
 
 | Rol | Responsabilidad |
 |-----|----------------|
-| **Claude en el chat del proyecto** | Arquitecto revisor — lee docs, declara restricciones y principios, valida propuestas de Code, aprueba commits. Nunca implementa ni dicta soluciones. |
-| **Claude Code** | Implementador — lee docs, propone arquitectura y soluciones técnicas, ejecuta solo lo aprobado, reporta divergencias antes de implementar. |
+| **Subagente `arquitecto-dpm`** | Arquitecto revisor — lee docs y código, propone la arquitectura, declara restricciones y principios, valida propuestas de Code, revisa resultados. Nunca implementa ni dicta el cómo. |
+| **Claude Code** | Implementador — lee docs, propone el plan de implementación, ejecuta solo lo aprobado, reporta divergencias antes de implementar. |
 
-> **Nota importante sobre roles:** Code SÍ propone arquitectura y soluciones.
-> Lo que no hace es tomar decisiones de diseño de forma unilateral ni avanzar
-> cuando hay ambigüedad. El arquitecto aprueba, rechaza o redirige — nunca
-> resuelve por Code lo que Code puede y debe resolver solo.
+> **Quién propone qué (regla del PO, 2026-12-13):** el arquitecto propone la arquitectura (qué y por qué);
+> Code propone el plan de implementación (cómo) y avisa de las divergencias con el código real; el PO aprueba.
+> Code no propone arquitectura propia, no toma decisiones de diseño por su cuenta ni avanza cuando hay
+> ambigüedad. El arquitecto no resuelve por Code lo que Code puede y debe resolver solo.
 
 ---
 
 ## Ciclo obligatorio por feature
 
 ```
-1. Claude lee docs del proyecto (roadmap + doc-técnico)
-2. Claude propone arquitectura (qué + por qué)
-3. Usuario aprueba o ajusta
-4. Claude redacta brief para Code
+1. El arquitecto lee docs y código (sprint + backlog + doc-técnico)
+2. El arquitecto propone arquitectura (qué + por qué)
+3. El PO aprueba o ajusta
+4. El arquitecto deja el brief para Code
 5. Code lee docs, propone plan detallado y reporta divergencias
-6. Claude valida el plan — responde con restricciones, NO con soluciones
+6. El arquitecto valida el plan — responde con restricciones, NO con soluciones
 7. Se itera hasta que el plan sea correcto
-8. Claude autoriza implementación explícitamente
+8. El PO autoriza la implementación explícitamente
 9. Code implementa y reporta resultados
-10. Claude valida antes del commit
+10. El arquitecto valida antes del commit (si el item pasó por el gate)
 11. Code hace commit de código
 12. Code actualiza documentación (commit separado)
-13. Usuario sube docs actualizados al proyecto Claude
+13. Push, y el PO sincroniza el repo en el Project DPM (no se suben archivos a mano)
 ```
 
 ---
@@ -51,7 +55,7 @@ Branch: feature/vX.X.X
 Feature: FX.X — [nombre]
 Sesión anterior completada: FX.X — [nombre]
 
-MODO: PROPUESTA DE ARQUITECTURA PRIMERO
+MODO: PLAN DE IMPLEMENTACIÓN PRIMERO
 No implementar hasta recibir aprobación explícita.
 
 Leer antes de proponer:
@@ -86,7 +90,7 @@ Feature a desarrollar: [ESPECIFICAR]
 
 | Rol | Responsabilidad |
 |-----|----------------|
-| **Este chat (arquitecto revisor)** | **QUÉ** se construye, **POR QUÉ** se toma cada decisión, qué principios no pueden violarse |
+| **Arquitecto revisor** | **QUÉ** se construye, **POR QUÉ** se toma cada decisión, qué principios no pueden violarse |
 | **Claude Code (implementador)** | **CÓMO** implementarlo, con qué herramientas y en qué orden, cómo manejar errores y casos inesperados |
 
 ### Regla práctica para los briefs
@@ -129,7 +133,7 @@ el brief le dijo "haz exactamente esto" en lugar de "logra esto".
 
 ## Manejo de divergencias — regla crítica
 
-Cuando Code reporta una divergencia durante la propuesta de arquitectura,
+Cuando Code reporta una divergencia durante la propuesta del plan,
 el arquitecto **NO responde con la solución**. Responde con la restricción
 o principio que la solución debe satisfacer, y le pide a Code que proponga
 cómo satisfacerlo.
@@ -154,8 +158,8 @@ CORRECTO — arquitecto declara la restricción:
 
 **Por qué importa:** si el arquitecto resuelve las divergencias por Code,
 Code aprende a esperar soluciones en lugar de desarrollar criterio propio.
-Además, Code tiene acceso directo al código real — su propuesta parte de
-evidencia concreta, la del arquitecto parte de documentación.
+Además, Code ejecuta y prueba el código real: su propuesta parte de evidencia
+concreta. El arquitecto lee el repo, pero no compila, no ejecuta ni prueba en dispositivo.
 
 **La iteración es el proceso.** Si la propuesta de Code no satisface la
 restricción, el arquitecto señala exactamente qué principio se viola y
@@ -172,7 +176,7 @@ una restricción, no dar una solución.
 ## Captura de decisiones de sesión
 
 Antes de pedirle a Code que actualice `documento-tecnico.md`,
-generar un archivo temporal con las decisiones del chat:
+generar un archivo temporal con las decisiones del arquitecto (subagente o chat del Project):
 
 ```
 docs/fX.X-decisiones-temp.md
@@ -236,7 +240,7 @@ feat(scope):  nueva funcionalidad
 fix(scope):   corrección de bug
 docs:         solo documentación
 refactor:     sin cambio de comportamiento
-test:         scripts de verificación temporales
+test:         pruebas permanentes o scripts de verificación
 chore:        mantenimiento del repo
 ```
 
@@ -250,7 +254,7 @@ Commits de código y documentación van **siempre separados**.
 
 Los criterios de aceptación de cada brief deben cubrir **todos los estados
 del componente** y **todos los contextos de interacción** antes de que Code
-proponga arquitectura.
+proponga el plan.
 
 **Contextos obligatorios para cualquier fix de UI/interacción:**
 
@@ -324,7 +328,7 @@ explícitamente.
 [ ] Archivo(s) temporal(es) eliminado(s)
 [ ] Roadmap actualizado con ✅
 [ ] Commit de documentación separado
-[ ] Docs actualizados subidos al proyecto Claude
+[ ] Push hecho y repo sincronizado en el Project DPM (acción del PO)
 ```
 
 ---

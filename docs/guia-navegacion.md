@@ -51,7 +51,7 @@ El Popup es la ventana flotante que aparece al hacer clic en el ícono
 │  └────────────────────┘  │
 │  [     Desbloquear     ] │
 │                          │
-│ DacmosGroup.com · Zero-Knowledge · AES-256-GCM
+│ DacmosGroup.co · Zero-Knowledge · AES-256-GCM
 └──────────────────────────┘
 ```
 
