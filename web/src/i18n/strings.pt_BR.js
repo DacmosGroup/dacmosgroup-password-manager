@@ -108,6 +108,8 @@ export const strings = {
   'vault.banner.close':        'Fechar aviso',
   'vault.banner.native':       '⚠️ Seu vault fica apenas neste telefone. Se você desinstalar o app, apagar os dados dele ou perder o telefone, ele se perde. Ele também não passa sozinho para um telefone novo: exporte um backup criptografado e guarde-o fora do telefone.',
   'vault.banner.export.link':  'Exportar backup',
+  'vault.banner.backup.old':   '⚠️ Seu último backup exportado é de {dias} dias atrás e o cofre mudou desde então. Exporte um novo e guarde-o fora do telefone.',
+  'vault.banner.backup.later': 'Agora não',
 
   // ── PWA (Service Worker) ──────────────────────────────────────────────────
   'pwa.update.text': 'Nova versão disponível.',
@@ -236,6 +238,10 @@ export const strings = {
   // ── Configurações — Backup ────────────────────────────────────────────────
   'settings.backup.export.title':       'Exportar backup',
   'settings.backup.export.desc':        'Baixe um arquivo criptografado com seu cofre completo',
+  'settings.backup.last.none':          'Último backup exportado: sem registro',
+  'settings.backup.last.today':         'Último backup exportado: hoje',
+  'settings.backup.last.yesterday':     'Último backup exportado: ontem',
+  'settings.backup.last.days':          'Último backup exportado: há {dias} dias',
   'settings.backup.import.title':       'Importar backup',
   'settings.backup.import.desc':        'Restaurar um cofre de um arquivo de backup',
   'settings.backup.pass.export.prompt': 'Digite sua senha mestra. Assim você confirma que se lembra dela: sem ela, este backup não pode ser aberto.',

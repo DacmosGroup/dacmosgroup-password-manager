@@ -24,6 +24,7 @@ import { escapeHtml }           from '../../utils/escape.js'
 import { generarCodigo, segundosRestantes } from '../../crypto/totp.js'
 import { t }                    from '../../i18n/i18n.js'
 import { esPlataformaNativa } from '../../platform.js'
+import { evaluarAviso, diasDesdeUltimo, posponerAviso } from '../../backup/backup-reminder.js'
 
 // ── Estado del countdown TOTP (F5.1-B) ──
 let _totpInterval = null
@@ -38,12 +39,16 @@ export async function montar(contenedor) {
   }
 
   // Cargar estado de persistencia para el banner (F4.5)
-  const datos = await idbStorage.get(['persistenciaEstado', 'bannerPersistenciaVisto'])
+  const datos = await idbStorage.get(['persistenciaEstado', 'bannerPersistenciaVisto', 'backupEstado'])
   // D1-13: en Android el riesgo real no es la evicción del navegador sino
-  // desinstalar o perder el teléfono → se muestra siempre hasta descartarlo.
+  // desinstalar o perder el teléfono. UX-BKP-1: ahí el aviso depende del último
+  // backup y se pospone, no se descarta para siempre.
   const nativo = esPlataformaNativa()
-  const mostrarBanner = !datos.bannerPersistenciaVisto
-                     && (nativo || datos.persistenciaEstado === 'rechazada')
+  const ahora  = Date.now()
+  const avisoBackup = nativo ? evaluarAviso(datos.backupEstado, obtenerCredenciales(), ahora) : null
+  const mostrarBanner = !nativo
+                     && !datos.bannerPersistenciaVisto
+                     && datos.persistenciaEstado === 'rechazada'
 
   contenedor.innerHTML = `
     <div class="vista">
@@ -62,11 +67,22 @@ export async function montar(contenedor) {
       ${mostrarBanner ? `
       <div class="banner-persistencia" id="banner-persistencia" role="alert">
         <p>
-          ${nativo ? t('vault.banner.native') : t('vault.banner.persistence')}
-          <a href="#" id="banner-sync-link">${nativo ? t('vault.banner.export.link') : t('vault.banner.sync.link')}</a>
+          ${t('vault.banner.persistence')}
+          <a href="#" id="banner-sync-link">${t('vault.banner.sync.link')}</a>
         </p>
         <button class="banner-persistencia__cerrar" id="btn-banner-cerrar"
                 aria-label="${t('vault.banner.close')}">✕</button>
+      </div>` : ''}
+
+      ${avisoBackup ? `
+      <div class="banner-persistencia banner-persistencia--backup" id="banner-backup" role="status">
+        <p>${avisoBackup === 'antiguo'
+          ? t('vault.banner.backup.old', { dias: diasDesdeUltimo(datos.backupEstado, ahora) })
+          : t('vault.banner.native')}</p>
+        <div class="banner-persistencia__acciones">
+          <button class="btn btn--pequeño btn--secundario" id="btn-backup-posponer" type="button">${t('vault.banner.backup.later')}</button>
+          <button class="btn btn--pequeño btn--primario"   id="btn-backup-exportar" type="button">${t('vault.banner.export.link')}</button>
+        </div>
       </div>` : ''}
 
       <div class="vault__buscador">
@@ -107,6 +123,13 @@ export async function montar(contenedor) {
       contenedor.querySelector('#banner-persistencia')?.remove()
     })
   }
+
+  // ── Recordatorio de backup (UX-BKP-1) ──
+  contenedor.querySelector('#btn-backup-exportar')?.addEventListener('click', () => navegar('#/settings'))
+  contenedor.querySelector('#btn-backup-posponer')?.addEventListener('click', async () => {
+    contenedor.querySelector('#banner-backup')?.remove()
+    await idbStorage.set({ backupEstado: posponerAviso(datos.backupEstado, Date.now()) })
+  })
 
   // ── Botón Nueva credencial ──
   btnNueva.addEventListener('click', () => {

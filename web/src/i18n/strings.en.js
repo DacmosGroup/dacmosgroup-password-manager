@@ -108,6 +108,8 @@ export const strings = {
   'vault.banner.close':        'Close notice',
   'vault.banner.native':       '⚠️ Your vault lives only on this phone. If you uninstall the app, clear its data or lose the phone, it is gone. It does not move to a new phone by itself either: export an encrypted backup and keep it off the phone.',
   'vault.banner.export.link':  'Export backup',
+  'vault.banner.backup.old':   '⚠️ Your last exported backup is {dias} days old and the vault has changed since then. Export a new one and keep it off the phone.',
+  'vault.banner.backup.later': 'Not now',
 
   // ── PWA (Service Worker) ──────────────────────────────────────────────────
   'pwa.update.text': 'New version available.',
@@ -236,6 +238,10 @@ export const strings = {
   // ── Settings — Backup ─────────────────────────────────────────────────────
   'settings.backup.export.title':       'Export backup',
   'settings.backup.export.desc':        'Download an encrypted file with your complete vault',
+  'settings.backup.last.none':          'Last exported backup: none on record',
+  'settings.backup.last.today':         'Last exported backup: today',
+  'settings.backup.last.yesterday':     'Last exported backup: yesterday',
+  'settings.backup.last.days':          'Last exported backup: {dias} days ago',
   'settings.backup.import.title':       'Import backup',
   'settings.backup.import.desc':        'Restore a vault from a backup file',
   'settings.backup.pass.export.prompt': 'Enter your master password. This confirms you remember it: without it, this backup cannot be opened.',

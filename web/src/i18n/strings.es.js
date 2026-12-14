@@ -108,6 +108,8 @@ export const strings = {
   'vault.banner.close':        'Cerrar aviso',
   'vault.banner.native':       '⚠️ Tu bóveda vive solo en este teléfono. Si desinstalas la app, borras sus datos o pierdes el teléfono, se pierde. Al cambiar de teléfono tampoco pasa solo: exporta un backup cifrado y guárdalo fuera del teléfono.',
   'vault.banner.export.link':  'Exportar backup',
+  'vault.banner.backup.old':   '⚠️ Tu último backup exportado es de hace {dias} días y la bóveda cambió desde entonces. Exporta uno nuevo y guárdalo fuera del teléfono.',
+  'vault.banner.backup.later': 'Ahora no',
 
   // ── PWA (Service Worker) ──────────────────────────────────────────────────
   'pwa.update.text': 'Nueva versión disponible.',
@@ -236,6 +238,10 @@ export const strings = {
   // ── Configuración — Backup ────────────────────────────────────────────────
   'settings.backup.export.title':       'Exportar backup',
   'settings.backup.export.desc':        'Descarga un archivo cifrado con tu bóveda completa',
+  'settings.backup.last.none':          'Último backup exportado: sin registro',
+  'settings.backup.last.today':         'Último backup exportado: hoy',
+  'settings.backup.last.yesterday':     'Último backup exportado: ayer',
+  'settings.backup.last.days':          'Último backup exportado: hace {dias} días',
   'settings.backup.import.title':       'Importar backup',
   'settings.backup.import.desc':        'Restaura una bóveda desde un archivo de backup',
   'settings.backup.pass.export.prompt': 'Ingresa tu contraseña maestra. Así confirmas que la recuerdas: sin ella, este backup no se puede abrir.',

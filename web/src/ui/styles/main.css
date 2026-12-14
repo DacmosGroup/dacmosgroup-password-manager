@@ -1173,6 +1173,18 @@ textarea.input {
   color: var(--color-text);
 }
 
+/* Recordatorio de backup (UX-BKP-1): texto arriba, botones abajo */
+.banner-persistencia--backup {
+  flex-direction: column;
+}
+
+.banner-persistencia__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-self: flex-end;
+}
+
 .banner-persistencia__cerrar {
   background: none;
   border: none;

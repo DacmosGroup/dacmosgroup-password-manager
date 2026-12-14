@@ -25,7 +25,7 @@ import { verificarPersistencia } from '../../storage/persistence-manager.js'
 import {
   sesionActiva, obtenerClave,
   establecerClave, limpiarSesion,
-  establecerCredenciales,
+  obtenerCredenciales, establecerCredenciales,
 } from '../../storage/session.js'
 import {
   conectar as conectarGoogle, desconectar as desconectarGoogle,
@@ -39,6 +39,7 @@ import { navegar }             from '../router.js'
 import * as autoLock           from '../../auto-lock/auto-lock-manager.js'
 import { initI18n, t }         from '../../i18n/i18n.js'
 import { esPlataformaNativa } from '../../platform.js'
+import { diasDesdeUltimo, registrarBackup } from '../../backup/backup-reminder.js'
 import {
   esBiometriaDisponible,
   hayBiometriaConfigurada,
@@ -109,7 +110,7 @@ export async function montar(contenedor) {
 
   const [persistencia, syncConfig, bioDisponible, bioConfigurada] = await Promise.all([
     verificarPersistencia(),
-    idbStorage.get(['syncConfig', 'config']),
+    idbStorage.get(['syncConfig', 'config', 'backupEstado']),
     esBiometriaDisponible(),
     hayBiometriaConfigurada(),
   ])
@@ -223,6 +224,7 @@ export async function montar(contenedor) {
           <div class="settings__fila-info">
             <div class="settings__fila-titulo">${t('settings.backup.export.title')}</div>
             <div class="settings__fila-descripcion">${t('settings.backup.export.desc')}</div>
+            ${nativo ? `<div class="settings__fila-descripcion" id="backup-ultimo">${_textoUltimoBackup(syncConfig.backupEstado)}</div>` : ''}
           </div>
           <div class="settings__fila-accion">
             <button class="btn btn--pequeño btn--secundario" id="btn-exportar" type="button">${t('common.export')}</button>
@@ -463,6 +465,8 @@ export async function montar(contenedor) {
     try {
       const claveNueva = await cambiarMasterPassword(actual, nueva)
       establecerClave(claveNueva)
+      // UX-BKP-1: los backups anteriores solo abren con la contraseña vieja → hace falta uno nuevo
+      if (nativo) await _guardarBackupEstado(contenedor, registrarBackup(null, Date.now()))
       exitoEl.textContent = t('settings.master.success')
       exitoEl.classList.remove('oculto')
       contenedor.querySelector('#s-pass-actual').value  = ''
@@ -490,6 +494,9 @@ export async function montar(contenedor) {
       if (esPlataformaNativa()) {
         // Android: DpmExportPlugin (selector del sistema), sin cambios
         const res = await _descargarArchivo(json, 'application/json', nombre)
+        // UX-BKP-1: solo cuenta si Android confirmó la escritura. Antes de tocar la UI:
+        // el auto-bloqueo pudo cambiar de vista con el selector abierto.
+        if (res.guardado) await _guardarBackupEstado(contenedor, registrarBackup(backup.fecha, Date.now()))
         _mostrarResultadoExport(backupMsg, res)
         return
       }
@@ -543,6 +550,12 @@ export async function montar(contenedor) {
         limpiarSesion()
         await navegar('#/unlock')
         return
+      }
+
+      // UX-BKP-1: restaurar en una bóveda vacía deja en el teléfono lo mismo que hay en el
+      // backup. Estaba vacía si todo lo que hay ahora salió del archivo.
+      if (nativo && resultado.agregadas > 0 && obtenerCredenciales().length === resultado.agregadas) {
+        await _guardarBackupEstado(contenedor, registrarBackup(backup.fecha, Date.now()))
       }
 
       backupMsg.style.cssText = 'background:rgba(46,204,113,0.1);border-color:rgba(46,204,113,0.3);color:var(--color-success);'
@@ -945,6 +958,27 @@ function _ofrecerGuardarBackup(archivo, msgEl) {
     }
     _descargarBlob(archivo, archivo.name)
   })
+}
+
+/** Línea "Último backup exportado" de Ajustes (UX-BKP-1, solo nativo) */
+function _textoUltimoBackup(estado) {
+  const dias = diasDesdeUltimo(estado, Date.now())
+  if (dias === null) return t('settings.backup.last.none')
+  if (dias === 0)    return t('settings.backup.last.today')
+  if (dias === 1)    return t('settings.backup.last.yesterday')
+  return t('settings.backup.last.days', { dias })
+}
+
+/**
+ * Guarda backupEstado y actualiza la línea de Ajustes (UX-BKP-1). Un fallo aquí no es un
+ * fallo del backup ni del cambio de contraseña: como mucho, el recordatorio sale de más.
+ */
+async function _guardarBackupEstado(contenedor, estado) {
+  try {
+    await idbStorage.set({ backupEstado: estado })
+    const el = contenedor.querySelector('#backup-ultimo')
+    if (el) el.textContent = _textoUltimoBackup(estado)
+  } catch (_) { /* metadato no crítico */ }
 }
 
 /**

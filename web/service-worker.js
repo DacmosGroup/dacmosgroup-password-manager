@@ -78,6 +78,7 @@ workbox.precaching.precacheAndRoute([
   { url: '/src/auth/google-auth.js',                         revision: SW_DEPLOY_ID },
   { url: '/src/auth/microsoft-auth.js',                      revision: SW_DEPLOY_ID },
   { url: '/src/auto-lock/auto-lock-manager.js',              revision: SW_DEPLOY_ID },
+  { url: '/src/backup/backup-reminder.js',                   revision: SW_DEPLOY_ID },
   { url: '/src/crypto/biometric-bridge.js',                  revision: SW_DEPLOY_ID },
   { url: '/src/crypto/engine.js',                            revision: SW_DEPLOY_ID },
   { url: '/src/crypto/fusion.js',                            revision: SW_DEPLOY_ID },
