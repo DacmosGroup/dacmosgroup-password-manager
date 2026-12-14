@@ -32,21 +32,22 @@ export function confirmarDialogo({ mensaje, aceptar, cancelar }) {
 
     const cerrar = (respuesta) => {
       window.removeEventListener('hashchange', alNavegar)
+      document.removeEventListener('keydown', alPulsarTecla)
       overlay.remove()
       resolve(respuesta)
     }
     // Atrás o auto-bloqueo cambian de vista: el diálogo se cierra sin confirmar
     const alNavegar = () => cerrar(false)
     window.addEventListener('hashchange', alNavegar)
+    // En document: Escape cierra aunque el foco haya salido del diálogo (clic en el fondo)
+    const alPulsarTecla = (e) => { if (e.key === 'Escape') cerrar(false) }
+    document.addEventListener('keydown', alPulsarTecla)
 
     btnCancelar.addEventListener('click', () => cerrar(false))
     btnOk.addEventListener('click', () => cerrar(true))
-    overlay.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') cerrar(false)
-    })
 
     document.body.appendChild(overlay)
     // El foco empieza en Cancelar: un Enter repetido no confirma
-    requestAnimationFrame(() => btnCancelar.focus())
+    btnCancelar.focus()
   })
 }
