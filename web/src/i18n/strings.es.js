@@ -318,6 +318,7 @@ export const strings = {
   'settings.sync.ok.no.changes':       'Sin cambios — la bóveda ya estaba sincronizada.',
   'settings.sync.error.gis':           'Google Auth no disponible. Comprueba tu conexión a internet.',
   'settings.sync.error.popup':         'Popup bloqueado por el navegador. Desconecta y vuelve a conectar para autenticarte.',
+  'settings.sync.error.popup.google':  'El navegador bloqueó la ventana de Google. Pulsa el botón otra vez.',
   'settings.sync.error.mismatch':      'La bóveda en el proveedor fue creada con una contraseña diferente. No es posible sincronizar.',
   'settings.sync.error.connect.google':'Error al conectar con Google Drive.',
   'settings.sync.error.sync.google':   'Error al sincronizar con Google Drive.',

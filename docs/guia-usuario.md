@@ -400,8 +400,8 @@ para hacer computacionalmente inviable un ataque de fuerza bruta.
 - **App Android (desde 0.6.5):** no. No tiene el permiso de Android para conectarse a internet. Tu bóveda
   no sale del teléfono, salvo el backup que tú exportes. Compruébalo en Google Play → Acerca de esta app →
   Permisos, o al pie de Ajustes.
-- **PWA:** para cargarse y actualizarse, y para la sincronización si la activas. Al abrir carga el cliente
-  de inicio de sesión de Google.
+- **PWA:** para cargarse y actualizarse, y para la sincronización si la activas. El cliente de inicio de
+  sesión de Google solo se descarga si usas la sincronización con Google Drive.
 - **Extensión:** solo para la sincronización, si la activas, y al abrir Salud, para la consulta de
   contraseñas filtradas (solo viajan 5 caracteres del hash).
 

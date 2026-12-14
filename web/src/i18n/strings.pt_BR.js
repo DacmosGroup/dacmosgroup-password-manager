@@ -318,6 +318,7 @@ export const strings = {
   'settings.sync.ok.no.changes':       'Sem alterações — o cofre já estava sincronizado.',
   'settings.sync.error.gis':           'Google Auth não disponível. Verifique sua conexão com a internet.',
   'settings.sync.error.popup':         'Popup bloqueado pelo navegador. Desconecte e reconecte para autenticar.',
+  'settings.sync.error.popup.google':  'O navegador bloqueou a janela do Google. Toque no botão de novo.',
   'settings.sync.error.mismatch':      'O cofre no provedor foi criado com uma senha diferente. Não é possível sincronizar.',
   'settings.sync.error.connect.google':'Erro ao conectar ao Google Drive.',
   'settings.sync.error.sync.google':   'Erro ao sincronizar com o Google Drive.',

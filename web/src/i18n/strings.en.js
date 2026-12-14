@@ -318,6 +318,7 @@ export const strings = {
   'settings.sync.ok.no.changes':       'No changes — the vault was already synced.',
   'settings.sync.error.gis':           'Google Auth unavailable. Check your internet connection.',
   'settings.sync.error.popup':         'Popup blocked by browser. Disconnect and reconnect to authenticate.',
+  'settings.sync.error.popup.google':  'The browser blocked the Google window. Press the button again.',
   'settings.sync.error.mismatch':      'The vault at the provider was created with a different password. Cannot sync.',
   'settings.sync.error.connect.google':'Error connecting to Google Drive.',
   'settings.sync.error.sync.google':   'Error syncing with Google Drive.',

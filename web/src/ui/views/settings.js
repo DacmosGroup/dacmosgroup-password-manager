@@ -27,7 +27,10 @@ import {
   establecerClave, limpiarSesion,
   establecerCredenciales,
 } from '../../storage/session.js'
-import { conectar as conectarGoogle, desconectar as desconectarGoogle } from '../../auth/google-auth.js'
+import {
+  conectar as conectarGoogle, desconectar as desconectarGoogle,
+  precargarGoogle, precargarAlAcercarse,
+} from '../../auth/google-auth.js'
 import { conectar as conectarMicrosoft, desconectar as desconectarMicrosoft, estaConectado as estaConectadoMicrosoft } from '../../auth/microsoft-auth.js'
 import { GoogleDriveAdapter }  from '../../sync/google-drive-adapter.js'
 import { OneDriveAdapter }     from '../../sync/onedrive-adapter.js'
@@ -604,6 +607,11 @@ export async function montar(contenedor) {
   inicializarWizardImportCSV(contenedor)
 
   // ── Sync Google Drive ──
+  // NET-2: el cliente de Google se descarga solo si ya se usa este proveedor
+  // o si el usuario va a pulsar "Conectar"
+  if (!nativo && estaConectadoGoogle) precargarGoogle()
+  precargarAlAcercarse(contenedor.querySelector('#btn-conectar-google'))
+
   contenedor.querySelector('#btn-conectar-google')?.addEventListener('click', async () => {
     const msgEl = contenedor.querySelector('#sync-msg')
     try {
@@ -986,7 +994,7 @@ function _mensajeSyncOk(resultado, proveedor) {
 function _mensajeErrorSync(err) {
   const msg = err?.message ?? ''
   if (msg === 'GOOGLE_GIS_TIMEOUT')    return t('settings.sync.error.gis')
-  if (msg.includes('popup_blocked'))   return t('settings.sync.error.popup')
+  if (msg.includes('popup_blocked'))   return t('settings.sync.error.popup.google')
   if (msg === 'MICROSOFT_POPUP_BLOQUEADO') return t('settings.sync.error.popup')
   if (msg === 'SYNC_MASTER_PASSWORD_MISMATCH') return t('settings.sync.error.mismatch')
   return null
