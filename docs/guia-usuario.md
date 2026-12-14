@@ -401,7 +401,8 @@ para hacer computacionalmente inviable un ataque de fuerza bruta.
   no sale del teléfono, salvo el backup que tú exportes. Compruébalo en Google Play → Acerca de esta app →
   Permisos, o al pie de Ajustes.
 - **PWA:** para cargarse y actualizarse, y para la sincronización si la activas. El cliente de inicio de
-  sesión de Google solo se descarga si usas la sincronización con Google Drive.
+  sesión de Google no se carga al abrir: se descarga cuando usas la sincronización con Google Drive o vas a
+  pulsar su botón.
 - **Extensión:** solo para la sincronización, si la activas, y al abrir Salud, para la consulta de
   contraseñas filtradas (solo viajan 5 caracteres del hash).
 
