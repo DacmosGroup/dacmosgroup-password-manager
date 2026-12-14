@@ -1,6 +1,6 @@
 # 🔐 Documento Técnico — Dacmos Password Manager
 
-**Baseline 0.6.x · Última actualización 2026-12-14 (§34 — NET-2 y UX-EDIT-1)** · antes 2026-12-09 (§34 — CSP-APK-1 y NET-1; D1-14 paso 4) · antes 2026-12-02 (§31 corrección de la nota AAB-1b y §33 — historia de firmas por release) · antes 2026-12-01 (§6 backup cifrado y §33 — IMP-1, IMP-2 y reglas de versión de los RC) · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
+**Baseline 0.6.x · Última actualización 2026-12-14 (§34 — NET-2, UX-EDIT-1 y UX-BKP-1)** · antes 2026-12-09 (§34 — CSP-APK-1 y NET-1; D1-14 paso 4) · antes 2026-12-02 (§31 corrección de la nota AAB-1b y §33 — historia de firmas por release) · antes 2026-12-01 (§6 backup cifrado y §33 — IMP-1, IMP-2 y reglas de versión de los RC) · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
 **DacmosGroup.co — Datos · Nube · Movilidad · Seguridad**
 
 > Este documento describe las decisiones de arquitectura, estándares de seguridad
@@ -3583,3 +3583,28 @@ del APK con la URL en una cadena, pero nada lo llama en nativo, y la CSP y la fa
   (Atrás o auto-bloqueo) lo cierra sin confirmar. La sesión se comprueba después del diálogo. Es la base para UX-2.
 - Extension: `confirm()`, que Chrome ya muestra en el idioma del navegador.
 - La tarjeta de la lista lleva una flecha (`.card__chevron`) como pista de que se toca para editar.
+
+### UX-BKP-1 — recordatorio de backup en Android (2026-12-14)
+
+En Android no hay sync (SY-1): sin un backup fuera del teléfono, perderlo es perder la bóveda. Gate ligero aprobado con
+condiciones; umbral y textos decididos por el PO. Solo Android: la PWA y la Extension no cambian.
+
+- **Dato nuevo:** `backupEstado = { ultimo, pospuestoHasta }` en IndexedDB, fuera del cifrado. Son dos fechas sin
+  secretos: no salen del dispositivo ni entran en el backup. No va dentro de `config` porque Ajustes reescribe ese
+  objeto con la copia que leyó al abrirse.
+- **Regla:** `web/src/backup/backup-reminder.js`, módulo puro sin imports (`tests/backup-reminder.test.mjs`). Avisa
+  si no hay un backup registrado, o si pasaron 14 días **y** alguna credencial tiene un `modificado` posterior. Borrar
+  no avisa. "Ahora no" pospone 7 días; no se puede descartar para siempre (`bannerPersistenciaVisto` ya no aplica en
+  Android). Las fechas a más de 24 h en el futuro no son válidas, igual que en `fusion.js`.
+
+| Acción | ¿Cuenta como backup? |
+|---|---|
+| Exportar el backup cifrado y Android confirma la escritura | Sí, con la `fecha` del archivo |
+| Cancelar el selector, o un fallo al escribir | No |
+| Exportar CSV | No: va en claro y no restaura la bóveda completa |
+| Importar un backup en una bóveda vacía | Sí, con la `fecha` del backup |
+| Importar sobre una bóveda con datos | No |
+| Cambiar la contraseña maestra | Borra el registro: los backups anteriores abren con la contraseña anterior |
+
+- **Textos:** "exportado", no "a salvo": Android confirma que el archivo se escribió, no que quedó fuera del teléfono. Y
+  "sin registro", no "nunca": quien actualiza pudo haber exportado antes de que la app guardara la fecha.
