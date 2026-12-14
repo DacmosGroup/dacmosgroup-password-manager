@@ -9,6 +9,8 @@
 >   diseño el 2026-12-09.
 > - **UX-PWD-1** y **UX-PWD-2** (feedback de PS-2): medidor de fuerza al escribir y aviso de contraseña reutilizada.
 >   **Necesitan el gate** antes del Planning (cómo se mide la fuerza; avisar o bloquear).
+> - **UX-BKP-1** (recordatorio de backup, gate ligero) y **UX-EDIT-1** (confirmar al cambiar una contraseña): feedback final
+>   de PS-2, 2026-12-14.
 > - **A11Y-1**: lector de pantalla (TalkBack y VoiceOver).
 > - **LOG-1**, **DEP-1**: pueden esperar.
 >
