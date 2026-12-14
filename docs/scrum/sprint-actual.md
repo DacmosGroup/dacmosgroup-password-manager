@@ -63,7 +63,7 @@ DoD general del `README.md`: verificar el APK que **entrega** cada canal y proba
 ## Standup log
 
 ```
-2026-12-14 — Hecho (entre sprints, OK del PO): UX-EDIT-1 (c3539b2) y NET-2 (38173e3) en feature/ux-edit-1-net-2; npm test 33/33 y recorrido en Chrome de escritorio con datos ficticios; gate de UX-BKP-1 aprobado con condiciones. Siguiente: pedir producción en Play (PO); después, preview de la rama, prueba con cuenta de Google real, Safari/iPhone, Extension y teléfono; Planning del Sprint 8. Bloqueos: ninguno de dev.
+2026-12-14 — Hecho (entre sprints, OK del PO): UX-EDIT-1 (c3539b2) y NET-2 (38173e3) en feature/ux-edit-1-net-2; npm test 33/33 y recorrido en Chrome de escritorio con datos ficticios; gate de UX-BKP-1 aprobado con condiciones. Siguiente: pedir producción en Play (PO); después, preview de la rama, inicio de sesión real de Google en local (el preview no lo admite), Safari/iPhone, Extension y teléfono; Planning del Sprint 8. Bloqueos: ninguno de dev.
 2026-12-11 — Sprint 7 cerrado con el Goal ✅ cumplido (PO): CSP-APK-1 y NET-1 aceptados; 0.6.5 en la PWA, en la interna y en la Alpha de Play (vc 12) y en GitHub Releases. La política del sitio y la ficha de Play pasan a la publicación en producción. IOS-ZOOM-1 ✅ (iPhone, 0.6.5). Siguiente: pedir producción ≈ 15-dic; Planning del Sprint 8 (PO); UX-PWD-1/2 piden el gate. Bloqueos: ninguno de dev.
 ```
 
