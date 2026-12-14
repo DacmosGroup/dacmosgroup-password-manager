@@ -378,6 +378,14 @@ textarea.input {
   font-weight: 600;
 }
 
+/* UX-EDIT-1: pista de que la tarjeta se toca para editarla */
+.card__chevron {
+  flex-shrink: 0;
+  color: var(--color-text-secondary, #888);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
 .card__info {
   flex: 1;
   min-width: 0;

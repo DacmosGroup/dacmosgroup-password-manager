@@ -100,6 +100,7 @@ workbox.precaching.precacheAndRoute([
   { url: '/src/sync/onedrive-adapter.js',                    revision: SW_DEPLOY_ID },
   { url: '/src/sync/storage-adapter.js',                     revision: SW_DEPLOY_ID },
   { url: '/src/sync/sync-manager.js',                        revision: SW_DEPLOY_ID },
+  { url: '/src/ui/components/confirm-dialog.js',             revision: SW_DEPLOY_ID },
   { url: '/src/ui/components/swipe-card.js',                 revision: SW_DEPLOY_ID },
   { url: '/src/ui/layout/nav-bottom.js',                     revision: SW_DEPLOY_ID },
   { url: '/src/ui/onboarding/pwa-install.js',                revision: SW_DEPLOY_ID },

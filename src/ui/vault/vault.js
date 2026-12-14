@@ -555,6 +555,13 @@ async function guardarCredencial() {
     return
   }
 
+  // UX-EDIT-1: confirmar solo si cambió la contraseña; la anterior no se conserva
+  if (credencialEditando && tipoActivo === TIPO_LOGIN) {
+    const previa = credenciales.find(c => c.id === credencialEditando)
+    if (previa?.password && previa.password !== datos.password &&
+        !confirm(t('vault.cred_password_confirm', { name: obtenerTituloLista(previa) }))) return
+  }
+
   const ahora = new Date().toISOString()
 
   if (credencialEditando) {

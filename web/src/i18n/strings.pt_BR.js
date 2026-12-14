@@ -181,6 +181,8 @@ export const strings = {
   'credform.placeholder.identity':   'Tipo "Identidade" disponível em versão futura.',
   'credform.error.no.site':          'O nome do site é obrigatório.',
   'credform.error.save':             'Erro ao salvar. Tente novamente.',
+  'credform.confirm.password':       'Alterar a senha de "{name}"? Não será possível recuperar a anterior.',
+  'credform.confirm.password.btn':   'Alterar',
   'credform.error.delete':           'Erro ao excluir. Tente novamente.',
 
   // ── Configurações — Idioma ────────────────────────────────────────────────

@@ -162,6 +162,7 @@ function _renderLista(contenedor, credenciales, filtro) {
                     aria-label="${t('vault.totp.copy')}" title="${t('vault.totp.copy')}">📋</button>
           </div>` : ''}
         </div>
+        <span class="card__chevron" aria-hidden="true">›</span>
       </div>
       <div class="card__acciones" aria-hidden="true">
         <button class="card__accion card__accion--editar"  type="button">${t('common.edit.title')}</button>

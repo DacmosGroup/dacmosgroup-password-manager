@@ -20,6 +20,7 @@ import {
 import { navegar, atras, obtenerEstado } from '../router.js'
 import { escapeHtml }           from '../../utils/escape.js'
 import { t }                    from '../../i18n/i18n.js'
+import { confirmarDialogo }     from '../components/confirm-dialog.js'
 
 // ── Generador de contraseñas inline ──
 // Sin dependencias externas. Rejection sampling para eliminar sesgo estadístico.
@@ -308,6 +309,22 @@ export async function montar(contenedor) {
       return
     }
 
+    // UX-EDIT-1: confirmar solo si cambió la contraseña; la anterior no se conserva
+    if (esEdicion) {
+      const guardada = obtenerCredenciales().find(c => c.id === credencial.id)
+      if (guardada?.password && guardada.password !== inputPass.value) {
+        btnGuardar.disabled = true  // evita un segundo submit con el diálogo abierto
+        const confirmado = await confirmarDialogo({
+          mensaje:  t('credform.confirm.password', { name: guardada.sitio || t('vault.card.fallback') }),
+          aceptar:  t('credform.confirm.password.btn'),
+          cancelar: t('common.cancel'),
+        })
+        btnGuardar.disabled = false
+        if (!confirmado) return
+      }
+    }
+
+    // Después del diálogo: la sesión pudo bloquearse mientras estaba abierto
     const clave = obtenerClave()
     if (!clave) {
       await navegar('#/unlock')
