@@ -96,7 +96,14 @@ export const strings = {
 
   // ── Cofre ─────────────────────────────────────────────────────────────────
   'vault.btn.new':             '+ Novo',
-  'vault.btn.install':         '📱 Adicionar ao início',
+  'vault.btn.install':         '📱 Instalar app',
+  'install.ios.aria':         'Instruções de instalação',
+  'install.ios.close':        'Fechar instruções',
+  'install.ios.intro':        'Para instalar o Dacmos PM no seu iPhone ou iPad, siga estes passos no Safari:',
+  'install.ios.step1':        '<strong>Toque no botão Compartilhar</strong>: o ícone de quadrado com uma seta para cima na barra do Safari.',
+  'install.ios.step2':        'Role o menu e toque em <strong>"Adicionar à Tela de Início"</strong>.',
+  'install.ios.step3':        'Toque em <strong>"Adicionar"</strong> no canto superior direito para confirmar.',
+  'install.ios.note':         'Depois de instalado, o Dacmos PM funciona como qualquer outro aplicativo: sem a barra do Safari e com acesso ao seu cofre sem conexão.',
   'vault.search.placeholder':  'Buscar por site ou usuário...',
   'vault.empty.text':          'Seu cofre está vazio. Adicione sua primeira credencial.',
   'vault.no.results':          'Sem resultados para "{term}"',

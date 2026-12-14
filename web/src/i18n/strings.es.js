@@ -96,7 +96,14 @@ export const strings = {
 
   // ── Vault ─────────────────────────────────────────────────────────────────
   'vault.btn.new':             '+ Nueva',
-  'vault.btn.install':         '📱 Añadir al inicio',
+  'vault.btn.install':         '📱 Instalar app',
+  'install.ios.aria':         'Instrucciones de instalación',
+  'install.ios.close':        'Cerrar instrucciones',
+  'install.ios.intro':        'Para instalar Dacmos PM en tu iPhone o iPad, sigue estos pasos en Safari:',
+  'install.ios.step1':        '<strong>Toca el botón Compartir</strong>: el ícono de cuadrado con flecha hacia arriba en la barra de Safari.',
+  'install.ios.step2':        'Desplázate en el menú y toca <strong>"Añadir a pantalla de inicio"</strong> o "Agregar a inicio".',
+  'install.ios.step3':        'Toca <strong>"Añadir"</strong> o "Agregar" en la esquina superior derecha para confirmar.',
+  'install.ios.note':         'Una vez instalada, Dacmos PM funciona como cualquier otra aplicación: sin barra de Safari y con acceso a tu bóveda sin conexión.',
   'vault.search.placeholder':  'Buscar por sitio o usuario...',
   'vault.empty.text':          'Tu bóveda está vacía. Añade tu primera credencial.',
   'vault.no.results':          'Sin resultados para "{term}"',

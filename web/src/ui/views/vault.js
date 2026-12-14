@@ -108,7 +108,11 @@ export async function montar(contenedor) {
   // ── Botón de instalación PWA ──
   if (estaInstalable()) {
     btnInstalar.classList.remove('oculto')
-    btnInstalar.addEventListener('click', () => instalar())
+    btnInstalar.addEventListener('click', async () => {
+      try { await instalar() } catch (_) { /* el navegador no mostró el diálogo */ }
+      // UX-INST-1: usado el aviso de Chrome, el botón ya no haría nada
+      btnInstalar.classList.toggle('oculto', !estaInstalable())
+    })
   }
 
   // ── Banner de persistencia (F4.5) ──

@@ -96,7 +96,14 @@ export const strings = {
 
   // ── Vault ─────────────────────────────────────────────────────────────────
   'vault.btn.new':             '+ New',
-  'vault.btn.install':         '📱 Add to home',
+  'vault.btn.install':         '📱 Install app',
+  'install.ios.aria':         'Installation instructions',
+  'install.ios.close':        'Close instructions',
+  'install.ios.intro':        'To install Dacmos PM on your iPhone or iPad, follow these steps in Safari:',
+  'install.ios.step1':        '<strong>Tap the Share button</strong>: the square icon with an arrow pointing up in the Safari toolbar.',
+  'install.ios.step2':        'Scroll down the menu and tap <strong>"Add to Home Screen"</strong>.',
+  'install.ios.step3':        'Tap <strong>"Add"</strong> in the top right corner to confirm.',
+  'install.ios.note':         'Once installed, Dacmos PM works like any other app: no Safari toolbar, and your vault is available offline.',
   'vault.search.placeholder':  'Search by site or username...',
   'vault.empty.text':          'Your vault is empty. Add your first credential.',
   'vault.no.results':          'No results for "{term}"',

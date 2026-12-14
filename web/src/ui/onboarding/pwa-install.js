@@ -1,5 +1,5 @@
 /**
- * pwa-install.js — Lógica de "Agregar al Home Screen" (F4.4)
+ * pwa-install.js — Lógica de "Instalar app" (F4.4)
  *
  * Dos caminos según plataforma:
  *   Chrome Android/Desktop: captura beforeinstallprompt → muestra prompt nativo
@@ -12,6 +12,8 @@
  * load para capturar beforeinstallprompt antes de cualquier interacción del usuario.
  * El evento solo se dispara una vez y no se repite si se pierde.
  */
+
+import { t } from '../../i18n/i18n.js'
 
 // Evento beforeinstallprompt capturado para uso diferido
 let _promptDiferido = null
@@ -61,10 +63,12 @@ export function estaInstalable() {
  */
 export async function instalar() {
   if (_promptDiferido) {
-    await _promptDiferido.prompt()
-    const { outcome } = await _promptDiferido.userChoice
-    // El evento no es reutilizable — limpiar la referencia
+    // El evento no es reutilizable — limpiar la referencia antes de usarlo,
+    // para que un segundo clic no llame a prompt() otra vez
+    const evento = _promptDiferido
     _promptDiferido = null
+    await evento.prompt()
+    const { outcome } = await evento.userChoice
     return outcome === 'accepted'
   }
 
@@ -86,34 +90,19 @@ function _mostrarOverlayIos() {
   overlay.className = 'overlay-install'
   overlay.setAttribute('role', 'dialog')
   overlay.setAttribute('aria-modal', 'true')
-  overlay.setAttribute('aria-label', 'Instrucciones de instalación')
+  overlay.setAttribute('aria-label', t('install.ios.aria'))
 
   overlay.innerHTML = `
     <div class="overlay-install__panel">
-      <button class="overlay-install__cerrar" aria-label="Cerrar instrucciones">✕</button>
-      <h2 class="overlay-install__titulo">📱 Agregar al Home Screen</h2>
-      <p class="overlay-install__intro">
-        Para instalar Dacmos PM en tu iPhone o iPad, sigue estos pasos en Safari:
-      </p>
+      <button class="overlay-install__cerrar" aria-label="${t('install.ios.close')}">✕</button>
+      <h2 class="overlay-install__titulo">${t('vault.btn.install')}</h2>
+      <p class="overlay-install__intro">${t('install.ios.intro')}</p>
       <ol class="overlay-install__pasos">
-        <li>
-          <strong>Toca el botón Compartir</strong>
-          — el ícono de cuadrado con flecha hacia arriba
-          en la barra inferior de Safari
-        </li>
-        <li>
-          Desplázate en el menú y toca
-          <strong>"Añadir a pantalla de inicio"</strong>
-        </li>
-        <li>
-          Toca <strong>"Añadir"</strong>
-          en la esquina superior derecha para confirmar
-        </li>
+        <li>${t('install.ios.step1')}</li>
+        <li>${t('install.ios.step2')}</li>
+        <li>${t('install.ios.step3')}</li>
       </ol>
-      <p class="overlay-install__nota">
-        Una vez instalada, Dacmos PM funciona como cualquier otra aplicación:
-        sin barra de Safari, con acceso offline a tu vault.
-      </p>
+      <p class="overlay-install__nota">${t('install.ios.note')}</p>
     </div>`
 
   document.body.appendChild(overlay)
