@@ -18,7 +18,7 @@ import {
   obtenerCredenciales, establecerCredenciales,
 } from '../../storage/session.js'
 import { activarSwipe }         from '../components/swipe-card.js'
-import { estaInstalable, instalar } from '../onboarding/pwa-install.js'
+import { estaInstalable, instalar, alCambiarInstalable } from '../onboarding/pwa-install.js'
 import { navegar }              from '../router.js'
 import { escapeHtml }           from '../../utils/escape.js'
 import { generarCodigo, segundosRestantes } from '../../crypto/totp.js'
@@ -106,14 +106,15 @@ export async function montar(contenedor) {
   const btnInstalar  = contenedor.querySelector('#btn-instalar')
 
   // ── Botón de instalación PWA ──
-  if (estaInstalable()) {
-    btnInstalar.classList.remove('oculto')
-    btnInstalar.addEventListener('click', async () => {
-      try { await instalar() } catch (_) { /* el navegador no mostró el diálogo */ }
-      // UX-INST-1: usado el aviso de Chrome, el botón ya no haría nada
-      btnInstalar.classList.toggle('oculto', !estaInstalable())
-    })
-  }
+  // UX-INST-1: el aviso de Chrome puede llegar después de montar la vista, y una
+  // vez usado el botón ya no haría nada: se vuelve a evaluar en cada cambio
+  const actualizarInstalar = () => btnInstalar.classList.toggle('oculto', !estaInstalable())
+  btnInstalar.addEventListener('click', async () => {
+    try { await instalar() } catch (_) { /* el navegador no mostró el diálogo */ }
+    actualizarInstalar()
+  })
+  alCambiarInstalable(actualizarInstalar)
+  actualizarInstalar()
 
   // ── Banner de persistencia (F4.5) ──
   if (mostrarBanner) {

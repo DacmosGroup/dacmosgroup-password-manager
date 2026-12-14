@@ -8,9 +8,10 @@
  * iOS Safari no implementa beforeinstallprompt — la instalación requiere
  * que el usuario use el menú Compartir de Safari manualmente.
  *
- * IMPORTANTE: inicializarPwaInstall() debe llamarse desde app.js en el evento
- * load para capturar beforeinstallprompt antes de cualquier interacción del usuario.
- * El evento solo se dispara una vez y no se repite si se pierde.
+ * IMPORTANTE: app.js llama a inicializarPwaInstall() al cargar el módulo, sin
+ * esperar a 'load' ni a ningún await: Chrome lanza beforeinstallprompt cuando
+ * quiere, una sola vez, y si nadie escucha todavía el botón no sale en toda la
+ * visita (UX-INST-1).
  */
 
 import { t } from '../../i18n/i18n.js'
@@ -20,6 +21,10 @@ let _promptDiferido = null
 
 // Flag para evitar registrar el listener más de una vez
 let _inicializado = false
+
+// Vista que quiere saber cuándo cambia estaInstalable(). Solo una: la bóveda
+// sustituye la anterior cada vez que se monta, así que no se acumulan.
+let _alCambiar = null
 
 /**
  * Inicializa el módulo: registra el listener de beforeinstallprompt.
@@ -33,7 +38,23 @@ export function inicializarPwaInstall() {
     // Prevenir el mini-infobar automático de Chrome
     e.preventDefault()
     _promptDiferido = e
+    _alCambiar?.()
   })
+
+  // Instalada por otra vía (el ícono de la barra de direcciones): ya no hay nada que ofrecer
+  window.addEventListener('appinstalled', () => {
+    _promptDiferido = null
+    _alCambiar?.()
+  })
+}
+
+/**
+ * Registra la función que se llama cuando cambia estaInstalable(), porque el
+ * aviso de Chrome puede llegar con la vista ya montada. Sustituye a la anterior.
+ * @param {() => void} fn
+ */
+export function alCambiarInstalable(fn) {
+  _alCambiar = fn
 }
 
 // ── Detección de iOS Safari ──
