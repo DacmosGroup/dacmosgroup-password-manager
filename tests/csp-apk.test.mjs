@@ -19,10 +19,12 @@ import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-import { POLICY, META_CSP, ANCLA_CHARSET, TAG_GIS, transformarIndex } from '../tools/android/csp-apk.mjs'
+import { POLICY, META_CSP, ANCLA_CHARSET, transformarIndex } from '../tools/android/csp-apk.mjs'
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url))
 const INDEX_PWA = readFileSync(join(RAIZ, 'web', 'index.html'), 'utf8')
+const TAG_GIS = '<script src="https://accounts.google.com/gsi/client" async></script>'
+const conScript = tag => INDEX_PWA.replace('</body>', `  ${tag}\n</body>`)
 const HOOK = join(RAIZ, 'scripts', 'android-postcopy.mjs')
 
 const contar = (texto, sub) => texto.split(sub).length - 1
@@ -84,24 +86,25 @@ test('el index.html del APK no carga el cliente de Google ni scripts externos', 
   assert.doesNotMatch(apk, /<script[^>]+src=["']?https?:/i)
 })
 
-test('fuera de la meta y del tag de Google, el index.html del APK es igual al de la PWA', () => {
+test('fuera de la meta, el index.html del APK es igual al de la PWA', () => {
   const eol = INDEX_PWA.includes('\r\n') ? '\r\n' : '\n'
   const apk = transformarIndex(INDEX_PWA).split(eol).filter(l => !l.includes(META_CSP)).join(eol)
-  const pwa = INDEX_PWA.split(eol).filter(l => l.trim() !== TAG_GIS).join(eol)
-  assert.equal(apk, pwa)
+  assert.equal(apk, INDEX_PWA)
 })
 
-test('la PWA no cambia: web/index.html no trae CSP en una meta y sigue cargando el cliente de Google', () => {
+test('NET-2: web/index.html no trae CSP en una meta, ni scripts externos, ni el cliente de Google', () => {
   assert.ok(!INDEX_PWA.includes('Content-Security-Policy'))
-  assert.equal(contar(INDEX_PWA, TAG_GIS), 1)
+  assert.ok(!INDEX_PWA.includes('accounts.google.com'))
+  assert.doesNotMatch(INDEX_PWA, /<script[^>]+src\s*=\s*["']?\s*(?:https?:)?\/\//i)
 })
 
-test('la transformación falla cerrado si un ancla falta o está duplicada', () => {
+test('la transformación falla cerrado si el ancla falta o se repite, o si hay un script externo', () => {
   assert.throws(() => transformarIndex(INDEX_PWA.replace(ANCLA_CHARSET, '<meta charset="utf-8">')), /charset/)
   assert.throws(() => transformarIndex(INDEX_PWA.replace(ANCLA_CHARSET, ANCLA_CHARSET + '\n' + ANCLA_CHARSET)), /charset/)
-  assert.throws(() => transformarIndex(INDEX_PWA.replace(TAG_GIS, '')), /Google Identity Services/)
-  assert.throws(() => transformarIndex(INDEX_PWA.replace(TAG_GIS, TAG_GIS + '\n' + TAG_GIS)), /Google Identity Services/)
-  assert.throws(() => transformarIndex(transformarIndex(INDEX_PWA)), /CSP|Google Identity Services/)
+  for (const tag of [TAG_GIS, '<script src="http://ejemplo.com/a.js"></script>', "<script async src='//ejemplo.com/a.js'></script>"]) {
+    assert.throws(() => transformarIndex(conScript(tag)), /scripts externos/)
+  }
+  assert.throws(() => transformarIndex(transformarIndex(INDEX_PWA)), /ya trae una CSP/)
 })
 
 test('la transformación respeta CRLF', () => {
@@ -162,8 +165,8 @@ test('hook en otra plataforma: no toca nada', () => {
   }
 })
 
-test('hook en android con un index.html sin las anclas: sale con error (cap sync falla)', () => {
-  const { raiz } = carpetaDePrueba(INDEX_PWA.replace(TAG_GIS, ''))
+test('hook en android con un script externo en index.html: sale con error (cap sync falla)', () => {
+  const { raiz } = carpetaDePrueba(conScript(TAG_GIS))
   try {
     const r = correrHook(raiz, 'android')
     assert.notEqual(r.status, 0)

@@ -96,7 +96,14 @@ export const strings = {
 
   // ── Vault ─────────────────────────────────────────────────────────────────
   'vault.btn.new':             '+ Nueva',
-  'vault.btn.install':         '📱 Añadir al inicio',
+  'vault.btn.install':         '📱 Instalar app',
+  'install.ios.aria':         'Instrucciones de instalación',
+  'install.ios.close':        'Cerrar instrucciones',
+  'install.ios.intro':        'Para instalar Dacmos PM en tu iPhone o iPad, sigue estos pasos en Safari:',
+  'install.ios.step1':        '<strong>Toca el botón Compartir</strong>: el ícono de cuadrado con flecha hacia arriba en la barra de Safari.',
+  'install.ios.step2':        'Desplázate en el menú y toca <strong>"Añadir a pantalla de inicio"</strong> o "Agregar a inicio".',
+  'install.ios.step3':        'Toca <strong>"Añadir"</strong> o "Agregar" en la esquina superior derecha para confirmar.',
+  'install.ios.note':         'Una vez instalada, Dacmos PM funciona como cualquier otra aplicación: sin barra de Safari y con acceso a tu bóveda sin conexión.',
   'vault.search.placeholder':  'Buscar por sitio o usuario...',
   'vault.empty.text':          'Tu bóveda está vacía. Añade tu primera credencial.',
   'vault.no.results':          'Sin resultados para "{term}"',
@@ -108,6 +115,8 @@ export const strings = {
   'vault.banner.close':        'Cerrar aviso',
   'vault.banner.native':       '⚠️ Tu bóveda vive solo en este teléfono. Si desinstalas la app, borras sus datos o pierdes el teléfono, se pierde. Al cambiar de teléfono tampoco pasa solo: exporta un backup cifrado y guárdalo fuera del teléfono.',
   'vault.banner.export.link':  'Exportar backup',
+  'vault.banner.backup.old':   '⚠️ Tu último backup exportado es de hace {dias} días y la bóveda cambió desde entonces. Exporta uno nuevo y guárdalo fuera del teléfono.',
+  'vault.banner.backup.later': 'Ahora no',
 
   // ── PWA (Service Worker) ──────────────────────────────────────────────────
   'pwa.update.text': 'Nueva versión disponible.',
@@ -181,6 +190,8 @@ export const strings = {
   'credform.placeholder.identity':   'Tipo "Identidad" disponible en versión futura.',
   'credform.error.no.site':          'El nombre del sitio es obligatorio.',
   'credform.error.save':             'Error al guardar. Intenta de nuevo.',
+  'credform.confirm.password':       '¿Cambiar la contraseña de "{name}"? La anterior no se podrá recuperar.',
+  'credform.confirm.password.btn':   'Cambiar',
   'credform.error.delete':           'Error al eliminar. Intenta de nuevo.',
 
   // ── Configuración — Idioma ────────────────────────────────────────────────
@@ -234,6 +245,10 @@ export const strings = {
   // ── Configuración — Backup ────────────────────────────────────────────────
   'settings.backup.export.title':       'Exportar backup',
   'settings.backup.export.desc':        'Descarga un archivo cifrado con tu bóveda completa',
+  'settings.backup.last.none':          'Último backup exportado: sin registro',
+  'settings.backup.last.today':         'Último backup exportado: hoy',
+  'settings.backup.last.yesterday':     'Último backup exportado: ayer',
+  'settings.backup.last.days':          'Último backup exportado: hace {dias} días',
   'settings.backup.import.title':       'Importar backup',
   'settings.backup.import.desc':        'Restaura una bóveda desde un archivo de backup',
   'settings.backup.pass.export.prompt': 'Ingresa tu contraseña maestra. Así confirmas que la recuerdas: sin ella, este backup no se puede abrir.',
@@ -316,6 +331,7 @@ export const strings = {
   'settings.sync.ok.no.changes':       'Sin cambios — la bóveda ya estaba sincronizada.',
   'settings.sync.error.gis':           'Google Auth no disponible. Comprueba tu conexión a internet.',
   'settings.sync.error.popup':         'Popup bloqueado por el navegador. Desconecta y vuelve a conectar para autenticarte.',
+  'settings.sync.error.popup.google':  'El navegador bloqueó la ventana de Google. Pulsa el botón otra vez.',
   'settings.sync.error.mismatch':      'La bóveda en el proveedor fue creada con una contraseña diferente. No es posible sincronizar.',
   'settings.sync.error.connect.google':'Error al conectar con Google Drive.',
   'settings.sync.error.sync.google':   'Error al sincronizar con Google Drive.',

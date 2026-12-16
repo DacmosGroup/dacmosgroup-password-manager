@@ -9,9 +9,9 @@
 // libera esta memoria y el token desaparece — comportamiento idéntico
 // al de la extensión Chrome cuando el service worker se reinicia.
 //
-// GIS carga via <script async> en index.html. Este módulo expone
-// una promesa interna (_gisListo) que resuelve cuando window.google
-// está disponible, evitando condiciones de carrera.
+// NET-2: GIS no se carga al abrir la PWA. Este módulo inyecta el script
+// la primera vez que se usa el sync de Google (_cargarGis), o un poco
+// antes, cuando el usuario va a pulsar el botón (precargarGoogle).
 // ============================================================
 
 // ── Configuración ──
@@ -21,6 +21,8 @@
 // Ver docs/f4.3-oauth-setup.md para el paso a paso de registro.
 const CLIENT_ID = '386629612056-g253j3h0f4iahkqeavhqbbvquc7sa2q1.apps.googleusercontent.com'
 const SCOPES    = 'https://www.googleapis.com/auth/drive.appdata'
+const GIS_URL   = 'https://accounts.google.com/gsi/client'
+const GIS_TIMEOUT_MS = 10_000
 
 // ── Estado interno del módulo ──
 // DECISIÓN DE SEGURIDAD: ninguna de estas variables se persiste fuera
@@ -29,53 +31,49 @@ const SCOPES    = 'https://www.googleapis.com/auth/drive.appdata'
 let _accessToken = null  // token activo o null si no hay sesión
 let _expiraEn    = 0     // Date.now() (ms) en que expira el token actual
 let _tokenClient = null  // instancia GIS Token Client (singleton)
+let _cargaGis    = null  // carga de GIS en curso (null si no hay o si falló)
+let _alFallar    = null  // rechazo de la solicitud de token en curso
 
-// ── Promesa de carga de GIS ──
-// GIS se carga con <script async> en index.html — puede no estar listo
-// cuando este módulo se importa. _gisListo resuelve cuando
-// window.google.accounts.oauth2 está disponible.
-//
-// Timeout de 10 segundos: si GIS no carga (CDN caído, ad-blocker,
-// firewall corporativo), rechaza con GOOGLE_GIS_TIMEOUT en lugar de
-// colgar indefinidamente. Los callers (obtenerToken, conectar, desconectar)
-// recibirán el rechazo y la UI podrá mostrar un mensaje accionable.
-const _gisListo = new Promise((resolve, reject) => {
-  // Caso rápido: GIS ya cargó antes de que este módulo se importara
-  if (typeof window !== 'undefined' && window.google?.accounts?.oauth2) {
-    resolve()
-    return
-  }
+// ── Carga de GIS bajo demanda (NET-2) ──
+// Una sola descarga a la vez. Si falla (sin red, bloqueador, firewall) o
+// tarda más de 10 segundos, rechaza con GOOGLE_GIS_TIMEOUT, retira el
+// <script> y olvida la promesa: el siguiente intento vuelve a descargar.
+function _cargarGis() {
+  if (window.google?.accounts?.oauth2) return Promise.resolve()
+  if (_cargaGis) return _cargaGis
 
-  // cancelado: flag compartido entre el timer y el rAF loop.
-  // Cuando el timer se dispara, el loop de polling lee cancelado = true
-  // y se detiene sin llamar resolve().
-  let cancelado = false
+  _cargaGis = new Promise((resolve, reject) => {
+    const script = document.createElement('script')
 
-  const timer = setTimeout(() => {
-    cancelado = true
-    reject(new Error('GOOGLE_GIS_TIMEOUT'))
-  }, 10_000)
+    const fallar = () => {
+      clearTimeout(timer)
+      script.onload = script.onerror = null
+      script.remove()
+      _cargaGis = null
+      reject(new Error('GOOGLE_GIS_TIMEOUT'))
+    }
+    const timer = setTimeout(fallar, GIS_TIMEOUT_MS)
 
-  // Polling liviano con requestAnimationFrame — no bloquea el hilo principal.
-  // clearTimeout() cancela el timer si GIS carga antes del límite.
-  const verificar = () => {
-    if (cancelado) return
-    if (window.google?.accounts?.oauth2) {
+    script.onload = () => {
+      if (!window.google?.accounts?.oauth2) return fallar()
       clearTimeout(timer)
       resolve()
-    } else {
-      requestAnimationFrame(verificar)
     }
-  }
-  requestAnimationFrame(verificar)
-})
+    script.onerror = fallar
+    script.async   = true
+    script.src     = GIS_URL
+    document.head.appendChild(script)
+  })
+
+  return _cargaGis
+}
 
 // ── Inicialización del Token Client (singleton) ──
 // initTokenClient() debe llamarse solo una vez. El callback se
 // sobreescribe en cada llamada a _solicitarToken() para envolver
 // la operación en una Promise.
 async function _obtenerTokenClient() {
-  await _gisListo
+  await _cargarGis()
 
   if (_tokenClient) return _tokenClient
 
@@ -83,6 +81,11 @@ async function _obtenerTokenClient() {
     client_id: CLIENT_ID,
     scope:     SCOPES,
     callback:  () => {}, // se sobreescribe por llamada en _solicitarToken()
+    // Popup bloqueado o cerrado: GIS no llama a callback, solo a este
+    error_callback: (error) => {
+      const codigo = error?.type === 'popup_failed_to_open' ? 'popup_blocked' : (error?.type ?? 'unknown')
+      _alFallar?.(new Error(`GOOGLE_POPUP:${codigo}`))
+    },
   })
 
   return _tokenClient
@@ -96,6 +99,7 @@ async function _solicitarToken(opciones = {}) {
   const client = await _obtenerTokenClient()
 
   return new Promise((resolve, reject) => {
+    _alFallar = reject
     // Sobreescribir el callback para esta solicitud específica
     client.callback = (respuesta) => {
       if (respuesta.error) {
@@ -114,6 +118,20 @@ async function _solicitarToken(opciones = {}) {
 }
 
 // ── API PÚBLICA ──
+
+// Adelanta la carga de GIS cuando el usuario va a pulsar un botón de Google.
+// Si GIS ya está cargado al hacer clic, el popup se abre dentro del gesto y
+// el navegador no lo bloquea. Un fallo aquí no se muestra: el clic reintenta.
+export function precargarGoogle() {
+  _cargarGis().catch(() => {})
+}
+
+// Conecta precargarGoogle() a las señales previas al clic de un botón.
+export function precargarAlAcercarse(boton) {
+  for (const evento of ['pointerdown', 'touchstart', 'focus', 'mouseenter']) {
+    boton?.addEventListener(evento, precargarGoogle, { passive: true })
+  }
+}
 
 // Muestra el popup de login de Google.
 // Llamar solo desde la UI cuando el usuario hace clic en "Conectar" —
@@ -155,7 +173,7 @@ export async function desconectar() {
   _accessToken = null
   _expiraEn    = 0
 
-  await _gisListo
+  await _cargarGis()  // ya cargado: había un token
   google.accounts.oauth2.revoke(tokenARevoke, () => {
     // Callback vacío — revocación best-effort, no bloqueante
   })

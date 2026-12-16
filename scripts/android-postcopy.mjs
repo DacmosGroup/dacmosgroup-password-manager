@@ -5,8 +5,8 @@
 // plataforma (npx cap copy / npx cap sync), con CAPACITOR_PLATFORM_NAME
 // y CAPACITOR_ROOT_DIR en el entorno. Solo actúa en Android:
 //   1. Lee SIEMPRE web/index.html (no la copia), así es idempotente.
-//   2. Escribe el index.html del APK con la meta CSP y sin el cliente
-//      de Google Identity Services (tools/android/csp-apk.mjs).
+//   2. Escribe el index.html del APK con la meta CSP; falla si la página
+//      carga scripts externos (tools/android/csp-apk.mjs).
 //   3. Borra _headers y _redirects de los assets: son configuración de
 //      Cloudflare Pages que en el APK no se aplica.
 // Si algo falla sale con código 1 y `cap sync` falla (falla cerrado).

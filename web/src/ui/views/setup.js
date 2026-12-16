@@ -26,7 +26,7 @@ import { solicitarPersistencia } from '../../storage/persistence-manager.js'
 import { establecerClave, establecerCredenciales } from '../../storage/session.js'
 import { navegar }              from '../router.js'
 import { calcularEntropia }     from '../../health/password-health.js'
-import { conectar as conectarGoogle }              from '../../auth/google-auth.js'
+import { conectar as conectarGoogle, precargarAlAcercarse } from '../../auth/google-auth.js'
 import { conectar as conectarMicrosoft }           from '../../auth/microsoft-auth.js'
 import { GoogleDriveAdapter }   from '../../sync/google-drive-adapter.js'
 import { OneDriveAdapter }      from '../../sync/onedrive-adapter.js'
@@ -240,6 +240,7 @@ function _montarRestaurar(contenedor) {
     _montarEleccion(contenedor)
   })
 
+  precargarAlAcercarse(contenedor.querySelector('#btn-restore-google')) // NET-2
   contenedor.querySelector('#btn-restore-google').addEventListener('click', async () => {
     await _ejecutarRestore(contenedor, 'google-drive')
   })
@@ -317,7 +318,7 @@ async function _ejecutarRestore(contenedor, proveedor) {
       _mostrarError(errorEl, t('auth.setup.restore.error.cancelled'))
     else if (msg.includes('SYNC_MASTER_PASSWORD_MISMATCH'))
       _mostrarError(errorEl, t('auth.setup.restore.error.mismatch'))
-    else if (msg.includes('MICROSOFT_POPUP_BLOQUEADO'))
+    else if (msg.includes('MICROSOFT_POPUP_BLOQUEADO') || msg.includes('popup_blocked'))
       _mostrarError(errorEl, t('auth.setup.restore.error.popup'))
     else
       _mostrarError(errorEl, t('auth.setup.restore.error.generic'))

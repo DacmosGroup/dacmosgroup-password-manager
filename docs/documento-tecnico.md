@@ -1,6 +1,6 @@
 # 🔐 Documento Técnico — Dacmos Password Manager
 
-**Baseline 0.6.x · Última actualización 2026-12-09 (§34 — CSP-APK-1 y NET-1; D1-14 paso 4)** · antes 2026-12-02 (§31 corrección de la nota AAB-1b y §33 — historia de firmas por release) · antes 2026-12-01 (§6 backup cifrado y §33 — IMP-1, IMP-2 y reglas de versión de los RC) · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
+**Baseline 0.6.x · Última actualización 2026-12-14 (§34 — NET-2, UX-EDIT-1 y UX-BKP-1)** · antes 2026-12-09 (§34 — CSP-APK-1 y NET-1; D1-14 paso 4) · antes 2026-12-02 (§31 corrección de la nota AAB-1b y §33 — historia de firmas por release) · antes 2026-12-01 (§6 backup cifrado y §33 — IMP-1, IMP-2 y reglas de versión de los RC) · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
 **DacmosGroup.co — Datos · Nube · Movilidad · Seguridad**
 
 > Este documento describe las decisiones de arquitectura, estándares de seguridad
@@ -1412,7 +1412,7 @@ abstracta. Es necesario porque la PWA se sirve desde `web/` y el browser retorna
 
 | Directiva | Adición | Justificación |
 |---|---|---|
-| `script-src` | `https://accounts.google.com` | Tag `<script src=".../gsi/client">` en `index.html` |
+| `script-src` | `https://accounts.google.com` | Cliente de Google; desde NET-2 lo inyecta `google-auth.js` al usar el sync (§34) |
 | `connect-src` | `https://oauth2.googleapis.com` | `google.accounts.oauth2.revoke()` hace POST aquí |
 | `connect-src` | `https://login.microsoftonline.com` | MSAL fetch al token endpoint de Microsoft |
 
@@ -1423,7 +1423,7 @@ Sin `frame-src`: los popups OAuth son ventanas del browser, no iframes.
 
 | # | Riesgo | Severidad | Mitigación |
 |---|--------|-----------|------------|
-| R1 | GIS no cargado cuando se llama `obtenerToken()` | Medio | `_gisListo` Promise con rAF polling **y timeout de 10 segundos** — rechaza con `GOOGLE_GIS_TIMEOUT` si GIS no carga; evita cuelgue indefinido (fix v0.4.1) |
+| R1 | GIS no cargado cuando se llama `obtenerToken()` | Medio | `_cargarGis()` descarga GIS bajo demanda, **con timeout de 10 segundos** — rechaza con `GOOGLE_GIS_TIMEOUT` si no carga y permite reintentar (v0.4.1; NET-2, §34) |
 | R2 | Popup bloqueado por el browser | Medio | `conectar()` y `obtenerToken()` se llaman solo desde event handlers de usuario; errores `popup_blocked_by_browser` y `MICROSOFT_POPUP_BLOQUEADO` muestran mensaje accionable (fix v0.4.1) |
 | R3 | `CLIENT_ID` de Google como placeholder en código | Alto | `docs/f4.3-oauth-setup.md` documenta el paso de reemplazo; el placeholder es obvio |
 | R4 | Token de Google revocado externamente antes de `_expiraEn` | Bajo | 401 del servidor → `invalidarToken()` → `obtenerToken()` obtiene token fresco |
@@ -3499,7 +3499,7 @@ ningún origen externo.
 
 | Pieza | Qué hace |
 |---|---|
-| `tools/android/csp-apk.mjs` | Módulo puro (sin imports) con `POLICY` y `transformarIndex(html)`: inserta la meta justo después de `<meta charset>` y quita el tag del cliente de Google Identity Services (solo lo usa el sync de la PWA). Lanza un error si un ancla falta o está duplicada |
+| `tools/android/csp-apk.mjs` | Módulo puro (sin imports) con `POLICY` y `transformarIndex(html)`: inserta la meta justo después de `<meta charset>` y lanza un error si el ancla falta o está duplicada, o si la página carga un script externo (desde NET-2; antes quitaba el tag del cliente de Google) |
 | `scripts/android-postcopy.mjs` | Hook `capacitor:copy:after` (`package.json`). Solo actúa con `CAPACITOR_PLATFORM_NAME=android`. Lee siempre `web/index.html` (idempotente), escribe el `index.html` de los assets y borra `_headers` y `_redirects`. Si falla, sale con código 1 y `cap sync` falla |
 | `verificarCspApk` (`android/app/build.gradle`) | Corre antes de `preBuild`: el build falla si el `index.html` de los assets no tiene la meta exacta o contiene `accounts.google.com`. Lee `POLICY` del módulo (fuente única) |
 | `tests/csp-apk.test.mjs` | La política, la transformación sobre el `web/index.html` real, los casos que fallan cerrado y el hook de punta a punta en una carpeta temporal |
@@ -3526,8 +3526,8 @@ ningún origen externo.
   meta: una meta CSP solo rige lo que viene después.
 - `SystemBars` escribe los márgenes con `style.setProperty` (CSSOM), que `style-src` no bloquea (D1-15 sigue bien).
 
-**Ruido esperado en la consola de debug:** `GOOGLE_GIS_TIMEOUT` a los 10 s (`google-auth.js`), igual que en modo
-avión; y un aviso de `SystemBars` si escribe los márgenes antes de que exista el documento (lo repite después).
+**Ruido esperado en la consola de debug:** hasta 0.6.5, `GOOGLE_GIS_TIMEOUT` a los 10 s (desde NET-2 ya no: GIS no se
+carga al abrir); y un aviso de `SystemBars` si escribe los márgenes antes de que exista el documento (lo repite después).
 
 ### NET-1 — sin permiso de internet en Android
 
@@ -3554,6 +3554,57 @@ En el A33 (Android 16, WebView 158), con un build debug aparte (`applicationIdSu
   `script-src`.
 - **Además sin `INTERNET`:** la app abrió, desbloqueó con huella y exportó, y `chrome://inspect` siguió conectando.
 
-### Pendiente relacionado
+### NET-2 — el cliente de Google se carga solo al usar el sync (2026-12-14)
 
-**NET-2** (backlog): en la PWA, cargar el cliente de Google Identity Services solo al activar el sync de Google.
+**Decisión.** `web/index.html` ya no carga Google Identity Services (GIS). Lo inyecta `google-auth.js` cuando hace
+falta: quien no sincroniza con Google no contacta a Google al abrir la PWA. La CSP no cambia (`web/_headers` conserva
+`https://accounts.google.com` en `script-src`).
+
+| Pieza | Qué hace |
+|---|---|
+| `_cargarGis()` | Una sola descarga a la vez. Si el script falla o tarda más de 10 s, rechaza con `GOOGLE_GIS_TIMEOUT`, retira el `<script>` y permite otro intento |
+| `precargarAlAcercarse()` | Adelanta la descarga cuando el usuario va a pulsar "Conectar" (Ajustes) o "Google Drive" (restaurar en la primera configuración): el popup debe abrirse dentro del gesto del usuario o el navegador lo bloquea |
+| `precargarGoogle()` al montar Ajustes | Solo si el proveedor guardado ya es `google-drive`, y nunca en nativo |
+| `error_callback` | Popup bloqueado → "Pulsa el botón otra vez"; popup cerrado → termina con error y libera el botón |
+
+**Límite conocido.** Con una red muy lenta el primer clic puede quedar bloqueado; el segundo funciona porque GIS ya
+está cargado.
+
+**Efecto en el APK.** `transformarIndex` ya no quita ningún tag: falla si `web/index.html` carga un script externo o
+menciona `accounts.google.com`, y `tests/csp-apk.test.mjs` lo comprueba en cada push. `google-auth.js` sigue dentro
+del APK con la URL en una cadena, pero nada lo llama en nativo, y la CSP y la falta de `INTERNET` lo impedirían.
+
+### UX-EDIT-1 — confirmar al reemplazar una contraseña (2026-12-14)
+
+- Al guardar una edición se pregunta **solo si cambió una contraseña que ya existía**: la anterior no se conserva.
+  Editar otros campos, o añadir una contraseña donde no había, no pregunta.
+- PWA y Android: `web/src/ui/components/confirm-dialog.js`, porque Capacitor muestra en inglés los botones del
+  `confirm()` nativo. Los textos entran por `textContent`, el foco empieza en Cancelar, y un cambio de vista
+  (Atrás o auto-bloqueo) lo cierra sin confirmar. La sesión se comprueba después del diálogo. Es la base para UX-2.
+- Extension: `confirm()`, que Chrome ya muestra en el idioma del navegador.
+- La tarjeta de la lista lleva una flecha (`.card__chevron`) como pista de que se toca para editar.
+
+### UX-BKP-1 — recordatorio de backup en Android (2026-12-14)
+
+En Android no hay sync (SY-1): sin un backup fuera del teléfono, perderlo es perder la bóveda. Gate ligero aprobado con
+condiciones; umbral y textos decididos por el PO. Solo Android: la PWA y la Extension no cambian.
+
+- **Dato nuevo:** `backupEstado = { ultimo, pospuestoHasta }` en IndexedDB, fuera del cifrado. Son dos fechas sin
+  secretos: no salen del dispositivo ni entran en el backup. No va dentro de `config` porque Ajustes reescribe ese
+  objeto con la copia que leyó al abrirse.
+- **Regla:** `web/src/backup/backup-reminder.js`, módulo puro sin imports (`tests/backup-reminder.test.mjs`). Avisa
+  si no hay un backup registrado, o si pasaron 14 días **y** alguna credencial tiene un `modificado` posterior. Borrar
+  no avisa. "Ahora no" pospone 7 días; no se puede descartar para siempre (`bannerPersistenciaVisto` ya no aplica en
+  Android). Las fechas a más de 24 h en el futuro no son válidas, igual que en `fusion.js`.
+
+| Acción | ¿Cuenta como backup? |
+|---|---|
+| Exportar el backup cifrado y Android confirma la escritura | Sí, con la `fecha` del archivo |
+| Cancelar el selector, o un fallo al escribir | No |
+| Exportar CSV | No: va en claro y no restaura la bóveda completa |
+| Importar un backup en una bóveda vacía | Sí, con la `fecha` del backup |
+| Importar sobre una bóveda con datos | No |
+| Cambiar la contraseña maestra | Borra el registro: los backups anteriores abren con la contraseña anterior |
+
+- **Textos:** "exportado", no "a salvo": Android confirma que el archivo se escribió, no que quedó fuera del teléfono. Y
+  "sin registro", no "nunca": quien actualiza pudo haber exportado antes de que la app guardara la fecha.

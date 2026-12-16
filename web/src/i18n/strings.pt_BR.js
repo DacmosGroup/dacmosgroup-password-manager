@@ -96,7 +96,14 @@ export const strings = {
 
   // ── Cofre ─────────────────────────────────────────────────────────────────
   'vault.btn.new':             '+ Novo',
-  'vault.btn.install':         '📱 Adicionar ao início',
+  'vault.btn.install':         '📱 Instalar app',
+  'install.ios.aria':         'Instruções de instalação',
+  'install.ios.close':        'Fechar instruções',
+  'install.ios.intro':        'Para instalar o Dacmos PM no seu iPhone ou iPad, siga estes passos no Safari:',
+  'install.ios.step1':        '<strong>Toque no botão Compartilhar</strong>: o ícone de quadrado com uma seta para cima na barra do Safari.',
+  'install.ios.step2':        'Role o menu e toque em <strong>"Adicionar à Tela de Início"</strong>.',
+  'install.ios.step3':        'Toque em <strong>"Adicionar"</strong> no canto superior direito para confirmar.',
+  'install.ios.note':         'Depois de instalado, o Dacmos PM funciona como qualquer outro aplicativo: sem a barra do Safari e com acesso ao seu cofre sem conexão.',
   'vault.search.placeholder':  'Buscar por site ou usuário...',
   'vault.empty.text':          'Seu cofre está vazio. Adicione sua primeira credencial.',
   'vault.no.results':          'Sem resultados para "{term}"',
@@ -108,6 +115,8 @@ export const strings = {
   'vault.banner.close':        'Fechar aviso',
   'vault.banner.native':       '⚠️ Seu vault fica apenas neste telefone. Se você desinstalar o app, apagar os dados dele ou perder o telefone, ele se perde. Ele também não passa sozinho para um telefone novo: exporte um backup criptografado e guarde-o fora do telefone.',
   'vault.banner.export.link':  'Exportar backup',
+  'vault.banner.backup.old':   '⚠️ Seu último backup exportado é de {dias} dias atrás e o cofre mudou desde então. Exporte um novo e guarde-o fora do telefone.',
+  'vault.banner.backup.later': 'Agora não',
 
   // ── PWA (Service Worker) ──────────────────────────────────────────────────
   'pwa.update.text': 'Nova versão disponível.',
@@ -181,6 +190,8 @@ export const strings = {
   'credform.placeholder.identity':   'Tipo "Identidade" disponível em versão futura.',
   'credform.error.no.site':          'O nome do site é obrigatório.',
   'credform.error.save':             'Erro ao salvar. Tente novamente.',
+  'credform.confirm.password':       'Alterar a senha de "{name}"? Não será possível recuperar a anterior.',
+  'credform.confirm.password.btn':   'Alterar',
   'credform.error.delete':           'Erro ao excluir. Tente novamente.',
 
   // ── Configurações — Idioma ────────────────────────────────────────────────
@@ -234,6 +245,10 @@ export const strings = {
   // ── Configurações — Backup ────────────────────────────────────────────────
   'settings.backup.export.title':       'Exportar backup',
   'settings.backup.export.desc':        'Baixe um arquivo criptografado com seu cofre completo',
+  'settings.backup.last.none':          'Último backup exportado: sem registro',
+  'settings.backup.last.today':         'Último backup exportado: hoje',
+  'settings.backup.last.yesterday':     'Último backup exportado: ontem',
+  'settings.backup.last.days':          'Último backup exportado: há {dias} dias',
   'settings.backup.import.title':       'Importar backup',
   'settings.backup.import.desc':        'Restaurar um cofre de um arquivo de backup',
   'settings.backup.pass.export.prompt': 'Digite sua senha mestra. Assim você confirma que se lembra dela: sem ela, este backup não pode ser aberto.',
@@ -316,6 +331,7 @@ export const strings = {
   'settings.sync.ok.no.changes':       'Sem alterações — o cofre já estava sincronizado.',
   'settings.sync.error.gis':           'Google Auth não disponível. Verifique sua conexão com a internet.',
   'settings.sync.error.popup':         'Popup bloqueado pelo navegador. Desconecte e reconecte para autenticar.',
+  'settings.sync.error.popup.google':  'O navegador bloqueou a janela do Google. Toque no botão de novo.',
   'settings.sync.error.mismatch':      'O cofre no provedor foi criado com uma senha diferente. Não é possível sincronizar.',
   'settings.sync.error.connect.google':'Erro ao conectar ao Google Drive.',
   'settings.sync.error.sync.google':   'Erro ao sincronizar com o Google Drive.',

@@ -96,7 +96,14 @@ export const strings = {
 
   // ── Vault ─────────────────────────────────────────────────────────────────
   'vault.btn.new':             '+ New',
-  'vault.btn.install':         '📱 Add to home',
+  'vault.btn.install':         '📱 Install app',
+  'install.ios.aria':         'Installation instructions',
+  'install.ios.close':        'Close instructions',
+  'install.ios.intro':        'To install Dacmos PM on your iPhone or iPad, follow these steps in Safari:',
+  'install.ios.step1':        '<strong>Tap the Share button</strong>: the square icon with an arrow pointing up in the Safari toolbar.',
+  'install.ios.step2':        'Scroll down the menu and tap <strong>"Add to Home Screen"</strong>.',
+  'install.ios.step3':        'Tap <strong>"Add"</strong> in the top right corner to confirm.',
+  'install.ios.note':         'Once installed, Dacmos PM works like any other app: no Safari toolbar, and your vault is available offline.',
   'vault.search.placeholder':  'Search by site or username...',
   'vault.empty.text':          'Your vault is empty. Add your first credential.',
   'vault.no.results':          'No results for "{term}"',
@@ -108,6 +115,8 @@ export const strings = {
   'vault.banner.close':        'Close notice',
   'vault.banner.native':       '⚠️ Your vault lives only on this phone. If you uninstall the app, clear its data or lose the phone, it is gone. It does not move to a new phone by itself either: export an encrypted backup and keep it off the phone.',
   'vault.banner.export.link':  'Export backup',
+  'vault.banner.backup.old':   '⚠️ Your last exported backup is {dias} days old and the vault has changed since then. Export a new one and keep it off the phone.',
+  'vault.banner.backup.later': 'Not now',
 
   // ── PWA (Service Worker) ──────────────────────────────────────────────────
   'pwa.update.text': 'New version available.',
@@ -181,6 +190,8 @@ export const strings = {
   'credform.placeholder.identity':   '"Identity" type available in a future version.',
   'credform.error.no.site':          'Site name is required.',
   'credform.error.save':             'Error saving. Try again.',
+  'credform.confirm.password':       'Change the password for "{name}"? The previous one cannot be recovered.',
+  'credform.confirm.password.btn':   'Change',
   'credform.error.delete':           'Error deleting. Try again.',
 
   // ── Settings — Language ───────────────────────────────────────────────────
@@ -234,6 +245,10 @@ export const strings = {
   // ── Settings — Backup ─────────────────────────────────────────────────────
   'settings.backup.export.title':       'Export backup',
   'settings.backup.export.desc':        'Download an encrypted file with your complete vault',
+  'settings.backup.last.none':          'Last exported backup: none on record',
+  'settings.backup.last.today':         'Last exported backup: today',
+  'settings.backup.last.yesterday':     'Last exported backup: yesterday',
+  'settings.backup.last.days':          'Last exported backup: {dias} days ago',
   'settings.backup.import.title':       'Import backup',
   'settings.backup.import.desc':        'Restore a vault from a backup file',
   'settings.backup.pass.export.prompt': 'Enter your master password. This confirms you remember it: without it, this backup cannot be opened.',
@@ -316,6 +331,7 @@ export const strings = {
   'settings.sync.ok.no.changes':       'No changes — the vault was already synced.',
   'settings.sync.error.gis':           'Google Auth unavailable. Check your internet connection.',
   'settings.sync.error.popup':         'Popup blocked by browser. Disconnect and reconnect to authenticate.',
+  'settings.sync.error.popup.google':  'The browser blocked the Google window. Press the button again.',
   'settings.sync.error.mismatch':      'The vault at the provider was created with a different password. Cannot sync.',
   'settings.sync.error.connect.google':'Error connecting to Google Drive.',
   'settings.sync.error.sync.google':   'Error syncing with Google Drive.',

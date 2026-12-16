@@ -72,6 +72,7 @@
   "vault_cred_copy_pass_title":   { "message": "Copiar senha" },
   "vault_cred_copy_num_title":    { "message": "Copiar número" },
   "vault_cred_delete_confirm":    { "message": "Excluir credencial de \"{name}\"?" },
+  "vault_cred_password_confirm":  { "message": "Alterar a senha de \"{name}\"? Não será possível recuperar a anterior." },
   "vault_footer":                 { "message": "DacmosGroup.co · Zero-Knowledge · AES-256-GCM" },
 
   "cred_fallback_login":    { "message": "Sem nome" },

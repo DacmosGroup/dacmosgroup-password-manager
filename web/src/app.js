@@ -22,6 +22,11 @@ import { esPlataformaNativa }            from './platform.js'
 /** Marca en sessionStorage: la limpieza del SW en nativo ya recargó una vez. */
 const MARCA_RECARGA_SW = 'dpmSwLimpiezaRecargada'
 
+// ── F4.4: capturar beforeinstallprompt ──
+// Fuera de 'load' y antes de cualquier await: Chrome puede lanzarlo antes de que
+// terminen MSAL y el idioma, y no lo repite (UX-INST-1)
+inicializarPwaInstall()
+
 /* ── Registro del Service Worker ──────────────────────────────────────
    Solo se intenta si el navegador lo soporta (todos los modernos sí).
    El SW vive en la raíz (/service-worker.js) para tener scope '/'
@@ -55,9 +60,6 @@ if ('serviceWorker' in navigator) {
 
     // ── F5-B: inicializar idioma antes de montar cualquier vista ──
     await initI18n()
-
-    // ── F4.4: capturar beforeinstallprompt antes de la primera interacción ──
-    inicializarPwaInstall()
 
     // ── F4.4: montar la barra de navegación ──
     montarNavBottom()
