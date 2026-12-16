@@ -1,6 +1,6 @@
 # 🔐 Documento Técnico — Dacmos Password Manager
 
-**Baseline 0.6.x · Última actualización 2026-12-14 (§34 — NET-2, UX-EDIT-1 y UX-BKP-1)** · antes 2026-12-09 (§34 — CSP-APK-1 y NET-1; D1-14 paso 4) · antes 2026-12-02 (§31 corrección de la nota AAB-1b y §33 — historia de firmas por release) · antes 2026-12-01 (§6 backup cifrado y §33 — IMP-1, IMP-2 y reglas de versión de los RC) · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
+**Baseline 0.6.x · Última actualización 2026-12-16 (§34 — pruebas y merge de 0.6.6)** · antes 2026-12-14 (§34 — NET-2, UX-EDIT-1 y UX-BKP-1) · antes 2026-12-09 (§34 — CSP-APK-1 y NET-1; D1-14 paso 4) · antes 2026-12-02 (§31 corrección de la nota AAB-1b y §33 — historia de firmas por release) · antes 2026-12-01 (§6 backup cifrado y §33 — IMP-1, IMP-2 y reglas de versión de los RC) · antes 2026-11-26 (§32 — SW-1 implementado, previews por rama, Automatic protection apagada y vc 4)
 **DacmosGroup.co — Datos · Nube · Movilidad · Seguridad**
 
 > Este documento describe las decisiones de arquitectura, estándares de seguridad
@@ -3608,3 +3608,24 @@ condiciones; umbral y textos decididos por el PO. Solo Android: la PWA y la Exte
 
 - **Textos:** "exportado", no "a salvo": Android confirma que el archivo se escribió, no que quedó fuera del teléfono. Y
   "sin registro", no "nunca": quien actualiza pudo haber exportado antes de que la app guardara la fecha.
+
+### Pruebas antes del merge de 0.6.6 (2026-12-16)
+
+`feature/ux-inst-1` (UX-EDIT-1, NET-2, UX-BKP-1 y UX-INST-1) entró en `main` con el merge `61c58a5`; el bump a
+vc 14 / 0.6.6 es `0c0fea1`. Antes del merge, `npm test` 43/43, `check-precache.sh` (56 entradas) y
+`verify-crypto-sync.sh` en verde.
+
+| Dónde | Build | Resultado |
+|---|---|---|
+| A33 (Android 16), actualización sobre vc 12 de Play | RC vc 13 / `0.6.6-rc1` (`06c3fe5`), firmado B9:3E, sin `INTERNET` según `aapt2`, instalado por adb | Bóveda intacta; aviso "sin registro"; cancelar la exportación no cuenta; "Ahora no" pospone y no vuelve al reabrir; exportar y guardar → "hoy"; TalkBack lee el aviso; confirmación al cambiar la contraseña (Cancelar y Cambiar); sin botón de instalar en nativo |
+| Extension load-unpacked, perfil de Chrome de prueba sin sync | rama | Editar el usuario no pregunta; cambiar la contraseña pregunta con el nombre de la credencial; Cancelar y Aceptar correctos; en español y en inglés |
+| PWA en `http://localhost:8080`, perfil de prueba y cuenta de Google de pruebas | rama | Al abrir, ninguna petición a `accounts.google.com/gsi/client`; al pulsar Conectar se descarga (`google-auth.js`), el popup abre al primer clic y Drive queda conectado. El sync paró con `SYNC_MASTER_PASSWORD_MISMATCH`: la cuenta de pruebas ya tenía una bóveda de otra contraseña, y la descarga se revirtió (D3). El código de sync no cambia en estas ramas |
+| iPhone (Safari) | preview de la rama | Pendiente: una tester de PS-2 lo prueba después del merge |
+
+**Ruido esperado en la consola (PWA, sync de Google):** dos errores `Cross-Origin-Opener-Policy policy would block
+the window.closed call` desde el propio script de GIS (`client:138`) mientras el popup está abierto. La página de
+Google tiene COOP y el script consulta `window.closed`; no depende de cuándo se carga GIS y el inicio de sesión termina
+bien.
+
+**Lo que solo se puede probar en producción:** el inicio de sesión de Google en Safari (los previews no están en los
+orígenes de OAuth, a propósito).

@@ -1,21 +1,20 @@
-# Sin sprint activo — Planning del Sprint 8 pendiente
+# Sin sprint activo — Planning del Sprint 8 el 2027-01-12
 
 **Estado:** ENTRE SPRINTS
 **Último sprint:** Sprint 7, cerrado el 2026-12-11 con el Goal ✅ cumplido (Review + Retro en `sprints/sprint-07.md`)
 
 > El PO elige el Sprint Goal y 2–4 items del `product-backlog.md` (README §Ceremonias).
 > Candidatos:
-> - **NET-2**: en la PWA, cargar el cliente de Google Identity Services solo al activar el sync. Gate aprobado en
->   diseño el 2026-12-09.
 > - **UX-PWD-1** y **UX-PWD-2** (feedback de PS-2): medidor de fuerza al escribir y aviso de contraseña reutilizada.
 >   **Necesitan el gate** antes del Planning (cómo se mide la fuerza; avisar o bloquear).
-> - **UX-BKP-1** (recordatorio de backup, gate ligero) y **UX-EDIT-1** (confirmar al cambiar una contraseña): feedback final
->   de PS-2, 2026-12-14.
 > - **A11Y-1**: lector de pantalla (TalkBack y VoiceOver).
 > - **LOG-1**, **DEP-1**: pueden esperar.
 >
-> 0.6.6 no tiene alcance todavía; el próximo RC usa vc 13. Si un item toca criptografía, sync, permisos, distribución
-> o firma, pasa antes por el gate de arquitectura.
+> **0.6.6 ya tiene alcance** (entre sprints, OK del PO): UX-EDIT-1, NET-2, UX-BKP-1 y UX-INST-1, en `main` desde el
+> 2026-12-16 (merge `61c58a5`, bump `0c0fea1`). La PWA 0.6.6 sale con el merge; Android, vc 14 / 0.6.6 después de
+> publicar vc 12 en producción (RC vc 13 probado en el A33). La Extension con UX-EDIT-1 espera su propia versión en
+> CWS (decisión del PO). El próximo RC usa vc 15. Si un item toca criptografía, sync, permisos, distribución o firma,
+> pasa antes por el gate de arquitectura.
 > Retro del Sprint 7: lo que depende de Play o de otro proyecto va como tarea aparte, no dentro de la DoD del item; la
 > DoD dice en qué build se mira la consola; la tabla de items se actualiza en el mismo commit que el standup.
 
@@ -38,7 +37,10 @@ _(por definir en el Planning)_
 
 | Qué | Cuándo | Quién |
 |---|---|---|
-| Pedir producción en Play (PS-2), con vc 12 / 0.6.5 | ≈ 15-dic, con 12 testers o más y los 14 días cumplidos | PO |
+| Pedir producción en Play (PS-2), con vc 12 / 0.6.5 | ✅ enviada el 2026-12-16; respuesta ≈ 23-dic. Hasta entonces, nada nuevo en la Alpha | PO |
+| Publicar vc 12 en producción y después vc 14 / 0.6.6 (interna → Alpha → producción) | Cuando Play apruebe la producción | PO |
+| UX-INST-1 y UX-EDIT-1 en un iPhone real (preview de `feature/ux-inst-1`) | Cuando la tester pueda | PO (tester de PS-2) |
+| Inicio de sesión de Google con NET-2 en Safari/iPhone | En producción (los previews no están en OAuth) | PO |
 | Política de privacidad del sitio y ficha de Play: la app Android no tiene permiso de internet (punto 4 de NET-1) | Al publicar vc 12 en producción | PO / proyecto Website |
 
 ---
@@ -63,6 +65,7 @@ DoD general del `README.md`: verificar el APK que **entrega** cada canal y proba
 ## Standup log
 
 ```
+2026-12-16 — Hecho: solicitud de producción enviada en Play (PO, 8:28). RC vc 13 / 0.6.6-rc1 (06c3fe5, B9:3E, sin INTERNET) por adb en el A33 sobre vc 12: UX-BKP-1 y UX-EDIT-1 OK. Extension load-unpacked con perfil de prueba: UX-EDIT-1 OK en ES y EN. Login real de Google en localhost:8080 con la cuenta de pruebas: GIS solo al conectar (NET-2 OK); el sync paró por la protección de contraseña distinta, esperado. Merge 61c58a5 a main (OK del PO) y bump 0c0fea1 a 0.6.6 / vc 14 (Android sin publicar). Siguiente: iPhone (tester); Planning del Sprint 8 el 2027-01-12. Bloqueos: ninguno de dev.
 2026-12-14 — Hecho: UX-INST-1 en feature/ux-inst-1 (sale de feature/ux-bkp-1); npm test 43/43 y recorrido en Chrome; corregido el botón que no salía en el preview. Siguiente: Planning del Sprint 8 con UX-EDIT-1, NET-2, UX-BKP-1 y UX-INST-1. Bloqueos: ninguno de dev.
 2026-12-14 — Hecho: preview #58 de feature/ux-edit-1-net-2 (263de7e) probado por el PO en Chrome de escritorio: flecha en la tarjeta y confirmación al cambiar la contraseña; la página ya no carga el cliente de Google al abrir. Falta en iPhone: el PO no tiene uno a mano, lo prueba un tester.
 2026-12-14 — Hecho (entre sprints, OK del PO): UX-EDIT-1 (c3539b2) y NET-2 (38173e3) en feature/ux-edit-1-net-2; npm test 33/33 y recorrido en Chrome de escritorio con datos ficticios; gate de UX-BKP-1 aprobado con condiciones e implementado en feature/ux-bkp-1 (sale de la rama anterior; npm test 43/43). Siguiente: pedir producción en Play (PO); después, preview de la rama, inicio de sesión real de Google en local (el preview no lo admite), Safari/iPhone, Extension y teléfono; Planning del Sprint 8. Bloqueos: ninguno de dev.

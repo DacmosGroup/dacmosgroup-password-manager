@@ -7,7 +7,7 @@
 
 [![Estado](https://img.shields.io/badge/Estado-Publicado-green)](https://dacmosgroup.co)
 [![Extension](https://img.shields.io/badge/Extension-v0.5.2-blue)](https://github.com/DacmosGroup/dacmosgroup-password-manager)
-[![PWA](https://img.shields.io/badge/PWA-v0.6.5-green)](https://dpm.dacmosgroup.co)
+[![PWA](https://img.shields.io/badge/PWA-v0.6.6-green)](https://dpm.dacmosgroup.co)
 [![Android](https://img.shields.io/badge/Android-v0.6.5-brightgreen)](https://github.com/DacmosGroup/dacmosgroup-password-manager/releases/tag/v0.6.5)
 [![Licencia](https://img.shields.io/badge/Licencia-MIT-yellow)](./LICENSE)
 
