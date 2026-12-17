@@ -7,6 +7,8 @@
 > Candidatos:
 > - **UX-PWD-1** y **UX-PWD-2** (feedback de PS-2): medidor de fuerza al escribir y aviso de contraseña reutilizada.
 >   **Necesitan el gate** antes del Planning (cómo se mide la fuerza; avisar o bloquear).
+> - **UX-LANG-1**, **UX-TOTP-1** y **UX-ONB-1** (feedback de PS-2, 2026-12-17): cambiar el idioma sin cerrar la sesión,
+>   explicar el campo TOTP y un recorrido inicial. UX sin gate.
 > - **A11Y-1**: lector de pantalla (TalkBack y VoiceOver).
 > - **LOG-1**, **DEP-1**: pueden esperar.
 >
@@ -37,8 +39,9 @@ _(por definir en el Planning)_
 
 | Qué | Cuándo | Quién |
 |---|---|---|
-| Pedir producción en Play (PS-2), con vc 12 / 0.6.5 | ✅ enviada el 2026-12-16; respuesta ≈ 23-dic. Hasta entonces, nada nuevo en la Alpha | PO |
-| Publicar vc 12 en producción y después vc 14 / 0.6.6 (interna → Alpha → producción) | Cuando Play apruebe la producción | PO |
+| Pedir producción en Play (PS-2), con vc 12 / 0.6.5 | ✅ enviada el 2026-12-16; ✅ **concedida el 2026-12-17** | PO |
+| Publicar vc 12 / 0.6.5 en producción | 🔄 2026-12-17, ya con el acceso concedido | PO |
+| Publicar vc 14 / 0.6.6 (interna → Alpha → producción) | Enero (decisión del PO) | PO |
 | UX-INST-1 y UX-EDIT-1 en un iPhone real (preview de `feature/ux-inst-1`) | Cuando la tester pueda | PO (tester de PS-2) |
 | Inicio de sesión de Google con NET-2 en Safari/iPhone | En producción (los previews no están en OAuth) | PO |
 | Política de privacidad del sitio y ficha de Play: la app Android no tiene permiso de internet (punto 4 de NET-1) | Al publicar vc 12 en producción | PO / proyecto Website |
@@ -65,6 +68,7 @@ DoD general del `README.md`: verificar el APK que **entrega** cada canal y proba
 ## Standup log
 
 ```
+2026-12-17 — Hecho: Google concedió el acceso a producción en Play (PS-2 ✅, 11:15). Feedback de otro tester de PS-2 en Android: UX-LANG-1, UX-TOTP-1 y UX-ONB-1 nuevos en el backlog; autorrelleno anotado en F7-A. Siguiente: el PO publica vc 12 / 0.6.5 en producción hoy; vc 14 / 0.6.6 en enero; Planning del Sprint 8 el 2027-01-12. Bloqueos: ninguno de dev.
 2026-12-16 — Hecho: solicitud de producción enviada en Play (PO, 8:28). RC vc 13 / 0.6.6-rc1 (06c3fe5, B9:3E, sin INTERNET) por adb en el A33 sobre vc 12: UX-BKP-1 y UX-EDIT-1 OK. Extension load-unpacked con perfil de prueba: UX-EDIT-1 OK en ES y EN. Login real de Google en localhost:8080 con la cuenta de pruebas: GIS solo al conectar (NET-2 OK); el sync paró por la protección de contraseña distinta, esperado. Merge 61c58a5 a main (OK del PO) y bump 0c0fea1 a 0.6.6 / vc 14 (Android sin publicar); PWA 0.6.6 en producción (10:41). El mismo RC vc 13, encima de vc 12 en el S25: bóveda intacta y aviso de backup OK. Siguiente: iPhone (tester); Planning del Sprint 8 el 2027-01-12. Bloqueos: ninguno de dev.
 2026-12-14 — Hecho: UX-INST-1 en feature/ux-inst-1 (sale de feature/ux-bkp-1); npm test 43/43 y recorrido en Chrome; corregido el botón que no salía en el preview. Siguiente: Planning del Sprint 8 con UX-EDIT-1, NET-2, UX-BKP-1 y UX-INST-1. Bloqueos: ninguno de dev.
 2026-12-14 — Hecho: preview #58 de feature/ux-edit-1-net-2 (263de7e) probado por el PO en Chrome de escritorio: flecha en la tarjeta y confirmación al cambiar la contraseña; la página ya no carga el cliente de Google al abrir. Falta en iPhone: el PO no tiene uno a mano, lo prueba un tester.
