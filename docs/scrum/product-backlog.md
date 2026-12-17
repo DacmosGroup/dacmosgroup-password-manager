@@ -35,7 +35,7 @@
 - **Reenvíos limitados** → completar el diagnóstico antes de pulsar "Verificar ahora".
 
 ### PS-2 · Pruebas cerradas antes de producción en Play  `[BLOQUEANTE EXTERNO]` — ✅ CERRADO 2026-12-17
-- ✅ **Acceso a producción concedido por Google el 2026-12-17** (solicitud enviada el 2026-12-16). Siguiente, fuera de los items: publicar vc 12 / 0.6.5 en producción y, después, vc 14 / 0.6.6.
+- ✅ **Acceso a producción concedido por Google el 2026-12-17** (solicitud enviada el 2026-12-16) y **vc 12 / 0.6.5 publicada en producción el mismo día**. Siguiente, fuera de los items: vc 14 / 0.6.6.
 - Las cuentas personales nuevas deben pasar por **pruebas cerradas con al menos 12 testers durante 14 días seguidos** antes de poder solicitar acceso a producción. Hoy DPM está en internal testing (1 tester).
 - Propiedad del PO (reclutar testers). Sin fecha; no bloquea el resto del backlog. Antes de abrir pruebas cerradas: completar la ficha de la tienda y las declaraciones de *App content*.
 
@@ -223,4 +223,4 @@ cualquier app y navegador, sin abrir la app (paridad con Bitwarden/1Password).
 | 2026-12-14 | **UX-EDIT-1** y **NET-2** implementados en `feature/ux-edit-1-net-2` (OK del PO), sin merge hasta pedir producción en Play. NET-2: el arquitecto aprobó dos divergencias (el guard del APK y la precarga para no perder el gesto del usuario). **UX-BKP-1**: gate aprobado con condiciones; el PO decidió umbral, posposición y textos, e implementado en `feature/ux-bkp-1`. |
 | 2026-12-14 | **UX-INST-1** nuevo (PO) e implementado en `feature/ux-inst-1`: botón de instalar la PWA. |
 | 2026-12-16 | Solicitud de producción enviada en Play. **UX-EDIT-1, NET-2 y UX-BKP-1 ✅** y **UX-INST-1** (falta el iPhone) en `main` con OK del PO: merge `61c58a5`, bump `0c0fea1` a 0.6.6 / vc 14. Pruebas: RC vc 13 en el A33, Extension con perfil de prueba e inicio de sesión real de Google en local (`documento-tecnico.md` §34). La PWA 0.6.6 sale con el merge; Android, después de vc 12 en producción. Planning del Sprint 8: 2027-01-12. |
-| 2026-12-17 | **PS-2 ✅**: Google concedió el acceso a producción en Play (solicitud del 2026-12-16). Feedback de otro tester de PS-2 en Android: **UX-LANG-1** (cambiar el idioma cierra la sesión), **UX-TOTP-1** ("no sé qué es una Clave TOTP") y **UX-ONB-1** (recorrido inicial) nuevos, sin prioridad, UX sin gate; el autorrelleno y el guardado automático se anotan en **F7-A**. |
+| 2026-12-17 | **PS-2 ✅**: Google concedió el acceso a producción en Play (solicitud del 2026-12-16) y vc 12 / 0.6.5 quedó publicada en producción ese mismo día. Feedback de otro tester de PS-2 en Android: **UX-LANG-1** (cambiar el idioma cierra la sesión), **UX-TOTP-1** ("no sé qué es una Clave TOTP") y **UX-ONB-1** (recorrido inicial) nuevos, sin prioridad, UX sin gate; el autorrelleno y el guardado automático se anotan en **F7-A**. |

@@ -119,7 +119,7 @@ Ciclo derivado de la auditoría interna v0.5.0 (`docs/auditoria-v0.5.0-hallazgos
 | DpmKeyPlugin | `BiometricPrompt.CryptoObject` + Android Keystore — wrap_key nunca sale del hardware | ✅ |
 | biometric-bridge.js | Puente JS↔DpmKeyPlugin · configurar/desbloquear/desactivar biometría | ✅ |
 | UI biométrica | Botón unlock + toggle settings (ES/EN/PT-BR) | ✅ |
-| Play Store | AAB 0.6.4 (vc 10) en pruebas internas y en prueba cerrada (Alpha) desde 2026-12-04, sin la protección automática de Play: el código que recibe es el mismo del repo, sin acceso público. Play firma con la misma clave que el APK de GitHub: se puede pasar de un canal al otro sin desinstalar. Producción requiere antes pruebas cerradas | 🔄 |
+| Play Store | **0.6.5 (vc 12) publicada en producción desde 2026-12-17**, tras la prueba cerrada obligatoria (12 testers, 14 días). Sin la protección automática de Play: el código que recibe es el mismo del repo. Play firma con la misma clave que el APK de GitHub: se puede pasar de un canal al otro sin desinstalar | ✅ |
 | D-1 | APK 0.6.1 firmado en GitHub Releases, con SHA-256 del archivo y del certificado publicados · splash corregido · probado en un teléfono real | ✅ |
 | EX-1 | Exportar backup cifrado y CSV en Android con el selector "Guardar como" (`DpmExportPlugin`, sin dependencias) · datos fuera de las copias automáticas de Android | ✅ |
 
@@ -149,10 +149,11 @@ v0.6.1 ✅  APK Android fuera de Play Store (GitHub Releases) · exportar backup
 v0.6.2 ✅  PWA sin red desde la 1.ª visita · íconos propios · exportar el backup en dos pasos
 v0.6.3 ✅  Importar un backup combina por credencial, sin pisar cambios · errores con causa visible
 v0.6.4 ✅  Botón Eliminar · "Bóveda" en español · textos sin cortes · "Dacmos PM" bajo el ícono
+v0.6.5 ✅  Android sin permiso de internet · CSP propia del APK · publicada en Google Play (2026-12-17)
 v0.7.0 ⏳  Autofill nativo — iOS Credential Provider + Android Autofill Service
 v0.8.0 ⏳  Monetización — lifetime $29 + Stripe (cuando haya tracción medible)
 v0.9.0 ⏳  Argon2id opcional + preparación auditoría
-v1.0.0 ⏳  Auditoría Cure53 + App Store + Play Store público
+v1.0.0 ⏳  Auditoría Cure53 + App Store
 ```
 
 > Decisiones arquitecturales documentadas en `docs/decisions/`.
@@ -177,7 +178,7 @@ git clone https://github.com/DacmosGroup/dacmosgroup-password-manager.git
 
 **`https://dpm.dacmosgroup.co`** — disponible en iOS, Android y Desktop directamente desde el navegador, sin instalación.
 
-**Android:** APK **0.6.5** en [GitHub Releases](https://github.com/DacmosGroup/dacmosgroup-password-manager/releases/tag/v0.6.5). Cada Release publica el SHA-256 del archivo y la huella del certificado de firma para que puedas verificarlo (ver `docs/guia-usuario.md`). Para recibir actualizaciones automáticas puedes usar [Obtainium](https://github.com/ImranR98/Obtainium), una herramienta de terceros que sigue las Releases de este repo. Disponible en Google Play en prueba cerrada (Alpha).
+**Android:** en [Google Play](https://play.google.com/store/apps/details?id=co.dacmosgroup.dpm) (desde 2026-12-17) y como APK **0.6.5** en [GitHub Releases](https://github.com/DacmosGroup/dacmosgroup-password-manager/releases/tag/v0.6.5). Cada Release publica el SHA-256 del archivo y la huella del certificado de firma para que puedas verificarlo (ver `docs/guia-usuario.md`). Para recibir actualizaciones automáticas puedes usar [Obtainium](https://github.com/ImranR98/Obtainium), una herramienta de terceros que sigue las Releases de este repo.
 
 > En Android, tus datos viven solo en el teléfono: no se copian con las copias automáticas de Android y la sincronización llega en una versión futura. Exporta un backup cifrado con regularidad (Ajustes → Exportar backup); al cambiar de teléfono, impórtalo en el nuevo.
 
